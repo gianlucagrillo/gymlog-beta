@@ -738,8 +738,6 @@
   #gymlog .hero2 button.hero-day { background: none; box-shadow: none; padding: 0; color: var(--t1); display: inline-flex; align-items: center; gap: 6px; border-radius: 0; }
   #gymlog .hero2 button.hero-day .chev { width: 18px; height: 18px; color: var(--t2); }
   #gymlog .hero2 .meta { font-size: 13px; color: var(--t2); line-height: 1.5; }
-  #gymlog .hero2 .ring { position: absolute; right: 20px; top: 18px; width: 56px; height: 56px; }
-  #gymlog .hero2 .ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--t2); }
   #gymlog .cta { width: 100%; margin-top: 18px; height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14.5px; }
 
   /* lists */
@@ -1022,7 +1020,6 @@
   @keyframes gl-rowflash { 0% { background: rgba(var(--acc-rgb),.16); } 100% { background: transparent; } }
   #gymlog .timer-bar:not([hidden]) .timer-bar-inner { animation: gl-barin .35s cubic-bezier(.2,1.2,.4,1); }
   @keyframes gl-barin { from { transform: translateY(18px); opacity: 0; } }
-  #gymlog .hero2 .ring circle { transition: stroke-dashoffset .6s ease; }
 
   /* photo backgrounds: photo and darkening gradient (--ov) are one layer, with no card fill underneath,
      so the rounded edge doesn't show a light anti-aliasing rim */
@@ -1139,7 +1136,6 @@
   #gymlog .hero2.solo.hph .pbg { background-color: var(--photo-bg, #1C1512);
     background-image: var(--ovx, linear-gradient(transparent, transparent)), var(--ov, none), var(--ph);
     background-size: 100% 100%, 100% 100%, cover; background-position: 0 0, 0 0, var(--pp); }
-  #gymlog .hero2.hph .ring b { color: var(--t1); }
   #gymlog .plist { display: grid; gap: 22px; }
   #gymlog .pcard { position: relative; border-radius: 22px; padding: 16px 18px 14px; min-height: 138px; cursor: pointer; border: none; background: var(--glass); box-shadow: 0 26px 40px -20px rgba(0,0,0,.85); }
   #gymlog .pcard .pk { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); font-weight: 700; }
@@ -1265,9 +1261,8 @@
   /* a bit bigger (Gianluca, 5 Dec 2026): closer to the week line above, down to just above the tab bar */
   #gymlog .hero2.nowhero { margin-top: -4px; min-height: 420px; display: flex; flex-direction: column; }
   /* the session's name in the phase title's style: condensed capitals, cream to orange */
-  #gymlog .hero2.nowhero .ttl { margin: 10px 0 8px; padding-right: 70px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 64px; line-height: .88; letter-spacing: .005em; text-transform: uppercase;
+  #gymlog .hero2.nowhero .ttl { margin: 10px 0 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 64px; line-height: .88; letter-spacing: .005em; text-transform: uppercase;
     color: #FB5607; white-space: nowrap; }
-  #gymlog .hero2.nowhero .ring { top: 22px; }
   #gymlog .hero2.nowhero .cta { margin-top: auto; }
   #gymlog .ntiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   #gymlog .nt { position: relative; overflow: hidden; border-radius: 18px; padding: 10px 10px 11px; cursor: pointer; }
@@ -4221,13 +4216,11 @@
       meta = day.exercises.length + ' exercises · ' + sp.total + ' sets' + (musclesOf(day) ? '<br>' + esc(musclesOf(day)) : '');
       cta = day.exercises.length ? '<button class="cta" data-start="1">' + (prog.started ? 'Continue' : 'Start') + '</button>' : '';
     }
-    var pct = sp.total ? sp.done / sp.total * 100 : 0;
     var heroPh = photosOn() && day.exercises.length;
     // the landing page is just the workout card: the exercises appear once the workout starts
     h += '<div class="hero2 glass solo' + (heroPh ? ' hph' : '') + '">' + (heroPh ? photoBg(dayPhoto(day), 55) : '') +
       '<button class="hero-day" data-daypick="1"><span class="ttl">' + esc(day.label) + '</span>' + CHEV_D + '</button>' +
       '<div class="meta">' + meta + '</div>' +
-      '<div class="ring">' + ringSvg(pct, 56, 2.5) + '<b>' + sp.done + '/' + sp.total + '</b></div>' +
       cta +
     '</div>';
     if (complete && typeof walkHtml === 'function') { var wk = walkHtml(todayStr()); if (wk) h += '<div class="banner glass">' + wk + '</div>'; }
@@ -7092,14 +7085,13 @@
   // the workout as Today's Now card: the same photo card as the Workout page, starting the session straight
   // away (Gianluca, 5 Dec 2026)
   function trainHeroHtml(t, day, makeup) {
-    var prog = dayProgress(day), sp = setProgress(day), pct = sp.total ? sp.done / sp.total * 100 : 0;
+    var prog = dayProgress(day), sp = setProgress(day);
     var heroPh = photosOn() && day.exercises.length;
     var meta = day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (musclesOf(day) ? '<br>' + esc(musclesOf(day)) : '');
     return '<div class="hero2 glass solo nowhero' + (heroPh ? ' hph' : '') + '">' + (heroPh ? photoBg(dayPhoto(day), 55) : '') +
       '<div class="now-k"><i></i>' + (makeup ? 'Now · make-up, missed this week' : 'Now') + '</div>' +
       '<div class="ttl">' + esc(day.label) + '</div>' +
       '<div class="meta">' + meta + '</div>' +
-      '<div class="ring">' + ringSvg(pct, 56, 2.5) + '<b>' + sp.done + '/' + sp.total + '</b></div>' +
       '<button class="cta" data-train-start="' + esc(day.id) + '">' + (prog.started ? 'Continue' : 'Start') + '</button>' +
       '</div>';
   }
@@ -7120,9 +7112,8 @@
     var note = dt.phase.id === 'pre' || dt.phase.id === 'base' ? 'First session after being sick: stop 2–3 reps short of the coach\'s targets.'
       : dt.kind === 'cut' ? 'In a deficit the win is holding your weights: follow the coach, leave 1–2 reps in reserve on the big lifts.'
       : 'Follow the coach: every set is pre-filled with today\'s weight and reps.';
-    h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><div><div class="pt" style="font-size:22px;font-weight:700;">' + esc(day.label) + (done ? ' ✓' : '') + '</div>' +
-      '<p style="margin-top:2px;">' + day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (trainTime() ? ' · ' + esc(trainTime()) : '') + '</p></div>' +
-      '<div style="position:relative;width:52px;height:52px;flex:0 0 auto;">' + ringSvg(sp.total ? sp.done / sp.total * 100 : 0, 52, 2.5) + '<b style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:500;color:var(--t2);">' + sp.done + '/' + sp.total + '</b></div></div>' +
+    h += '<div class="pt" style="font-size:22px;font-weight:700;">' + esc(day.label) + (done ? ' ✓' : '') + '</div>' +
+      '<p style="margin-top:2px;">' + day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (trainTime() ? ' · ' + esc(trainTime()) : '') + '</p>' +
       '<p>' + esc(note) + '</p>' +
       '<button class="cta" data-gotrain="1">' + (done ? 'View' : trained || prog.started ? 'Continue' : 'Open') + '</button>' +
       (done ? walkHtml(t) : '') + '</div>';
@@ -7771,11 +7762,11 @@
   function fitNowHero(root) {
     var c = root.querySelector('.nowhero');
     if (!c) return;
-    // a long name (DELTS & ARMS) gets smaller rather than wrapping under the ring
+    // a long name (DELTS & ARMS) gets smaller rather than wrapping
     var tt = c.querySelector('.ttl');
     if (tt) {
       var rg = document.createRange(); rg.selectNodeContents(tt);
-      var w = rg.getBoundingClientRect().width, avail = tt.clientWidth - 70;
+      var w = rg.getBoundingClientRect().width, avail = tt.clientWidth;
       if (w > avail) tt.style.fontSize = Math.floor(64 * avail / w) + 'px';
     }
     var top = c.getBoundingClientRect().top + window.scrollY, nav = document.querySelector('.bottom-nav');
