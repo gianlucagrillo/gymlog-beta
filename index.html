@@ -3691,6 +3691,7 @@
     paintCycle();
     paintTimers();
     syncDayAlarms();
+    syncWaterWidget();
   }
 
   function tabsHtml() {
@@ -7630,6 +7631,31 @@
     list.push({ at: real + sec * 1000, end: real + sec * 1000 + 10 * 60000, title: it ? it.title : 'Winter Arc', text: it ? (it.sub || '') : 'Test notification' });
     appCall('dayAlarms', JSON.stringify(list));
   };
+  // ---------- the water widget (Android app, build 10) ----------
+  // The page keeps the log: it tells the widget today's litres and target whenever they change, and takes
+  // the widget's taps ({date: litres}) when it opens or comes back, adding them to those days.
+  var waterSent = null;
+  function waterWidgetOk() { return APP && typeof APP.water === 'function' && !(window.GL_BETA && (parseInt(localStorage.getItem('clock') || '0', 10) || 0)); }
+  function syncWaterWidget() {
+    if (!waterWidgetOk()) return;
+    var t = todayStr(), wa = gGet(t).wa || 0, target = dayTargets(t).water || 0, k = t + '|' + wa + '|' + target;
+    if (k === waterSent) return;
+    waterSent = k;
+    appCall('water', t, String(wa), String(target));
+  }
+  function takeWidgetWater() {
+    if (!waterWidgetOk() || typeof APP.takeWater !== 'function') return;
+    var m;
+    try { m = JSON.parse(APP.takeWater() || '{}'); } catch (e) { return; }
+    var any = false;
+    Object.keys(m || {}).forEach(function(d) {
+      var l = parseFloat(m[d]);
+      if (!l || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      gSet(d, 'wa', Math.max(0, Math.round(((gGet(d).wa || 0) + l) * 4) / 4) || null);
+      any = true;
+    });
+    if (any) { waterSent = null; render(); }
+  }
   function renderToday() {
     var root = document.getElementById('view');
     var t = todayStr(), lg = gGet(t), dt = dayTargets(t), d = new Date(), now = d.getHours() * 60 + d.getMinutes();
@@ -8306,6 +8332,7 @@
   }
   if (APP) readSwVersion().then(function(v) { swVersion = v; });
   window.onAppResume = function() {
+    takeWidgetWater();
     healthSync();
     checkApk();
     loadFoodPlan();
@@ -8326,6 +8353,7 @@
   };
 
   render();
+  takeWidgetWater();
   loadPrivatePhotos();
   loadFoodPlan();
   healthSync(true);
