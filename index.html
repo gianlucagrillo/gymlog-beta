@@ -1248,8 +1248,11 @@
   #gymlog .nowc { padding: 18px; box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), .32), 0 22px 50px -26px rgba(var(--acc-rgb), .5); }
   #gymlog .now-k { display: flex; align-items: center; gap: 8px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--acc); }
   #gymlog .now-k i { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); animation: gl-wait 1.8s ease-in-out infinite; }
+  /* NOW sits in the top-right corner, where the sets ring was; the title starts at the top (Gianluca, 5 Dec 2026) */
+  #gymlog .nowc .now-k { position: absolute; top: 22px; right: 18px; z-index: 2; }
+  #gymlog .hero2.nowhero .now-k { position: absolute; top: 28px; right: 22px; z-index: 2; }
   /* the titles rule (Gianluca, 5 Dec 2026): condensed capitals in Nitro orange, like the phase and workout titles */
-  #gymlog .now-t { font-family: 'Barlow Condensed', sans-serif; font-size: 46px; font-weight: 700; letter-spacing: .005em; line-height: .88; text-transform: uppercase; margin: 10px 0 4px; color: #FB5607; }
+  #gymlog .now-t { font-family: 'Barlow Condensed', sans-serif; font-size: 46px; font-weight: 700; letter-spacing: .005em; line-height: .88; text-transform: uppercase; margin: 2px 0 4px; padding-right: 72px; color: #FB5607; }
   /* a confirmation: black on white, the title carries the orange (Gianluca, 5 Dec 2026) */
   #gymlog button.light, #gymlog button.cta { background: #FFFFFF; color: #0E0E0F; box-shadow: none; }
   /* every main button follows it (Gianluca, 5 Dec 2026): black on white, short text; :where keeps the
@@ -1265,7 +1268,7 @@
   /* a bit bigger (Gianluca, 5 Dec 2026): closer to the week line above, down to just above the tab bar */
   #gymlog .hero2.nowhero { margin-top: -4px; min-height: 420px; display: flex; flex-direction: column; }
   /* the session's name in the phase title's style: condensed capitals, cream to orange */
-  #gymlog .hero2.nowhero .ttl { margin: 10px 0 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 64px; line-height: .88; letter-spacing: .005em; text-transform: uppercase;
+  #gymlog .hero2.nowhero .ttl { margin: 2px 0 8px; padding-right: 72px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 64px; line-height: .88; letter-spacing: .005em; text-transform: uppercase;
     color: #FB5607; white-space: nowrap; }
   #gymlog .hero2.nowhero .cta { margin-top: auto; }
   #gymlog .ntiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
@@ -7092,9 +7095,9 @@
   function trainHeroHtml(t, day, makeup) {
     var prog = dayProgress(day), sp = setProgress(day);
     var heroPh = photosOn() && day.exercises.length;
-    var meta = day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (musclesOf(day) ? '<br>' + esc(musclesOf(day)) : '');
+    var meta = (makeup ? 'Make-up: missed this week<br>' : '') + day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (musclesOf(day) ? '<br>' + esc(musclesOf(day)) : '');
     return '<div class="hero2 glass solo nowhero' + (heroPh ? ' hph' : '') + '">' + (heroPh ? photoBg(dayPhoto(day), 55) : '') +
-      '<div class="now-k"><i></i>' + (makeup ? 'Now · make-up, missed this week' : 'Now') + '</div>' +
+      '<div class="now-k"><i></i>Now</div>' +
       '<div class="ttl">' + esc(day.label) + '</div>' +
       '<div class="meta">' + meta + '</div>' +
       '<button class="cta" data-train-start="' + esc(day.id) + '">' + (prog.started ? 'Continue' : 'Start') + '</button>' +
@@ -7779,7 +7782,7 @@
     var tt = c.querySelector('.ttl');
     if (tt) {
       var rg = document.createRange(); rg.selectNodeContents(tt);
-      var w = rg.getBoundingClientRect().width, avail = tt.clientWidth;
+      var w = rg.getBoundingClientRect().width, avail = tt.clientWidth - 72;
       if (w > avail) tt.style.fontSize = Math.floor(64 * avail / w) + 'px';
     }
     var top = c.getBoundingClientRect().top + window.scrollY, nav = document.querySelector('.bottom-nav');
