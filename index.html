@@ -7011,7 +7011,7 @@
   var READY = [
     ['well', 'Fully recovered', 'Until then: no training, 2.5–3 L of water a day plus rehydration salts, normal meals.'],
     ['kscale', 'Kitchen scale', 'For exact portions from the first day of the plan (about €10).'],
-    ['tape', 'Tape measure', 'Waist and neck every Monday (about €3).'],
+    ['tape', 'Tape measure', 'Waist and neck every Tuesday (about €3).'],
     ['creatine', 'Creatine monohydrate', 'Plain creatine monohydrate, 300–500 g pot; 5 g a day from now on.'],
     ['whey', 'Protein powder', 'Any plain whey; only to make the protein target easier.'],
     ['dexa', 'DEXA booked', 'Optional: once in the baseline week, once in June.']
@@ -7302,13 +7302,14 @@
       '<div class="row2" style="margin-top:12px;"><button class="ghost" data-review-seen="1">Got it</button></div></div>';
   }
 
-  // what's coming: measurements on Mondays, photos on the first Monday of the month, phases, events
+  // what's coming: measurements on Tuesdays, photos on the first Tuesday of the month, phases, events
   function upcoming(t) {
     var out = [], i = dayIdx(t);
     if (i < -7) out.push([addDays(gStart(), -7), 'Base week starts', 'Weigh in every morning, eat as usual.']);
     if (i < 0) out.push([gStart(), 'Plan starts', 'Fat loss · block 1 — your meal plan and targets switch on.']);
-    var nm = wday(t) === 1 ? t : addDays(mondayOf(t), 7);
-    if (nm >= addDays(gStart(), -7)) out.push([nm, 'Monday measurements', 'Waist and neck after the weigh-in' + (parseInt(nm.slice(8), 10) <= 7 ? ', and progress photos (front, side, back)' : '') + '.']);
+    var nm = addDays(mondayOf(t), 1);
+    if (nm < t) nm = addDays(nm, 7);
+    if (nm >= addDays(gStart(), -7)) out.push([nm, 'Tuesday measurements', 'Waist and neck after the weigh-in' + (parseInt(nm.slice(8), 10) <= 7 ? ', and progress photos (front, side, back)' : '') + '.']);
     phases().forEach(function(p) {
       var s = phaseStart(p);
       if (s > t && s <= addDays(t, 21) && p.id !== 'base' && p.id !== 'cut1') out.push([s, p.name + ' starts', p.kind === 'maint' ? 'A week at maintenance.' : '']);
@@ -7324,11 +7325,12 @@
       return '<li><div><b style="font-weight:600;">' + esc(x[1]) + '</b> <span style="color:var(--t3);font-size:12px;">· ' + (x[0] === t ? 'today' : fmtDay(x[0])) + '</span>' + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</div></li>';
     }).join('') + '</ul></div>';
   }
-  function sundayTasksHtml(t) {
-    if (new Date(t + 'T00:00:00').getDay() !== 1 || dayIdx(t) < -7) return '';
+  // Tuesday mornings (Gianluca, 5 Dec 2026): waist and neck, the photos on the first Tuesday of the month
+  function measureTasksHtml(t) {
+    if (new Date(t + 'T00:00:00').getDay() !== 2 || dayIdx(t) < -7) return '';
     var wa = latestOn('waist', t), ne = latestOn('neck', t), first = parseInt(t.slice(8), 10) <= 7;
     var mDone = wa && wa.date === t && ne && ne.date === t;
-    return '<div class="gcard glass"><h3>Monday checks</h3><ul class="tasks">' +
+    return '<div class="gcard glass"><h3>Tuesday checks</h3><ul class="tasks">' +
       '<li class="' + (mDone ? 'on' : '') + '"><span class="tick' + (mDone ? ' on' : '') + '">' + CHECK + '</span><div>Waist and neck<small>Waist at the navel after breathing out; neck just below the Adam\'s apple. <button class="lnk" data-measure-now="1">Log them</button></small></div></li>' +
       (first ? '<li><span class="tick">' + CHECK + '</span><div>Progress photos<small>Front, side, back: same spot, same light, same time. <button class="lnk" data-gobody="1">Take them</button></small></div></li>' : '') +
       '</ul></div>';
@@ -7386,11 +7388,11 @@
     var wTxt = lg.w > 0 ? lg.w + ' kg' + (lg.bf ? ' · ' + lg.bf + '% fat' : '') : hcLinked('weight') ? 'Waiting for FitDays' : 'Not logged yet';
     out.push({ id: 'morning', at: wake, until: 720, title: 'Weigh-in', sub: wTxt + (lg.sl ? ' · slept ' + round1(lg.sl) + ' h' : ''), done: lg.w > 0,
       body: function() { return cardInner(morningCardHtml(t, lg, dt)); } });
-    var monH = sundayTasksHtml(t);
+    var monH = measureTasksHtml(t);
     if (monH) {
       var wa = latestOn('waist', t), ne = latestOn('neck', t);
       var mDone = wa && wa.date === t && ne && ne.date === t;
-      out.push({ id: 'monday', at: wake + 5, until: 720, title: 'Monday checks', sub: 'Waist and neck' + (parseInt(t.slice(8), 10) <= 7 ? ', photos' : ''), done: !!mDone, hero: lg.w > 0 ? undefined : false, body: function() { return cardInner(monH); } });
+      out.push({ id: 'measure', at: wake + 5, until: 720, title: 'Tuesday checks', sub: 'Waist and neck' + (parseInt(t.slice(8), 10) <= 7 ? ', photos' : ''), done: !!mDone, hero: lg.w > 0 ? undefined : false, body: function() { return cardInner(monH); } });
     }
     if (ph.id === 'pre' || ph.id === 'base') {
       var rc = readyCardHtml();
@@ -7510,8 +7512,7 @@
       add(addDays(phaseStart(q), 2), no + ' · ' + phaseShort(q), fmtDate(addDays(phaseStart(q), 2)), 'phase');
     });
     var s0 = gStart();
-    add(s0, 'Monday checks', fmtDate(s0));
-    add(addDays(s0, 1), 'Review Tuesday', fmtDate(addDays(s0, 1)));
+    add(addDays(s0, 1), 'Tuesday checks', fmtDate(addDays(s0, 1)));
     add(addDays(s0, 5), 'Saturday', fmtDate(addDays(s0, 5)));
     add(addDays(s0, 6), 'Sunday', fmtDate(addDays(s0, 6)));
     evList().filter(function(e) { return e.big && e.date >= realIso; }).slice(0, 2).forEach(function(e) { add(e.date, e.label, fmtDate(e.date)); });
@@ -7661,7 +7662,7 @@
   function phaseNote(p) {
     return {
       pre: 'Recover from being sick, set up the plan, get a kitchen scale and a tape measure.',
-      base: 'Practice the menu, weigh in every morning; Monday: waist, neck, photos.',
+      base: 'Practice the menu, weigh in every morning; Tuesday: waist, neck, photos.',
       cut1: 'About 0.6% of your weight a week. Christmas and New Year are flex days, already budgeted.',
       brk1: 'Maintenance calories for a week: recovery for hunger, hormones and training.',
       cut2: 'About 0.5% a week, slower as you get leaner. Easter is budgeted.',
@@ -7746,9 +7747,9 @@
     h += '<div class="gcard glass"><h3>Checks</h3><ul class="tasks">' + [
       ['Every morning', 'Weigh-in (and the scale\'s body fat), sleep.'],
       ['Every evening', 'Steps, water, how eating went, energy and hunger.'],
-      ['Every Monday', 'Waist and neck after the weigh-in, and the weekly check-in.'],
-      ['Every Tuesday', 'Scout\'s weekly review: what went well, what to fix, any change to the plan.'],
-      ['First Monday of the month', 'Progress photos (front, side, back) and all measurements.'],
+      ['Every Monday', 'The weekly check-in: last week in numbers.'],
+      ['Every Tuesday', 'Waist and neck after the weigh-in; then Scout\'s weekly review: what went well, what to fix, any change to the plan.'],
+      ['First Tuesday of the month', 'Progress photos (front, side, back) and all measurements.'],
       [fmtDay(routeDecideDate()), 'Checkpoint: which route for the last 8 weeks.'],
       [fmtDay(gEnd()), 'Final check' + (gp().dexa === 'plan' ? ' and the second DEXA' : '') + '.']
     ].map(function(x) { return '<li><div><b style="font-weight:600;">' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></div></li>'; }).join('') + '</ul></div>';
