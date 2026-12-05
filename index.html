@@ -1260,6 +1260,7 @@
   #gymlog .nt-p, #gymlog .nt-x { position: absolute; right: 7px; width: 22px; height: 22px; padding: 0; border-radius: 50%; font-size: 15px; line-height: 22px; text-align: center; box-shadow: none; font-weight: 500; }
   #gymlog .nt-p { top: 7px; background: rgba(var(--acc-rgb), .18); color: var(--acc); }
   #gymlog .nt-x { bottom: 9px; background: var(--field); color: var(--t2); }
+  #gymlog .nt em .wbh { color: var(--acc); font-style: normal; }
   #gymlog .dl { padding: 4px 16px; }
   #gymlog .dl > h3 { margin: 12px 0 0; }
   #gymlog .dl-row { display: grid; grid-template-columns: 42px 18px minmax(0, 1fr) auto; gap: 0 9px; align-items: center; padding: 12px 0; border-top: .5px solid var(--line); cursor: pointer; }
@@ -7486,13 +7487,21 @@
     return '<div class="gcard glass nowc"><div class="now-k"><i></i>' + (sel.when === 'now' ? 'Now' : 'Next' + (it.untimed ? '' : ' · ' + m2hm(tm))) + '</div>' +
       (it.ownTitle ? '' : '<div class="now-t">' + esc(it.title) + '</div>') + '<div class="now-b">' + it.body() + '</div></div>';
   }
+  function waterTileNote(t, wa, dt) {
+    var d = new Date(), now = d.getHours() * 60 + d.getMinutes(), pc = waterPace(t, wa, now);
+    if (wa >= dt.water) return 'of ' + dt.water;
+    // late in the evening, catching up would cost sleep
+    if (now >= 1260) return 'sips only';
+    if (pc.behind >= .5) return '<span class="wbh">' + fracL(Math.round(pc.behind * 4) / 4) + ' L behind</span>';
+    return pc.next ? fracL(pc.next.l) + ' L at ' + m2hm(pc.next.at) : 'of ' + dt.water;
+  }
   function numTilesHtml(t, lg, dt) {
     var tr = trendAt(t), st = lg.st || 0, wa = lg.wa || 0;
     return '<div class="ntiles">' +
       '<div class="nt glass" data-dl-open="morning"><small>Weight</small><b>' + (lg.w > 0 ? lg.w : '—') + '</b><em>' + (lg.w > 0 && tr ? 'trend ' + round1(tr) : hcLinked('weight') ? 'waiting' : 'not yet') + '</em></div>' +
       '<div class="nt glass" data-dl-open="morning"><small>Sleep</small><b>' + (lg.sl ? round1(lg.sl) + '<i>h</i>' : '—') + '</b><em>' + (lg.wk ? 'up ' + lg.wk : hcLinked('sleep') ? 'waiting' : 'not yet') + '</em></div>' +
       '<div class="nt glass' + (st >= dt.steps ? ' ok' : '') + '"' + (hcLinked('steps') ? '' : ' data-steps-in="1"') + '><small>Steps</small><b>' + (st ? fmtK(st) : '—') + '</b><em>of ' + fmtK(dt.steps) + '</em><u style="width:' + Math.min(100, st / dt.steps * 100) + '%"></u></div>' +
-      '<div class="nt glass' + (wa >= dt.water ? ' ok' : '') + '" data-water="0.5"><small>Water</small><b>' + wa + '<i>L</i></b><em>of ' + dt.water + '</em><span class="nt-p" aria-hidden="true">+</span>' + (wa ? '<button class="nt-x" data-water-less="1" aria-label="Half a litre less">−</button>' : '') + '</div>' +
+      '<div class="nt glass' + (wa >= dt.water ? ' ok' : '') + '" data-water="0.5"><small>Water</small><b>' + wa + '<i>L</i></b><em>' + waterTileNote(t, wa, dt) + '</em><span class="nt-p" aria-hidden="true">+</span>' + (wa ? '<button class="nt-x" data-water-less="1" aria-label="Half a litre less">−</button>' : '') + '</div>' +
       '</div>';
   }
   function dlRowHtml(t, it, st, isHero) {
@@ -7593,6 +7602,7 @@
   function dayAlarmList() {
     var list = [], nowMs = Date.now(), t = todayStr();
     [t, addDays(t, 1)].forEach(function(d, k) {
+      var plan = waterPlan(d);
       dayItems(d, gGet(d), dayTargets(d)).forEach(function(it) {
         if (!heroOk(it) || it.done || NOTIFY_SKIP[it.id] || (it.id === 'train' && it.passive)) return;
         var at = new Date(d + 'T00:00:00'), end = new Date(d + 'T00:00:00');
@@ -7601,7 +7611,10 @@
         if (at.getTime() <= nowMs) return;
         // tomorrow's workout isn't picked yet: just the gym
         var tomorrowGym = k && it.id === 'train';
-        list.push({ at: at.getTime(), end: end.getTime(), title: tomorrowGym ? 'Gym time' : it.title, text: tomorrowGym ? 'Today\'s workout is in Winter Arc' : (it.sub || '') });
+        var text = tomorrowGym ? 'Today\'s workout is in Winter Arc' : (it.sub || '');
+        var drink = it.id !== 'measure' && plan.filter(function(x) { return x.at >= it.at && x.at - it.at <= 30; })[0];
+        if (drink) text += ' · ' + (it.id === 'train' ? 'bring ' : '') + fracL(drink.l) + ' L water';
+        list.push({ at: at.getTime(), end: end.getTime(), title: tomorrowGym ? 'Gym time' : it.title, text: text });
       });
     });
     return list;
@@ -7631,6 +7644,30 @@
     list.push({ at: real + sec * 1000, end: real + sec * 1000 + 10 * 60000, title: it ? it.title : 'Winter Arc', text: it ? (it.sub || '') : 'Test notification' });
     appCall('dayAlarms', JSON.stringify(list));
   };
+  // ---------- when to drink (Gianluca, 5 Dec 2026) ----------
+  // Half a litre at a time, front-loaded: after the weigh-in, mid-morning, lunch, mid-afternoon, the snack
+  // (a quarter before the gym, then half a litre during it), the rest with dinner. After 21:00 only sips,
+  // so the night isn't broken. Any extra above the usual target goes to mid-morning and mid-afternoon.
+  function waterPlan(t) {
+    var dt = dayTargets(t), target = dt.water || 0;
+    if (!target) return [];
+    var sp = food.sleep || {}, times = food.times || {}, train = !!dt.train && !dt.sick;
+    var wake = hm2m(sp.wake || pf('wake', '07:30')) || 450, L = hm2m(times.l) || 780, S = hm2m(times.s) || 990, D = hm2m(times.d) || 1200, tAt = hm2m(trainTime()) || 1050;
+    var sl = [{ at: wake + 15, l: .5, why: 'after the weigh-in' }, { at: 630, l: .5, why: 'mid-morning' }, { at: L, l: .5, why: 'with lunch' },
+      { at: 900, l: .5, why: 'mid-afternoon' }, { at: S, l: train ? .25 : .5, why: train ? 'before the gym' : 'with the snack' }];
+    if (train) sl.push({ at: tAt + 30, l: .5, why: 'during the workout' });
+    var before = sl.reduce(function(a, x) { return a + x.l; }, 0), rest = Math.round((target - before) * 4) / 4;
+    var dinner = Math.min(.5, Math.max(.25, rest)), extra = Math.max(0, rest - dinner);
+    sl[1].l += Math.ceil(extra * 2) / 4; sl[3].l += Math.floor(extra * 2) / 4;
+    sl.push({ at: D, l: dinner, why: 'with dinner' });
+    return sl.sort(function(a, b) { return a.at - b.at; });
+  }
+  function waterPace(t, wa, now) {
+    var plan = waterPlan(t), aim = 0, next = null;
+    plan.forEach(function(x) { if (x.at <= now) aim += x.l; else if (!next) next = x; });
+    return { aim: aim, behind: Math.max(0, aim - wa), next: next };
+  }
+  function fracL(l) { return ({ .25: '¼', .5: '½', .75: '¾' })[l] || String(l); }
   // ---------- the water widget (Android app, build 10) ----------
   // The page keeps the log: it tells the widget today's litres and target whenever they change, and takes
   // the widget's taps ({date: litres}) when it opens or comes back, adding them to those days.
@@ -7638,10 +7675,12 @@
   function waterWidgetOk() { return APP && typeof APP.water === 'function' && !(window.GL_BETA && (parseInt(localStorage.getItem('clock') || '0', 10) || 0)); }
   function syncWaterWidget() {
     if (!waterWidgetOk()) return;
-    var t = todayStr(), wa = gGet(t).wa || 0, target = dayTargets(t).water || 0, k = t + '|' + wa + '|' + target;
+    var t = todayStr(), wa = gGet(t).wa || 0, target = dayTargets(t).water || 0;
+    var plan = JSON.stringify(waterPlan(t).map(function(x) { return [x.at, x.l]; })), k = t + '|' + wa + '|' + target + '|' + plan;
     if (k === waterSent) return;
     waterSent = k;
     appCall('water', t, String(wa), String(target));
+    appCall('waterPlan', t, plan);
   }
   function takeWidgetWater() {
     if (!waterWidgetOk() || typeof APP.takeWater !== 'function') return;
