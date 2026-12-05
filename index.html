@@ -142,8 +142,8 @@
   html.in-app body::before { display: none; }
   /* the app hides the status bar: only the camera hole (Pixel 9 Pro, ~37 px) needs to stay clear, not the whole 68 px Android reserves */
   html.in-app { --sat: min(var(--app-top, 0px), 44px); }
-  /* Today: the top row goes up to the camera's height, 'Today' on the left and the chip on the right of the hole */
-  html.in-app #gymlog .vhead.dh { margin-top: -30px; }
+  /* Today: the date row sits just below the camera hole */
+  html.in-app #gymlog .vhead.dh { margin-top: calc(-1 * max(8px, var(--sat))); padding-top: calc(max(8px, var(--sat)) - 12px); }
   html.in-app #gymlog { padding-top: 0; }
   body { padding: var(--sat) env(safe-area-inset-right) 0 env(safe-area-inset-left); padding-top: max(8px, var(--sat)); -webkit-tap-highlight-color: transparent; }
   /* keeps content scrolling under the sticky day bar from showing through a translucent status bar */
@@ -1189,11 +1189,13 @@
 
   /* ======================= v59 goal plan: Today, Plan, setup ======================= */
   #gymlog .vhead .ov { margin: 0; }
-  /* Today: the date is the title, 'Today' the small label above */
-  #gymlog .vhead.dh { display: block; }
-  #gymlog .dh-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  #gymlog .dh-top .hchip { margin-bottom: 0; padding: 5px 11px; }
-  #gymlog .vhead .ttl.dt { font-size: 40px; white-space: nowrap; margin-top: 6px; }
+  /* Today: the date is the title, the week chip on its right, centred on it (no 'Today' label, 5 Dec 2026) */
+  /* it stays at the top while the page scrolls: see-through at rest, frosted once the page moves under it */
+  #gymlog .vhead.dh { align-items: center; position: sticky; top: 0; z-index: 25; margin: calc(-8px - max(8px, var(--sat))) -14px 0; padding: calc(max(8px, var(--sat)) + 8px) 18px 10px; transition: background-color .2s, box-shadow .2s; }
+  #gymlog .vhead.dh.stuck { background: rgba(var(--bg-rgb), .8); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 12px 22px -16px rgba(0,0,0,.85); }
+  #gymlog .vhead.dh .hchip { margin-bottom: 0; }
+  #gymlog .dl-row { scroll-margin-top: 110px; }
+  #gymlog .vhead .ttl.dt { font-size: 40px; white-space: nowrap; margin-top: 0; }
   #gymlog .hchip { font-size: 11.5px; font-weight: 500; color: var(--t1); border-radius: 99px; padding: 7px 12px; background: var(--glass); border: .5px solid var(--edge); white-space: nowrap; margin-bottom: 4px; }
   #gymlog .gcard { border-radius: 24px; padding: 16px 18px; margin-top: 12px; position: relative; }
   #gymlog .gcard > h3 { margin: 0 0 10px; font-size: 10.5px; color: var(--t3); letter-spacing: .12em; text-transform: uppercase; font-weight: 500; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -3720,6 +3722,8 @@
     if (el && sessStart) el.textContent = fmtMins(Math.max(0, Math.floor((Date.now() - sessStart) / 60000)));
   }
   function paintSticky() {
+    var dh = document.querySelector('#view .vhead.dh');
+    if (dh) dh.classList.toggle('stuck', window.scrollY > 4);
     var st = document.getElementById('sticky-top');
     var app = document.getElementById('gymlog');
     if (!st) { app.style.removeProperty('--stick'); return; }
@@ -7474,7 +7478,7 @@
     var root = document.getElementById('view');
     var t = todayStr(), lg = gGet(t), dt = dayTargets(t), d = new Date(), now = d.getHours() * 60 + d.getMinutes();
     var items = dayItems(t, lg, dt), sel = pickNow(items, now);
-    var h = '<div class="vhead dh"><div class="dh-top"><p class="ov">Today</p>' + headChip(t) + '</div><h1 class="ttl dt">' + esc(fmtDay(t)) + '</h1></div>';
+    var h = '<div class="vhead dh"><h1 class="ttl dt">' + esc(fmtDay(t)) + '</h1>' + headChip(t) + '</div>';
     h += phaseStripHtml(t, dt) + hcCardHtml();
     h += nowCardHtml(t, sel) + numTilesHtml(t, lg, dt) + newsRowsHtml(t);
     var planned = dt.phase.id !== 'pre' && dt.phase.id !== 'base' && !dt.sick && !dt.event && !dt.trip;
