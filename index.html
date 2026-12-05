@@ -1278,12 +1278,12 @@
   #gymlog .sheet-card { background: none !important; padding: 0; margin: 8px 0 14px; box-shadow: none !important; border: 0 !important; }
   @media (prefers-reduced-motion: reduce) { #gymlog .now-k i, #gymlog .dl-row.cur .dl-dot { animation: none; } }
   /* ---- Today's header: giant outlined phase number, the phase name in condensed capitals (5 Dec 2026) ---- */
-  #gymlog .dhx { position: relative; overflow: hidden; cursor: pointer; margin: calc(-8px - max(8px, var(--sat))) -14px 0; padding: calc(max(8px, var(--sat)) + 8px) 18px 18px; }
-  html.in-app #gymlog .dhx { margin-top: calc(-1 * max(8px, var(--sat))); padding-top: 10px; }
+  #gymlog .dhx { --pt: calc(max(8px, var(--sat)) + 8px); position: relative; overflow: hidden; cursor: pointer; margin: calc(-8px - max(8px, var(--sat))) -14px 0; padding: var(--pt) 18px 18px; }
+  html.in-app #gymlog .dhx { --pt: 10px; margin-top: calc(-1 * max(8px, var(--sat))); }
   #gymlog .dhx .dh-row { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 15px; }
   #gymlog .dhx .dh-row .k { color: var(--ok, var(--acc)); font-weight: 600; }
   #gymlog .dhx .dh-date { font-size: 15px; font-weight: 500; color: var(--t2); }
-  #gymlog .dhx-n { position: absolute; z-index: 1; right: -6px; top: calc(100% - 180px); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 216px; line-height: .8; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ok-rgb, 127,179,184), .5); pointer-events: none;
+  #gymlog .dhx-n { position: absolute; z-index: 1; right: -6px; top: calc(var(--pt) - 8.5px); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 216px; line-height: .8; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ok-rgb, 127,179,184), .5); pointer-events: none;
     /* fades out at the bottom instead of being cut by the header's edge */
     -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 97%); mask-image: linear-gradient(180deg, #000 50%, transparent 97%); }
   #gymlog .dhx h1 { position: relative; z-index: 2; margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 84px; line-height: .86; letter-spacing: .005em; text-transform: uppercase;
