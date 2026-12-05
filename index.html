@@ -8263,6 +8263,8 @@
   window.addEventListener('scroll', paintSticky, { passive: true });
   setInterval(paintSessClock, 15000);
   setInterval(refreshTodayClock, 30000);
+  // while the app stays open, Health Connect is read again (healthSync waits 5 minutes between reads)
+  setInterval(function() { if (document.visibilityState === 'visible') healthSync(); }, 60000);
   window.addEventListener('online', function() { if (sync.dirty) pushSync(); });
   // warm-up ticks (rows are re-drawn when the set 1 weight changes, so the listener lives on the document)
   document.addEventListener('click', function(e) {
