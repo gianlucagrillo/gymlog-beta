@@ -7456,34 +7456,38 @@
     }
     // breakfast carries the creatine: one item, ticked when eaten; it holds the Now card until lunch (5 Dec 2026)
     var creat = hasCreatine(), bAt = mAt('b', wake + 60), bTick = 'data-bk="' + (lg.bk ? 0 : 1) + '"';
+    // cards that are only information get a Done too, so every Now card can be closed (Gianluca, 5 Dec 2026)
+    var dn = lg.dn || {}, dnIt = function(o) { o.done = !!dn[o.id]; o.tick = 'data-dn="' + o.id + '"'; o.dnBtn = true; return o; };
     if (ph.id === 'pre' || dt.sick || dt.event || dt.trip) {
       var fl = mAt('l', 780);
       out.push({ id: 'breakfast', at: bAt, until: fl, title: 'Breakfast', sub: (ph.id === 'pre' ? 'Eat normally' : 'Your usual') + (creat ? ' · 5 g creatine' : ''), done: !!lg.bk, tick: bTick,
         body: function() { return bkDoneHtml(lg, creat); } });
-      out.push({ id: 'food', at: fl, until: fl + 60, title: 'Food', passive: true,
+      out.push(dnIt({ id: 'food', at: fl, until: fl + 60, title: 'Lunch', passive: true,
         sub: ph.id === 'pre' ? 'Eat normally, no deficit yet' : dt.sick ? 'Maintenance today' : dt.event ? dt.event.label + ' · flex day' : 'Travel day · maintenance',
-        body: function() { return cardInner(foodCardHtml(t, dt, lg)); } });
+        body: function() { return cardInner(foodCardHtml(t, dt, lg)); } }));
     } else {
       var x = lg.ml || {}, def = { b: wake + 60, l: 780, s: 990, d: 1200, ds: 1275 };
       mealsOf(t).forEach(function(m) {
         var at = mAt(m.k, def[m.k] || 780);
         if (m.k === 'b') {
           out.push({ id: 'meal-b', at: at, until: mAt('l', 780), title: m.label, sub: m.meal.name + ' · ' + fmtK(m.meal.kcal) + ' kcal' + (creat ? ' · creatine' : ''), done: !!lg.bk, tick: bTick,
-            body: function() { return mealBodyHtml(t, m, dt, lg) + bkDoneHtml(lg, creat); } });
+            body: function() { return bkDoneHtml(lg, creat) + mealBodyHtml(t, m, dt, lg); } });
           return;
         }
-        out.push({ id: 'meal-' + m.k, at: at, until: at + (m.k === 'ds' ? 60 : 75), title: m.label, sub: m.meal.name + ' · ' + fmtK(m.meal.kcal) + ' kcal',
-          done: m.flex ? !!x[m.k] : false, passive: !m.flex, hero: m.k === 'ds' ? false : undefined, body: function() { return mealBodyHtml(t, m, dt, lg); } });
+        var mi = { id: 'meal-' + m.k, at: at, until: at + (m.k === 'ds' ? 60 : 75), title: m.label, sub: m.meal.name + ' · ' + fmtK(m.meal.kcal) + ' kcal',
+          done: m.flex ? !!x[m.k] : false, passive: !m.flex, hero: m.k === 'ds' ? false : undefined, body: function() { return mealBodyHtml(t, m, dt, lg); } };
+        // a flex meal is closed by choosing its size; the others by Done
+        out.push(m.flex ? mi : dnIt(mi));
       });
     }
     var tc = trainCardHtml(t, dt, lg), day = todaysWorkoutDay(t), trained = Object.keys(entries).some(function(k) { return loggedOn(k, t); });
     var tBody = function() { return cardInner(tc); };
-    if (lg.sick || (dayIdx(t) < 0 && !goal.ready.well)) out.push({ id: 'train', at: tAt, until: tAt + 90, ownTitle: true, title: 'No training', sub: lg.sick ? 'Sick day: rest' : 'Not until you\'re well', passive: true, body: tBody });
+    if (lg.sick || (dayIdx(t) < 0 && !goal.ready.well)) out.push(dnIt({ id: 'train', at: tAt, until: tAt + 90, ownTitle: true, title: 'No training', sub: lg.sick ? 'Sick day: rest' : 'Not until you\'re well', passive: true, body: tBody }));
     else if (!dt.train || !day) {
       var mk = !trained && makeUpDay(t);
       if (mk) out.push({ id: 'train', at: tAt, until: tAt + 120, ownTitle: true, title: 'Make-up: ' + mk.label, sub: 'Missed this week: do it today if you can', body: tBody,
         hero2: function() { return trainHeroHtml(t, effDay(mk), true); } });
-      else out.push({ id: 'train', at: tAt, until: tAt + 90, ownTitle: true, title: 'Rest day', sub: 'No gym: walk ' + fmtK(dt.steps) + ' steps instead', passive: true, body: tBody });
+      else out.push(dnIt({ id: 'train', at: tAt, until: tAt + 90, ownTitle: true, title: 'Rest day', sub: 'No gym: walk ' + fmtK(dt.steps) + ' steps instead', passive: true, body: tBody }));
     } else {
       var pr = dayProgress(day), spg = setProgress(day), dn = !!(pr.total && pr.done >= pr.total), mins = estimateMin(day);
       out.push({ id: 'train', at: tAt, until: tAt + mins + 45, title: day.label, ownTitle: true,
@@ -7492,15 +7496,15 @@
       var wp = dn && walkPlan(t);
       if (wp) out.push({ id: 'walk', at: tAt + mins, until: tAt + mins + 90, title: 'Incline walk', sub: wp.done ? wp.done + ' min' : wp.min + ' min · 10% at 5 km/h', done: !!wp.done, body: function() { return walkHtml(t); } });
     }
-    if (sp.melatonin) out.push({ id: 'melatonin', at: hm2m(sp.melatonin), until: hm2m(sp.melatonin) + 45, title: 'Melatonin', sub: 'Then the mental dump: tomorrow\'s worries on paper', passive: true,
-      body: function() { return '<p style="margin-top:0;">It tells the body the night is coming. Then write down what\'s on your mind for tomorrow, and leave it on the paper.</p>'; } });
+    if (sp.melatonin) out.push(dnIt({ id: 'melatonin', at: hm2m(sp.melatonin), until: hm2m(sp.melatonin) + 45, title: 'Melatonin', sub: 'Then the mental dump: tomorrow\'s worries on paper', passive: true,
+      body: function() { return '<p style="margin-top:0;">It tells the body the night is coming. Then write down what\'s on your mind for tomorrow, and leave it on the paper.</p>'; } }));
     var needEat = ph.id !== 'pre' && ph.id !== 'base' && !lg.sick;
     out.push({ id: 'close', at: 1260, until: 1560, title: 'Close the day', sub: needEat ? 'How eating went, energy, hunger' : 'Energy and hunger', done: !!(lg.en && lg.hu && (!needEat || lg.eat)),
       body: function() { return cardInner(closeDayHtml(t, lg, dt)); } });
     if (sp.winddown) {
       var ab = autoBed();
-      out.push({ id: 'winddown', at: hm2m(sp.winddown), until: 1560, title: 'Lights low', sub: 'Bed when sleepy (~' + (sp.bed || '23:00') + ') · up at ' + (sp.wake || '07:30'), passive: true,
-        body: function() { return '<p style="margin-top:0;">Screens dimmer, lights low, nothing stimulating. Bed only when you feel sleepy (around ' + esc(sp.bed || '23:00') + '); awake after 20 minutes, get up and come back when sleepy. Up at ' + esc(sp.wake || '07:30') + ', weekends too.' + (ab ? ' Lately you fall asleep around <b>' + ab + '</b>.' : '') + '</p>'; } });
+      out.push(dnIt({ id: 'winddown', at: hm2m(sp.winddown), until: 1560, title: 'Lights low', sub: 'Bed when sleepy (~' + (sp.bed || '23:00') + ') · up at ' + (sp.wake || '07:30'), passive: true,
+        body: function() { return '<p style="margin-top:0;">Screens dimmer, lights low, nothing stimulating. Bed only when you feel sleepy (around ' + esc(sp.bed || '23:00') + '); awake after 20 minutes, get up and come back when sleepy. Up at ' + esc(sp.wake || '07:30') + ', weekends too.' + (ab ? ' Lately you fall asleep around <b>' + ab + '</b>.' : '') + '</p>'; } }));
     }
     return out.sort(function(a, b) { return (a.time != null ? a.time : a.at) - (b.time != null ? b.time : b.at); });
   }
@@ -7521,7 +7525,11 @@
     if (sel.it.hero2) return sel.it.hero2();
     var it = sel.it, tm = it.time != null ? it.time : it.at;
     return '<div class="gcard glass nowc"><div class="now-k"><i></i>' + (sel.when === 'now' ? 'Now' : 'Next' + (it.untimed ? '' : ' · ' + m2hm(tm))) + '</div>' +
-      (it.ownTitle ? '' : '<div class="now-t">' + esc(it.title) + '</div>') + '<div class="now-b">' + it.body() + '</div></div>';
+      (it.ownTitle ? '' : '<div class="now-t">' + esc(it.title) + '</div>') + (it.dnBtn && !it.ownTitle ? dnBtnHtml(it) : '') +
+      '<div class="now-b">' + it.body() + '</div>' + (it.dnBtn && it.ownTitle ? dnBtnHtml(it) : '') + '</div>';
+  }
+  function dnBtnHtml(it) {
+    return '<div class="row2" style="margin-top:4px;"><button class="light" ' + it.tick + '>Done</button></div>';
   }
   function waterTileNote(t, wa, dt) {
     var d = new Date(), now = d.getHours() * 60 + d.getMinutes(), pc = waterPace(t, wa, now);
@@ -7652,6 +7660,9 @@
         if (drink) text += ' · ' + (it.id === 'train' ? 'bring ' : '') + fracL(drink.l) + ' L water';
         var e = { at: ms(d, it.at), end: ms(d, it.until), title: tomorrowGym ? 'Gym time' : it.title, text: text };
         if (drink) e.water = drink.l;
+        // a card closed by Done: tapping its notification closes it (Gianluca, 5 Dec 2026)
+        var tap = it.id === 'breakfast' || it.id === 'meal-b' ? 'bk' : it.dnBtn ? it.id : null;
+        if (tap) { e.done = tap; e.day = d; }
         list.push(e);
       });
       // the other drinks (07:45, 10:30, 15:00): their own notification, which the app only shows if you're
@@ -7740,6 +7751,27 @@
       any = true;
     });
     if (any) { waterSent = null; render(); }
+  }
+  // the notifications tapped while the app was closed ([[date, id]]): those cards are done
+  function takeNotifDone() {
+    if (!APP || typeof APP.takeDone !== 'function') return;
+    var a;
+    try { a = JSON.parse(APP.takeDone() || '[]'); } catch (e) { return; }
+    var any = false;
+    (a || []).forEach(function(x) {
+      var d = x && x[0], id = x && x[1];
+      if (!id || !/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return;
+      if (id === 'bk') { gSet(d, 'bk', true); if (hasCreatine()) gSet(d, 'cr', true); }
+      else setDn(d, id, true);
+      any = true;
+    });
+    if (any) render();
+  }
+  function setDn(d, id, v) {
+    var m = {}, cur = gGet(d).dn || {};
+    for (var z in cur) m[z] = cur[z];
+    if (v) m[id] = true; else delete m[id];
+    gSet(d, 'dn', Object.keys(m).length ? m : null);
   }
   function renderToday() {
     var root = document.getElementById('view');
@@ -7862,6 +7894,12 @@
       var v = b.getAttribute('data-bk') === '1' || null;
       gSet(t, 'bk', v);
       if (hasCreatine()) gSet(t, 'cr', v);
+      vib(10); render();
+    });
+    on('[data-dn]', function(b, e) {
+      e.stopPropagation();
+      var id = b.getAttribute('data-dn');
+      setDn(t, id, !gGet(t).dn || !gGet(t).dn[id]);
       vib(10); render();
     });
     on('[data-creat]', function() { gSet(t, 'cr', gGet(t).cr ? null : true); vib(10); render(); });
@@ -8445,6 +8483,7 @@
   if (APP) readSwVersion().then(function(v) { swVersion = v; });
   window.onAppResume = function() {
     takeWidgetWater();
+    takeNotifDone();
     healthSync();
     checkApk();
     loadFoodPlan();
@@ -8466,6 +8505,7 @@
 
   render();
   takeWidgetWater();
+  takeNotifDone();
   loadPrivatePhotos();
   loadFoodPlan();
   healthSync(true);
