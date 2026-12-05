@@ -141,7 +141,7 @@
       // Ocean Teal is the colour scheme from 5 Dec 2026 (prefs.ocean1205 marks the one-off switch)
       var t = p.ocean1205 ? (p.theme || '') : 'ocean';
       if (t) document.documentElement.setAttribute('data-theme', t);
-      if (t) document.querySelector('meta[name="theme-color"]').setAttribute('content', t.indexOf('petrol') === 0 ? '#08191D' : t === 'ocean' ? '#0A0F14' : '#16100D');
+      if (t) document.querySelector('meta[name="theme-color"]').setAttribute('content', t.indexOf('petrol') === 0 ? '#08191D' : t === 'ocean' ? '#0E0E0F' : '#16100D');
     } catch (e) {}
   })();
 </script>
@@ -662,7 +662,7 @@
   :root[data-theme="petrol-salsedine"] { --g1: #E4F3F3; --g2: #A3D6D9; --g3: #5FB3BB; --acc-rgb: 163,214,217; --acc2: #5FB3BB; --on: #04252C; --glow: rgba(95,179,187,.5); }
   :root[data-theme="petrol-aqua"] { --g1: #B8FBEF; --g2: #5EF2D6; --g3: #22B8AA; --acc-rgb: 94,242,214; --acc2: #2EC4B6; --on: #03282A; --glow: rgba(46,196,182,.55); }
   :root[data-theme="petrol-ice"] { --g1: #FFFFFF; --g2: #E2F0F1; --g3: #B9D6D9; --acc-rgb: 226,240,241; --acc2: #B9D6D9; --on: #062730; --glow: rgba(255,255,255,.28); }
-  /* Ocean Teal (Design Moodboard, ui-ocean-teal): teal #7FB3B8, cream #EADCC8; neutral background and Nitro orange #FB5607 (5 Dec 2026) */
+  /* Ocean theme (from the moodboard's ui-ocean-teal): cream #EADCC8 text, neutral background, Nitro orange #FB5607; teal removed (Gianluca, 5 Dec 2026) */
   :root[data-theme="ocean"] {
     /* the background without colour (Gianluca, 5 Dec 2026): neutral black and greys */
     --bg: #0E0E0F; --bg-rgb: 14,14,15; --t-rgb: 234,220,200;
@@ -673,7 +673,7 @@
     --g1: #FB5607; --g2: #FB5607; --g3: #FB5607; --acc-rgb: 251,86,7; --acc0: #FB5607; --acc0-rgb: 251,86,7;
     --acc2: #FB5607; --on: #160700; --glow: rgba(251,86,7,.42);
     --m1: rgba(120,120,120,.16); --m2: rgba(100,100,100,.22); --m3: rgba(40,40,40,.6); --m4: rgba(150,150,150,.08);
-    --ok: #7FB3B8; --ok-rgb: 127,179,184; --photo-bg: #111112; --photo-rgb: 17,17,18;
+    --ok: #EADCC8; --ok-rgb: 234,220,200; --photo-bg: #111112; --photo-rgb: 17,17,18;
     --t2: rgba(var(--t-rgb),.72); --t3: rgba(var(--t-rgb),.46);
   }
   :root[data-theme="petrol-lime"] { --g1: #F0FFA8; --g2: #D4F56A; --g3: #A8E04A; --acc-rgb: 212,245,106; --acc2: #A8E04A; --on: #1D2A05; --glow: rgba(168,224,74,.5); }
@@ -1301,7 +1301,7 @@
   #gymlog .dhx .dh-row { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 15px; }
   #gymlog .dhx .dh-row .k { color: var(--ok, var(--acc)); font-weight: 600; }
   #gymlog .dhx .dh-date { font-size: 15px; font-weight: 500; color: var(--t2); }
-  #gymlog .dhx-n { position: absolute; z-index: 1; right: -20px; top: calc(var(--pt) + 11px - .0875em); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 252px; line-height: .8; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ok-rgb, 127,179,184), .5); pointer-events: none;
+  #gymlog .dhx-n { position: absolute; z-index: 1; right: -20px; top: calc(var(--pt) + 11px - .0875em); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 252px; line-height: .8; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ok-rgb, 234,220,200), .38); pointer-events: none;
     /* fades out at the bottom instead of being cut by the header's edge */
     -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 97%); mask-image: linear-gradient(180deg, #000 50%, transparent 97%); }
   #gymlog .dhx h1 { position: relative; z-index: 2; margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 84px; line-height: .86; letter-spacing: .005em; text-transform: uppercase;
@@ -1358,8 +1358,8 @@
   #gymlog .phl li i { width: 10px; height: 10px; border-radius: 3px; margin-top: 4px; }
   #gymlog .phl li b { color: var(--t1); font-weight: 600; } #gymlog .phl li small { display: block; color: var(--t3); font-size: 11.5px; }
   #gymlog .phl li.cur b { color: var(--acc); }
-  /* Ocean Teal: the plan's structure in teal, orange stays for actions */
-  :root[data-theme="ocean"] #gymlog .phl i.cut, :root[data-theme="ocean"] #gymlog .tlbar .cut { background: #2E6F73; } :root[data-theme="ocean"] #gymlog .phl i.lean, :root[data-theme="ocean"] #gymlog .tlbar .lean { background: rgba(46,111,115,.55); }
+  /* Ocean: the plan's structure in cream greys, orange stays for actions */
+  :root[data-theme="ocean"] #gymlog .phl i.cut, :root[data-theme="ocean"] #gymlog .tlbar .cut { background: rgba(var(--t-rgb),.6); } :root[data-theme="ocean"] #gymlog .phl i.lean, :root[data-theme="ocean"] #gymlog .tlbar .lean { background: rgba(var(--t-rgb),.4); }
   #gymlog .phl i.cut { background: rgba(var(--acc-rgb),.55); } #gymlog .phl i.maint { background: rgba(var(--t-rgb),.25); } #gymlog .phl i.lean { background: rgba(var(--acc-rgb),.28); } #gymlog .phl i.base { background: rgba(var(--t-rgb),.12); }
   #gymlog .mst { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   #gymlog .mst th { text-align: left; font-weight: 500; color: var(--t3); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 0 0 8px; }
@@ -5929,13 +5929,13 @@
   var prefs = readJSON(PREFS_KEY, {});
   function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
   // [prefs.theme, name, dark swatch, accent swatch]
-  var THEMES = [['ocean', 'Ocean Teal', '#0E0E0F', '#FB5607'], ['', 'Ember', '#1E120E', '#FFA162'], ['petrol-salsedine', 'Petrol · Salsedine', '#062730', '#A3D6D9'],
+  var THEMES = [['ocean', 'Nitro', '#0E0E0F', '#FB5607'], ['', 'Ember', '#1E120E', '#FFA162'], ['petrol-salsedine', 'Petrol · Salsedine', '#062730', '#A3D6D9'],
     ['petrol-aqua', 'Petrol · Acqua luminosa', '#062730', '#5EF2D6'], ['petrol-ice', 'Petrol · Ghiaccio', '#062730', '#E2F0F1'], ['petrol-lime', 'Petrol · Lime', '#062730', '#D4F56A']];
   function applyTheme() {
     var t = prefs.theme || '';
     if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', t.indexOf('petrol') === 0 ? '#08191D' : t === 'ocean' ? '#0A0F14' : '#16100D');
+    if (m) m.setAttribute('content', t.indexOf('petrol') === 0 ? '#08191D' : t === 'ocean' ? '#0E0E0F' : '#16100D');
   }
   var syncOpen = false, restoreOpen = false;
   var IC_S = {
