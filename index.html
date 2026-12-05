@@ -1269,8 +1269,10 @@
   #gymlog .dhx .dh-row { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; min-height: 29px; font-size: 17px; }
   #gymlog .dhx .dh-row .k { color: var(--ok, var(--acc)); font-weight: 600; }
   #gymlog .dhx .dh-date { font-size: 17px; font-weight: 500; color: var(--t2); }
-  #gymlog .dhx-n { position: absolute; z-index: 1; right: -6px; top: max(40px, calc(100% - 196px)); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 230px; line-height: .8; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ok-rgb, 127,179,184), .5); pointer-events: none; }
-  #gymlog .dhx h1 { position: relative; z-index: 2; margin: 60px 0 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 84px; line-height: .86; letter-spacing: .005em; text-transform: uppercase;
+  #gymlog .dhx-n { position: absolute; z-index: 1; right: -6px; top: max(28px, calc(100% - 184px)); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 216px; line-height: .8; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ok-rgb, 127,179,184), .5); pointer-events: none;
+    /* fades out at the bottom instead of being cut by the header's edge */
+    -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 97%); mask-image: linear-gradient(180deg, #000 50%, transparent 97%); }
+  #gymlog .dhx h1 { position: relative; z-index: 2; margin: 22px 0 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 84px; line-height: .86; letter-spacing: .005em; text-transform: uppercase;
     background: linear-gradient(100deg, #F3E6D3 0%, #EADCC8 40%, #E9A06A 80%, #C6601F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   #gymlog .dhx p { position: relative; z-index: 2; margin: 10px 0 0; font-size: 15px; color: var(--t2); line-height: 1.4; }
   #gymlog .dhx-bar { position: relative; z-index: 2; display: block; height: 4px; border-radius: 2px; background: rgba(var(--t-rgb), .1); margin-top: 16px; overflow: hidden; }
