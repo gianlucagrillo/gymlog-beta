@@ -6503,6 +6503,8 @@
     weekendExtra: 550, dayFloor: 1900,
     // sleep plan (4 Dec 2026): fixed wake-up, melatonin after dinner, wind-down, bed only when sleepy
     sleep: { wake: '07:30', melatonin: '20:30', winddown: '22:15', bed: '23:00' },
+    // the day's times (Gianluca, 5 Dec 2026): breakfast, lunch, snack and the gym; dinner and dessert keep their defaults
+    times: { b: '08:30', l: '13:00', s: '16:30', train: '17:30' },
     // flex days decided on 3 Dec 2026 ('dinner': a normal day until a big dinner; 'day': the whole day free)
     flexDays: [
       { date: '2026-12-24', label: 'Christmas Eve dinner', part: 'dinner' },
@@ -7093,7 +7095,7 @@
       : dt.kind === 'cut' ? 'In a deficit the win is holding your weights: follow the coach, leave 1–2 reps in reserve on the big lifts.'
       : 'Follow the coach: every set is pre-filled with today\'s weight and reps.';
     h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><div><div class="pt" style="font-size:22px;font-weight:700;">' + esc(day.label) + (done ? ' ✓' : '') + '</div>' +
-      '<p style="margin-top:2px;">' + day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (pf('trainAt') ? ' · ' + esc(pf('trainAt')) : '') + '</p></div>' +
+      '<p style="margin-top:2px;">' + day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (trainTime() ? ' · ' + esc(trainTime()) : '') + '</p></div>' +
       '<div style="position:relative;width:52px;height:52px;flex:0 0 auto;">' + ringSvg(sp.total ? sp.done / sp.total * 100 : 0, 52, 2.5) + '<b style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:500;color:var(--t2);">' + sp.done + '/' + sp.total + '</b></div></div>' +
       '<p>' + esc(note) + '</p>' +
       '<button class="cta" data-gotrain="1">' + (done ? 'View workout' : trained || prog.started ? 'Continue workout' : 'Open workout') + ' ' + ARROW + '</button>' +
@@ -7376,9 +7378,11 @@
   }
   // the day as items: { id, at, until (minutes), time (shown, default at), title, sub, done, passive (no tick:
   // grey once its time has passed), hero (false: never the Now card), tick (a direct toggle), body() }
+  // the gym time: the plan's (food.json times.train), else the usual one from the setup or your workouts
+  function trainTime() { return (food.times && food.times.train) || pf('trainAt'); }
   function dayItems(t, lg, dt) {
     var ph = dt.phase, out = [], sp = food.sleep || {}, times = food.times || {};
-    var wake = hm2m(sp.wake || pf('wake', '07:30')) || 450, tAt = hm2m(pf('trainAt')) || 1065;
+    var wake = hm2m(sp.wake || pf('wake', '07:30')) || 450, tAt = hm2m(trainTime()) || 1065;
     var mAt = function(k, def) { return hm2m(times[k]) || def; };
     var wTxt = lg.w > 0 ? lg.w + ' kg' + (lg.bf ? ' · ' + lg.bf + '% fat' : '') : hcLinked('weight') ? 'Waiting for FitDays' : 'Not logged yet';
     out.push({ id: 'morning', at: wake, until: 720, title: 'Weigh-in', sub: wTxt + (lg.sl ? ' · slept ' + round1(lg.sl) + ' h' : ''), done: lg.w > 0,
@@ -7394,14 +7398,14 @@
       if (rc) out.push({ id: 'ready', at: wake + 10, until: 1440, untimed: true, title: 'Checklist', sub: readyItems().filter(function(r) { return !readyDone(r[0]); }).map(function(r) { return r[1]; }).join(' · '), body: function() { return cardInner(rc); } });
     }
     var p = gp();
-    if (p.creatine === 'have' || goal.ready.creatine) out.push({ id: 'creatine', at: mAt('b', wake + 15), until: 1440, title: 'Creatine', sub: '5 g, with breakfast or any time', done: !!lg.cr, hero: false, tick: 'data-creat="1"' });
+    if (p.creatine === 'have' || goal.ready.creatine) out.push({ id: 'creatine', at: mAt('b', wake + 60), until: 1440, title: 'Creatine', sub: '5 g, with breakfast or any time', done: !!lg.cr, hero: false, tick: 'data-creat="1"' });
     if (ph.id === 'pre' || dt.sick || dt.event || dt.trip) {
       var fl = mAt('l', 780);
       out.push({ id: 'food', at: fl - 30, until: fl + 60, title: 'Food', passive: true,
         sub: ph.id === 'pre' ? 'Eat normally, no deficit yet' : dt.sick ? 'Maintenance today' : dt.event ? dt.event.label + ' · flex day' : 'Travel day · maintenance',
         body: function() { return cardInner(foodCardHtml(t, dt, lg)); } });
     } else {
-      var x = lg.ml || {}, def = { b: wake + 15, l: 780, s: 990, d: 1200, ds: 1275 };
+      var x = lg.ml || {}, def = { b: wake + 60, l: 780, s: 990, d: 1200, ds: 1275 };
       mealsOf(t).forEach(function(m) {
         var at = mAt(m.k, def[m.k] || 780);
         out.push({ id: 'meal-' + m.k, at: at, until: at + (m.k === 'ds' ? 60 : 75), title: m.label, sub: m.meal.name + ' · ' + fmtK(m.meal.kcal) + ' kcal',
