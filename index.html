@@ -6267,15 +6267,15 @@
   function phases() {
     var bal = gRoute() === 'balanced';
     return [
-      { id: 'pre', from: -9999, to: -8, kind: 'maint', name: 'Before the plan' },
-      { id: 'base', from: -7, to: -1, kind: 'base', name: 'Baseline week' },
+      { id: 'pre', from: -9999, to: -8, kind: 'maint', name: 'Get ready' },
+      { id: 'base', from: -7, to: -1, kind: 'base', name: 'Base week' },
       { id: 'cut1', from: 0, to: 55, kind: 'cut', rate: 0.6, name: 'Fat loss · block 1' },
       { id: 'brk1', from: 56, to: 62, kind: 'maint', name: 'Diet break' },
       { id: 'cut2', from: 63, to: 118, kind: 'cut', rate: 0.5, name: 'Fat loss · block 2' },
       { id: 'brk2', from: 119, to: 125, kind: 'maint', name: 'Diet break' },
       bal ? { id: 'build', from: 126, to: 181, kind: 'lean', name: 'Lean build' }
           : { id: 'cut3', from: 126, to: 181, kind: 'cut', rate: 0.45, name: 'Final cut' },
-      { id: 'after', from: 182, to: 99999, kind: 'maint', name: 'After the plan' }
+      { id: 'after', from: 182, to: 99999, kind: 'maint', name: 'Stay lean' }
     ];
   }
   // numbered from the baseline week: 1 baseline, 2 fat loss, 3 diet break, 4 fat loss, 5 diet break, 6 final cut (or lean build)
@@ -6669,7 +6669,7 @@
     ['all', 'Water', 'Drink 2.5–3 litres a day, more on training days. Thirst often feels like hunger.'],
     ['cut', 'Eating out', 'Pick a protein, add vegetables, then choose one of: bread, pasta/rice/pizza, dessert, wine. Not all four.'],
     ['all', 'Fibre', '30 g or more a day from vegetables, fruit, legumes and whole grains: fuller for longer, steadier energy.'],
-    ['base', 'Baseline week', 'Eat as you normally do and weigh in every morning. This week shows the app your real starting point.'],
+    ['base', 'Base week', 'Eat as you normally do and weigh in every morning. This week shows the app your real starting point.'],
     ['all', 'Bad day?', 'Missed the gym, ate too much, slept badly: none of it matters on its own. What matters is the next day being a normal one.'],
     ['cut', 'Weekends', 'Most diets fail on Saturday and Sunday. Keep the same meal times and the same breakfast; move, don\'t snack.']
   ];
@@ -6986,7 +6986,7 @@
   }
   function phaseLine(t, dt) {
     var ph = dt.phase, w = dt.w;
-    if (ph.id === 'pre') return ['Recover, then get ready', 'Eat normally and drink plenty until you\'re fully well. The baseline week starts ' + fmtDay(addDays(gStart(), -7)) + '.'];
+    if (ph.id === 'pre') return ['Recover first, then the checklist', 'Eat normally and drink plenty until you\'re fully well. The baseline week starts ' + fmtDay(addDays(gStart(), -7)) + '.'];
     if (ph.id === 'base') return ['Measure your starting point', 'Eat as you normally do and weigh in every morning. The plan starts ' + fmtDay(gStart()) + '.'];
     if (ph.id === 'after') return ['Plan complete', 'Maintain: same habits, maintenance calories.'];
     if (dt.kind === 'hold') return ['Target body fat reached', 'Eat at maintenance until the next phase; keep training and steps.'];
@@ -7303,7 +7303,7 @@
   // what's coming: measurements on Mondays, photos on the first Monday of the month, phases, events
   function upcoming(t) {
     var out = [], i = dayIdx(t);
-    if (i < -7) out.push([addDays(gStart(), -7), 'Baseline week starts', 'Weigh in every morning, eat as usual.']);
+    if (i < -7) out.push([addDays(gStart(), -7), 'Base week starts', 'Weigh in every morning, eat as usual.']);
     if (i < 0) out.push([gStart(), 'Plan starts', 'Fat loss · block 1 — your meal plan and targets switch on.']);
     var nm = wday(t) === 1 ? t : addDays(mondayOf(t), 7);
     if (nm >= addDays(gStart(), -7)) out.push([nm, 'Monday measurements', 'Waist and neck after the weigh-in' + (parseInt(nm.slice(8), 10) <= 7 ? ', and progress photos (front, side, back)' : '') + '; upload the scale report.']);
@@ -7391,7 +7391,7 @@
     }
     if (ph.id === 'pre' || ph.id === 'base') {
       var rc = readyCardHtml();
-      if (rc) out.push({ id: 'ready', at: wake + 10, until: 1440, untimed: true, title: 'Get ready', sub: readyItems().filter(function(r) { return !readyDone(r[0]); }).map(function(r) { return r[1]; }).join(' · '), body: function() { return cardInner(rc); } });
+      if (rc) out.push({ id: 'ready', at: wake + 10, until: 1440, untimed: true, title: 'Checklist', sub: readyItems().filter(function(r) { return !readyDone(r[0]); }).map(function(r) { return r[1]; }).join(' · '), body: function() { return cardInner(rc); } });
     }
     var p = gp();
     if (p.creatine === 'have' || goal.ready.creatine) out.push({ id: 'creatine', at: mAt('b', wake + 15), until: 1440, title: 'Creatine', sub: '5 g, with breakfast or any time', done: !!lg.cr, hero: false, tick: 'data-creat="1"' });
