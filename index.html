@@ -1255,7 +1255,8 @@
   #gymlog .now-b { margin-top: 8px; }
   #gymlog .nowc p { font-size: 14px; }
   /* the workout as the Now card: the Workout page's photo card, a bit shorter */
-  #gymlog .hero2.nowhero { margin-top: 12px; min-height: 420px; display: flex; flex-direction: column; }
+  /* a bit bigger (Gianluca, 5 Dec 2026): closer to the week line above, down to just above the tab bar */
+  #gymlog .hero2.nowhero { margin-top: -4px; min-height: 420px; display: flex; flex-direction: column; }
   /* the session's name in the phase title's style: condensed capitals, cream to orange */
   #gymlog .hero2.nowhero .ttl { margin: 10px 0 8px; padding-right: 70px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 64px; line-height: .88; letter-spacing: .005em; text-transform: uppercase;
     color: #FB5607; white-space: nowrap; }
@@ -7801,8 +7802,9 @@
       var w = rg.getBoundingClientRect().width, avail = tt.clientWidth - 70;
       if (w > avail) tt.style.fontSize = Math.floor(64 * avail / w) + 'px';
     }
-    var top = c.getBoundingClientRect().top + window.scrollY;
-    c.style.minHeight = Math.max(420, Math.round(window.innerHeight - top - 104)) + 'px';
+    var top = c.getBoundingClientRect().top + window.scrollY, nav = document.querySelector('.bottom-nav');
+    var nb = nav && nav.getBoundingClientRect(), navTop = nb && nb.height ? nb.top : window.innerHeight - 78;
+    c.style.minHeight = Math.max(420, Math.round(navTop - 10 - top)) + 'px';
   }
   function bindToday(root, t) {
     var on = function(sel, fn) { root.querySelectorAll(sel).forEach(function(b) { b.addEventListener('click', function(e) { fn(b, e); }); }); };
