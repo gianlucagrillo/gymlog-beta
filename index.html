@@ -1166,6 +1166,11 @@
 
   /* ======================= v59 goal plan: Today, Plan, setup ======================= */
   #gymlog .vhead .ov { margin: 0; }
+  /* Today: the date is the title, 'Today' the small label above */
+  #gymlog .vhead.dh { display: block; }
+  #gymlog .dh-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  #gymlog .dh-top .hchip { margin-bottom: 0; }
+  #gymlog .vhead .ttl.dt { font-size: min(34px, 7.2vw); white-space: nowrap; margin-top: 10px; }
   #gymlog .hchip { font-size: 11.5px; font-weight: 500; color: var(--t1); border-radius: 99px; padding: 7px 12px; background: var(--glass); border: .5px solid var(--edge); white-space: nowrap; margin-bottom: 4px; }
   #gymlog .gcard { border-radius: 24px; padding: 16px 18px; margin-top: 12px; position: relative; }
   #gymlog .gcard > h3 { margin: 0 0 10px; font-size: 10.5px; color: var(--t3); letter-spacing: .12em; text-transform: uppercase; font-weight: 500; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -7206,7 +7211,7 @@
   function renderToday() {
     var root = document.getElementById('view');
     var t = todayStr(), lg = gGet(t), dt = dayTargets(t);
-    var h = '<div class="vhead"><div><p class="ov">' + esc(longDate(t)) + '</p><h1 class="ttl">Today</h1></div>' + headChip(t) + '</div>';
+    var h = '<div class="vhead dh"><div class="dh-top"><p class="ov">Today</p>' + headChip(t) + '</div><h1 class="ttl dt">' + esc(longDate(t)) + '</h1></div>';
     h += phaseCardHtml(t, dt);
     h += reviewCardHtml(t) + weeklyCheckHtml(t);
     h += hcCardHtml();
