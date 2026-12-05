@@ -103,6 +103,11 @@
           '<b style="margin-top:6px;">Time</b>' + TIMES.map(function(x) { return '<button class="ch' + (x[0] === curT ? ' on' : '') + '" data-tm="' + x[0] + '">' + x[0] + '<i>' + x[1] + '</i></button>'; }).join('') +
           '<div><button class="g" id="gl-beta-now">Real date and time</button></div>' +
           '<details><summary>Any other date and time</summary><input type="datetime-local" id="gl-beta-t" value="' + local(RD.now() + off) + '"><button id="gl-beta-set">Set</button></details>' +
+          // notifications come from the Android app (build 8): a test one, without waiting for a card's time
+          '<b style="margin-top:8px;">Notifications</b>' + (window.GymlogApp && typeof window.GymlogApp.dayAlarms === 'function'
+            ? '<p>Tap, then leave the app: in 15 seconds the notification of the current or next card arrives.</p><button id="gl-beta-ntf">Try a notification</button>'
+            : window.GymlogApp ? '<p>Update the Android app first (build 8, from the banner in the real app).</p>'
+            : '<p>They come from the Android app: open the test version there (Gym log app → Settings → Test version).</p>') +
           '<b style="margin-top:8px;">Data</b><button id="gl-beta-copy">Copy my real data again</button>' +
           '<div style="margin-top:8px;"><button class="g" id="gl-beta-back">Back to the real app</button><button class="g" id="gl-beta-x">Close</button></div>';
         document.body.appendChild(p);
@@ -116,6 +121,8 @@
         p.querySelectorAll('[data-day]').forEach(function(b) { b.onclick = function() { var d = b.getAttribute('data-day'); jump(d, d === local(RD.now()).slice(0, 10) && !off ? local(RD.now()).slice(11, 16) : curT); }; });
         p.querySelectorAll('[data-tm]').forEach(function(b) { b.onclick = function() { jump(curD, b.getAttribute('data-tm')); }; });
         document.getElementById('gl-beta-copy').onclick = function() { window.GL_BETA_IMPORT(false); };
+        var ntf = document.getElementById('gl-beta-ntf');
+        if (ntf) ntf.onclick = function() { if (window.GL_BETA_NOTIFY) window.GL_BETA_NOTIFY(15); ntf.textContent = 'Set: leave the app now'; };
         document.getElementById('gl-beta-back').onclick = function() { location.href = location.pathname.replace(/\/gymlog-beta\/.*$/, '/gymlog/'); };
         document.getElementById('gl-beta-x').onclick = function() { p.remove(); };
       });
@@ -7609,6 +7616,18 @@
       appCall('dayAlarms', j);
     }, 400);
   }
+  // test version: one notification in a few seconds, with the current (or next) card, on top of the day's list
+  if (window.GL_BETA) window.GL_BETA_NOTIFY = function(sec) {
+    var off = parseInt(localStorage.getItem('clock') || '0', 10) || 0, real = Date.now() - off;
+    var t = todayStr(), d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+    var items = dayItems(t, gGet(t), dayTargets(t)).filter(function(it) { return heroOk(it) && !it.done; });
+    var sel = pickNow(items, now), it = sel ? sel.it : items.filter(function(x) { return x.at > now; })[0] || items[0];
+    var list = off ? [] : dayAlarmList();
+    if (!off) dayAlarmsSent = JSON.stringify(list);
+    else dayAlarmsSent = null;
+    list.push({ at: real + sec * 1000, end: real + sec * 1000 + 10 * 60000, title: it ? it.title : 'Gym log', text: it ? (it.sub || '') : 'Test notification' });
+    appCall('dayAlarms', JSON.stringify(list));
+  };
   function renderToday() {
     var root = document.getElementById('view');
     var t = todayStr(), lg = gGet(t), dt = dayTargets(t), d = new Date(), now = d.getHours() * 60 + d.getMinutes();
