@@ -1269,7 +1269,6 @@
     color: #FB5607; white-space: nowrap; }
   #gymlog .hero2.nowhero .ring { top: 22px; }
   #gymlog .hero2.nowhero .cta { margin-top: auto; }
-  #gymlog .hero2.nowhero .nh-short { margin: 10px 0 0; font-size: 12.5px; color: var(--t2); position: relative; }
   #gymlog .ntiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   #gymlog .nt { position: relative; overflow: hidden; border-radius: 18px; padding: 10px 10px 11px; cursor: pointer; }
   #gymlog .nt small { display: block; font-size: 9.5px; color: var(--t3); letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
@@ -2210,29 +2209,6 @@
     var open = routine.filter(function(d) { return !trainedThisWeek(d) && !trainedBetween(d, date, date); });
     return open.length > slotsFrom(date) ? byPriority(open)[0] : null;
   }
-  // Short version (~35 min): today's day keeps its first exercises — whole supersets, at least two —
-  // with all their sets, and counts as done once those are. prefs.short = { date, day }.
-  function shortOn(dayId, date) { var s = prefs && prefs.short; return !!(s && s.date === (date || todayStr()) && s.day === dayId); }
-  function setShort(dayId, on) {
-    prefs.short = on ? { date: todayStr(), day: dayId } : null;
-    savePrefs();
-    vib(10);
-    render();
-  }
-  function shortCut(d) {
-    var keep = [], seen = {};
-    for (var i = 0; i < d.exercises.length; i++) {
-      var e = d.exercises[i];
-      if (seen[e.id]) continue;
-      var g = ssGroup(d, e), trial = keep.concat(g);
-      if (keep.length >= 2 && estimateMin({ exercises: trial }) > 35) break;
-      g.forEach(function(x) { seen[x.id] = 1; });
-      keep = trial;
-    }
-    d.exercises = keep;
-    d.short = true;
-    return d;
-  }
 
   // ---------- backup health ----------
   function daysSinceBackup() {
@@ -2552,7 +2528,7 @@
     var t = date || todayStr();
     // the first two exercises of a day are its main lifts; the rest are accessories
     d.exercises = day.exercises.map(function(e, i) { return blockSets(effEx(e, t, i >= 2), t, i >= 2); });
-    return shortOn(day.id, t) ? shortCut(d) : d;
+    return d;
   }
   // main + alternatives, whichever of them is passed in
   function variants(ex) {
@@ -2587,6 +2563,10 @@
       if (todaySession(ex.id)) started++;
       if (exDone(ex)) done++;
     });
+    // finished early with Finish: the workout counts as done (Gianluca, 5 Dec 2026)
+    var fin = null;
+    try { fin = gGet(todayStr()).fin; } catch (e) {}
+    if (fin && fin === day.id && started) done = day.exercises.length;
     return { done: done, started: started, total: day.exercises.length };
   }
   function fmtSet(s) { return (s.weight === 0 ? 'BW' : s.weight + ' kg') + (s.reps ? ' × ' + s.reps : ''); }
@@ -4243,15 +4223,12 @@
     }
     var pct = sp.total ? sp.done / sp.total * 100 : 0;
     var heroPh = photosOn() && day.exercises.length;
-    var shortLn = complete || !day.exercises.length ? '' : '<p style="margin:10px 0 0;font-size:12.5px;color:var(--t2);position:relative;">' + (day.short
-      ? 'Short version · ≈' + estimateMin(day) + ' min · <button class="lnk" data-short="off">Full workout</button>'
-      : '<button class="lnk" data-short="on">Short on time? 35-minute version</button>') + '</p>';
     // the landing page is just the workout card: the exercises appear once the workout starts
     h += '<div class="hero2 glass solo' + (heroPh ? ' hph' : '') + '">' + (heroPh ? photoBg(dayPhoto(day), 55) : '') +
       '<button class="hero-day" data-daypick="1"><span class="ttl">' + esc(day.label) + '</span>' + CHEV_D + '</button>' +
       '<div class="meta">' + meta + '</div>' +
       '<div class="ring">' + ringSvg(pct, 56, 2.5) + '<b>' + sp.done + '/' + sp.total + '</b></div>' +
-      cta + shortLn +
+      cta +
     '</div>';
     if (complete && typeof walkHtml === 'function') { var wk = walkHtml(todayStr()); if (wk) h += '<div class="banner glass">' + wk + '</div>'; }
     h += deloadBannerHtml();
@@ -4808,7 +4785,8 @@
     root.querySelectorAll('[data-finish]').forEach(function(el) {
       el.addEventListener('click', function() {
         var left = sp.total - sp.done;
-        if (left > 0 && !confirm(prog.started ? 'Finish now? ' + left + (left === 1 ? ' set is' : ' sets are') + ' not logged.' : 'Nothing logged yet. Leave the workout?')) return;
+        if (left > 0 && !confirm(prog.started ? 'Finish now? ' + left + (left === 1 ? ' set is' : ' sets are') + ' left, and the workout still counts as done.' : 'Nothing logged yet. Leave the workout?')) return;
+        if (left > 0 && prog.started) gSet(todayStr(), 'fin', day.id);
         inSession = false;
         focusKey = null;
         stopTimer();
@@ -4823,9 +4801,6 @@
         if (!next) return;
         enter(next.id);
       });
-    });
-    root.querySelectorAll('[data-short]').forEach(function(el) {
-      el.addEventListener('click', function(e) { e.stopPropagation(); setShort(day.id, el.getAttribute('data-short') === 'on'); });
     });
     root.querySelectorAll('[data-walk]').forEach(function(el) {
       el.addEventListener('click', function(e) { e.stopPropagation(); startWalk(parseInt(el.getAttribute('data-walk'), 10)); });
@@ -7120,16 +7095,13 @@
     var prog = dayProgress(day), sp = setProgress(day), pct = sp.total ? sp.done / sp.total * 100 : 0;
     var heroPh = photosOn() && day.exercises.length;
     var meta = day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (musclesOf(day) ? '<br>' + esc(musclesOf(day)) : '');
-    var shortLn = '<p class="nh-short">' + (day.short
-      ? 'Short version · ≈' + estimateMin(day) + ' min · <button class="lnk" data-short="off" data-short-day="' + esc(day.id) + '">Full workout</button>'
-      : '<button class="lnk" data-short="on" data-short-day="' + esc(day.id) + '">Short on time? 35-minute version</button>') + '</p>';
     return '<div class="hero2 glass solo nowhero' + (heroPh ? ' hph' : '') + '">' + (heroPh ? photoBg(dayPhoto(day), 55) : '') +
       '<div class="now-k"><i></i>' + (makeup ? 'Now · make-up, missed this week' : 'Now') + '</div>' +
       '<div class="ttl">' + esc(day.label) + '</div>' +
       '<div class="meta">' + meta + '</div>' +
       '<div class="ring">' + ringSvg(pct, 56, 2.5) + '<b>' + sp.done + '/' + sp.total + '</b></div>' +
       '<button class="cta" data-train-start="' + esc(day.id) + '">' + (prog.started ? 'Continue' : 'Start') + '</button>' +
-      shortLn + '</div>';
+      '</div>';
   }
   function trainCardHtml(t, dt, lg) {
     var h = '<div class="gcard glass"><h3>Training</h3>';
@@ -7140,8 +7112,7 @@
       var mk = !trained && makeUpDay(t);
       if (mk) return h + '<div class="pt" style="font-size:19px;font-weight:700;">Make-up day: ' + esc(mk.label) + '</div>' +
         '<p>You missed it this week and the training days left can\'t fit it. If you can, do it today' + (mk.id === 'ua' || mk.id === 'ub' ? ': upper days are the ones that keep the muscle you want.' : '; otherwise it simply drops this week.') + '</p>' +
-        '<button class="cta" data-gotrain="1">Do it today</button>' +
-        '<p style="margin-top:10px;"><button class="lnk" data-short="on" data-short-day="' + esc(mk.id) + '">Short on time? 35-minute version</button></p></div>';
+        '<button class="cta" data-gotrain="1">Do it today</button></div>';
       return h + '<div class="pt" style="font-size:19px;font-weight:700;">Rest day</div><p>Recovery is where the muscle is kept. Walk instead: <b>' + fmtK(dt.steps) + ' steps</b> — a 30–45 minute walk covers most of it. 10 minutes of stretching if you feel stiff.</p>' +
         '<p><button class="lnk" data-gotrain="1">Train anyway</button></p></div>';
     }
@@ -7154,9 +7125,7 @@
       '<div style="position:relative;width:52px;height:52px;flex:0 0 auto;">' + ringSvg(sp.total ? sp.done / sp.total * 100 : 0, 52, 2.5) + '<b style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:500;color:var(--t2);">' + sp.done + '/' + sp.total + '</b></div></div>' +
       '<p>' + esc(note) + '</p>' +
       '<button class="cta" data-gotrain="1">' + (done ? 'View' : trained || prog.started ? 'Continue' : 'Open') + '</button>' +
-      (done ? walkHtml(t) : '') +
-      (done ? '' : '<p style="margin-top:10px;">' + (day.short ? 'Short version: the first ' + day.exercises.length + ' exercises with all their sets — it counts as done. <button class="lnk" data-short="off" data-short-day="' + esc(day.id) + '">Full workout</button>'
-        : '<button class="lnk" data-short="on" data-short-day="' + esc(day.id) + '">Short on time? 35-minute version</button>') + '</p>') + '</div>';
+      (done ? walkHtml(t) : '') + '</div>';
     return h;
   }
   // ---------- incline walk after the workout (decision of 4 Dec 2026) ----------
@@ -7894,7 +7863,6 @@
       render(); window.scrollTo(0, 0);
     });
     on('[data-gotrain]', function() { view = 'log'; activeDay = pickStartDay(); render(); window.scrollTo(0, 0); });
-    on('[data-short]', function(b) { setShort(b.getAttribute('data-short-day'), b.getAttribute('data-short') === 'on'); });
     on('[data-walk]', function(b) { startWalk(parseInt(b.getAttribute('data-walk'), 10)); });
     on('[data-review-seen]', function() { prefs.reviewSeen = review && review.date; savePrefs(); render(); });
     on('[data-water]', function(b) { var v = Math.max(0, Math.round(((gGet(t).wa || 0) + parseFloat(b.getAttribute('data-water'))) * 4) / 4); gSet(t, 'wa', v || null); render(); });
@@ -7986,7 +7954,7 @@
       ['Deload · ' + blk(119, 125), 'Second diet break, same as the first.'],
       ['Block 3 · ' + blk(126, 181), 'One set fewer on the accessories, same weights: the deficit is at its hardest here.']
     ].map(function(x) { return '<li><div><b style="font-weight:600;">' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></div></li>'; }).join('') + '</ul>' +
-      '<p>Missed a session: make it up on a rest day. If the week runs out, legs drop first (never two weeks running), then Delts &amp; Arms; the upper days always stay. Short on time: the 35-minute version counts as done. ' +
+      '<p>Missed a session: make it up on a rest day. If the week runs out, legs drop first (never two weeks running), then Delts &amp; Arms; the upper days always stay. Short on time: Finish early, and the workout still counts as done. ' +
       'If the main lifts are down 5% for two weeks, the plan adds food or takes volume off.</p></div>';
 
     if (review && review.date) h += '<div class="gcard glass"><h3>Latest review<em>Scout · ' + fmtDay(review.date) + '</em></h3><details class="more"><summary>' + esc(review.title || 'Read it') + '</summary><div>' + reviewHtml() + '</div></details></div>';
