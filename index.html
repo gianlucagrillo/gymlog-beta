@@ -1230,8 +1230,8 @@
   /* ======================= Today, decision A (5 Dec 2026): Now card, numbers, the day in time order ======================= */
   #gymlog .phs { position: relative; display: flex; align-items: center; gap: 10px; margin: 14px 4px 0; padding: 0 0 11px; cursor: pointer; }
   #gymlog .phs-l { flex: 1; min-width: 0; }
-  #gymlog .phs-l small { display: block; font-size: 10.5px; color: var(--t3); letter-spacing: .12em; text-transform: uppercase; font-weight: 500; }
-  #gymlog .phs-l b { display: block; font-size: 15px; font-weight: 600; color: var(--t1); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gymlog .phs-l b { display: block; font-size: 23px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gymlog .phs-l small { display: block; font-size: 13.5px; color: var(--t2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #gymlog .phs > .chev { width: 16px; height: 16px; color: var(--t3); flex: 0 0 auto; }
   #gymlog .phs-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
   #gymlog .phs-bar u { display: block; height: 100%; background: var(--grad); }
@@ -7319,12 +7319,13 @@
   function cardInner(h) {
     return String(h || '').replace(/^<div class="gcard[^"]*"[^>]*>/, '').replace(/^(?:<svg[\s\S]*?<\/svg>)?<h3>[\s\S]*?<\/h3>/, '').replace(/<\/div>\s*$/, '');
   }
+  // the phase you're in, as a title: its name, what it asks of you and until when; the bar is the phase's own progress
   function phaseStripHtml(t, dt) {
-    var ph = dt.phase, i = dayIdx(t), total = G_WEEKS * 7, ln = phaseLine(t, dt), st = trackStatus(t);
-    var pct = i < 0 ? 0 : Math.min(100, (i + 1) / total * 100);
-    return '<div class="phs" data-goplan="1"><div class="phs-l"><small>' + esc(ph.name) + '</small><b>' + esc(ln[0]) + '</b></div>' +
+    var ph = dt.phase, ln = phaseLine(t, dt), st = trackStatus(t), end = ph.id === 'after' ? null : phaseEnd(ph);
+    var bar = ph.id !== 'pre' && ph.id !== 'after' ? Math.min(100, (dayDiff(phaseStart(ph), t) + 1) / (ph.to - ph.from + 1) * 100) : null;
+    return '<div class="phs" data-goplan="1"><div class="phs-l"><b>' + esc(ph.name) + '</b><small>' + esc(ln[0]) + (end ? ' · until ' + esc(fmtDay(end)) : '') + '</small></div>' +
       (st ? '<span class="status' + (st.cls === 'behind' ? ' warn' : '') + '">' + (st.cls === 'ok' ? 'On track' : st.cls === 'ahead' ? 'Ahead' : 'Behind') + '</span>' : '') + CHEV_R +
-      '<i class="phs-bar"><u style="width:' + pct + '%"></u></i></div>';
+      (bar != null ? '<i class="phs-bar"><u style="width:' + bar + '%"></u></i>' : '') + '</div>';
   }
   function mealsNoteHtml(t, dt) {
     var ph = dt.phase, ms = mealsOf(t), planned = planKcal(t), room = dt.kcal - planned, h = '';
