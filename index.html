@@ -1251,7 +1251,10 @@
   #gymlog .nowc p { font-size: 14px; }
   /* the workout as the Now card: the Workout page's photo card, a bit shorter */
   #gymlog .hero2.nowhero { margin-top: 12px; min-height: 420px; display: flex; flex-direction: column; }
-  #gymlog .hero2.nowhero .ttl { margin: 8px 0 6px; padding-right: 70px; }
+  /* the session's name in the phase title's style: condensed capitals, cream to orange */
+  #gymlog .hero2.nowhero .ttl { margin: 10px 0 8px; padding-right: 70px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 64px; line-height: .88; letter-spacing: .005em; text-transform: uppercase;
+    background: linear-gradient(100deg, #F3E6D3 0%, #EADCC8 40%, #E9A06A 80%, #C6601F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; }
+  #gymlog .hero2.nowhero .ring { top: 22px; }
   #gymlog .hero2.nowhero .cta { margin-top: auto; }
   #gymlog .hero2.nowhero .nh-short { margin: 10px 0 0; font-size: 12.5px; color: var(--t2); position: relative; }
   #gymlog .ntiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
@@ -7738,13 +7741,30 @@
     var items = dayItems(t, lg, dt), sel = pickNow(items, now);
     todayKey = nowKey(t, items, now);
     var h = todayHeadHtml(t, dt) + hcCardHtml();
-    h += nowCardHtml(t, sel) + numTilesHtml(t, lg, dt) + newsRowsHtml(t);
+    // gym time: the workout card fills the screen, and steps and water wait (Gianluca, 5 Dec 2026)
+    var gym = !!(sel && sel.it.hero2);
+    h += nowCardHtml(t, sel) + (gym ? '' : numTilesHtml(t, lg, dt)) + newsRowsHtml(t);
     var planned = dt.phase.id !== 'pre' && dt.phase.id !== 'base' && !dt.sick && !dt.event && !dt.trip;
     h += '<div class="gcard glass dl"><h3>Your day' + (planned ? '<em>' + fmtK(planKcal(t)) + ' / ' + fmtK(dt.kcal) + ' kcal</em>' : '') + '</h3>' +
       items.map(function(it) { return dlRowHtml(t, it, itemState(it, now), !!(sel && sel.it === it)); }).join('') + '</div>';
     h += nextDateHtml(t);
     root.innerHTML = h;
+    fitNowHero(root);
     bindToday(root, t);
+  }
+  // the workout card reaches down to the tab bar from where it starts, whatever the header's height
+  function fitNowHero(root) {
+    var c = root.querySelector('.nowhero');
+    if (!c) return;
+    // a long name (DELTS & ARMS) gets smaller rather than wrapping under the ring
+    var tt = c.querySelector('.ttl');
+    if (tt) {
+      var rg = document.createRange(); rg.selectNodeContents(tt);
+      var w = rg.getBoundingClientRect().width, avail = tt.clientWidth - 70;
+      if (w > avail) tt.style.fontSize = Math.floor(64 * avail / w) + 'px';
+    }
+    var top = c.getBoundingClientRect().top + window.scrollY;
+    c.style.minHeight = Math.max(420, Math.round(window.innerHeight - top - 104)) + 'px';
   }
   function bindToday(root, t) {
     var on = function(sel, fn) { root.querySelectorAll(sel).forEach(function(b) { b.addEventListener('click', function(e) { fn(b, e); }); }); };
