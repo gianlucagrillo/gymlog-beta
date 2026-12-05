@@ -11,9 +11,9 @@ Copy-Item (Join-Path $src 'icon-512.png') $dst -Force
 Copy-Item (Join-Path $src 'img') $dst -Recurse -Force
 
 $m = Get-Content (Join-Path $src 'manifest.json') -Raw | ConvertFrom-Json
-$m.name = 'Gym log TEST'
-$m.short_name = 'GL test'
-$m.description = 'Test version of Gym log'
+$m.name = 'Winter Arc TEST'
+$m.short_name = 'WA test'
+$m.description = 'Test version of Winter Arc'
 $m | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $dst 'manifest.json') -Encoding utf8
 
 # own cache name, bumped at every sync so the open test app reloads

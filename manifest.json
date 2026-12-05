@@ -1,7 +1,7 @@
 {
-  "name": "Gym log TEST",
-  "short_name": "GL test",
-  "description": "Test version of Gym log",
+  "name": "Winter Arc TEST",
+  "short_name": "WA test",
+  "description": "Test version of Winter Arc",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gym log</title>
+<title>Winter Arc</title>
 <meta name="theme-color" content="#16100D">
 <script>
   // Test copy (Gianluca, 5 Dec 2026): the same page served from /gymlog-beta/ keeps its own storage
@@ -107,7 +107,7 @@
           '<b style="margin-top:8px;">Notifications</b>' + (window.GymlogApp && typeof window.GymlogApp.dayAlarms === 'function'
             ? '<p>Tap, then leave the app: in 15 seconds the notification of the current or next card arrives.</p><button id="gl-beta-ntf">Try a notification</button>'
             : window.GymlogApp ? '<p>This app is an older build: notifications need build 8.</p><a href="https://github.com/gianlucagrillo/gymlog-android/releases/latest/download/gymlog.apk"><button>Download build 8</button></a>'
-            : '<p>They come from the Android app: open the test version there (Gym log app → Settings → Test version).</p>') +
+            : '<p>They come from the Android app: open the test version there (Winter Arc app → Settings → Test version).</p>') +
           '<b style="margin-top:8px;">Data</b><button id="gl-beta-copy">Copy my real data again</button>' +
           '<div style="margin-top:8px;"><button class="g" id="gl-beta-back">Back to the real app</button><button class="g" id="gl-beta-x">Close</button></div>';
         document.body.appendChild(p);
@@ -148,7 +148,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Gym log">
+<meta name="apple-mobile-web-app-title" content="Winter Arc">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
@@ -1401,7 +1401,7 @@
 <div id="gymlog">
   <div class="head">
     <div>
-      <h1 class="app-title">Gym log</h1>
+      <h1 class="app-title">Winter Arc</h1>
       <p id="subtitle" class="app-sub">Tap an exercise to log this week's weight</p>
       <p id="cycle-line" class="cycle-line" hidden></p>
     </div>
@@ -6011,7 +6011,7 @@
           : '<a class="srow tap" href="' + location.pathname.replace(/\/gymlog\/.*$/, '/gymlog-beta/') + '" style="color:inherit;text-decoration:none;">' + tile('copy') + '<div class="m">Test version<small>A copy of the app with a copy of your data, to try changes</small></div>' + CHEV_R + '</a>') +
       '</div>' +
       '<div class="glist glass" style="margin-top:22px;"><div class="srow tap" id="do-wipe" style="justify-content:center;color:var(--bad);">Delete all history</div></div>' +
-      '<p class="hint" style="text-align:center;margin:18px 0 0;">Gym log · your data stays on this phone' + (syncOn() ? ' and in your private repo' : '') + '</p>';
+      '<p class="hint" style="text-align:center;margin:18px 0 0;">Winter Arc · your data stays on this phone' + (syncOn() ? ' and in your private repo' : '') + '</p>';
     root.innerHTML = h;
 
     function saveCycle() {
@@ -7600,7 +7600,7 @@
         if (at.getTime() <= nowMs) return;
         // tomorrow's workout isn't picked yet: just the gym
         var tomorrowGym = k && it.id === 'train';
-        list.push({ at: at.getTime(), end: end.getTime(), title: tomorrowGym ? 'Gym time' : it.title, text: tomorrowGym ? 'Today\'s workout is in Gym log' : (it.sub || '') });
+        list.push({ at: at.getTime(), end: end.getTime(), title: tomorrowGym ? 'Gym time' : it.title, text: tomorrowGym ? 'Today\'s workout is in Winter Arc' : (it.sub || '') });
       });
     });
     return list;
@@ -7627,7 +7627,7 @@
     var list = off ? [] : dayAlarmList();
     if (!off) dayAlarmsSent = JSON.stringify(list);
     else dayAlarmsSent = null;
-    list.push({ at: real + sec * 1000, end: real + sec * 1000 + 10 * 60000, title: it ? it.title : 'Gym log', text: it ? (it.sub || '') : 'Test notification' });
+    list.push({ at: real + sec * 1000, end: real + sec * 1000 + 10 * 60000, title: it ? it.title : 'Winter Arc', text: it ? (it.sub || '') : 'Test notification' });
     appCall('dayAlarms', JSON.stringify(list));
   };
   function renderToday() {
@@ -7965,7 +7965,7 @@
 
   // ---------- Android app updates ----------
   // The app tells its build (from build 6; older ones count as 0); the latest is the GitHub release
-  // "Gym log (build N)", checked at most once an hour. Outdated → a banner on Today and a row in Settings.
+  // "Winter Arc (build N)", checked at most once an hour. Outdated → a banner on Today and a row in Settings.
   var APK_REL = 'https://api.github.com/repos/gianlucagrillo/gymlog-android/releases/latest';
   var apkLatest = readJSON('gymlog-apk-latest', null);
   function appBuild() {
@@ -7975,7 +7975,7 @@
   }
   function apkOutdated() { if (!APP || !apkLatest) return false; var b = appBuild(); return !b || b < apkLatest.build; }
   // at most every 10 minutes; opening Settings asks again (at most once a minute), so a build published a moment
-  // ago isn't reported as "up to date" (5 Dec 2026)
+  // ago isn't reported as "up to date" (v72, 5 Dec 2026)
   var apkAskedAt = 0;
   function checkApk(force) {
     if (!APP || !navigator.onLine) return;
@@ -8333,7 +8333,7 @@
   // Health Connect asking why the app reads health data
   if (location.hash === '#health-privacy') {
     history.replaceState(null, '', location.pathname + location.search);
-    alert('Gym log reads steps, sleep, weight and body fat from Health Connect to fill in your daily log. It never writes anything there. The data stays on this phone and, if sync is on, in your private GitHub repo — nowhere else.');
+    alert('Winter Arc reads steps, sleep, weight and body fat from Health Connect to fill in your daily log. It never writes anything there. The data stays on this phone and, if sync is on, in your private GitHub repo — nowhere else.');
   }
   if (sync.dirty) pushSync();
 })();
