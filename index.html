@@ -1248,7 +1248,10 @@
   #gymlog .nowc { padding: 18px; box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), .32), 0 22px 50px -26px rgba(var(--acc-rgb), .5); }
   #gymlog .now-k { display: flex; align-items: center; gap: 8px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--acc); }
   #gymlog .now-k i { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); animation: gl-wait 1.8s ease-in-out infinite; }
-  #gymlog .now-t { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0 2px; color: var(--t1); }
+  /* the titles rule (Gianluca, 5 Dec 2026): condensed capitals in Nitro orange, like the phase and workout titles */
+  #gymlog .now-t { font-family: 'Barlow Condensed', sans-serif; font-size: 46px; font-weight: 700; letter-spacing: .005em; line-height: .88; text-transform: uppercase; margin: 10px 0 4px; color: #FB5607; }
+  /* a confirmation that doesn't shout: the title carries the orange */
+  #gymlog button.quiet { background: var(--glass); color: var(--t1); border: .5px solid var(--edge); box-shadow: inset 0 .5px 0 var(--hi); font-weight: 600; font-size: 13px; padding: 8px 14px; }
   #gymlog .now-b { margin-top: 8px; }
   #gymlog .nowc p { font-size: 14px; }
   /* the workout as the Now card: the Workout page's photo card, a bit shorter */
@@ -7426,7 +7429,7 @@
   function hasCreatine() { var p = gp(); return p.creatine === 'have' || !!goal.ready.creatine; }
   function bkDoneHtml(lg, creat) {
     return lg.bk ? '<p>Done' + (creat ? ', creatine included' : '') + ' · <button class="lnk" data-bk="0">Undo</button></p>'
-      : '<div class="row2" style="margin-top:4px;"><button data-bk="1">' + (creat ? 'Done, with the creatine' : 'Done') + '</button></div>';
+      : '<div class="row2" style="margin-top:4px;"><button class="quiet" data-bk="1">' + (creat ? 'Done, with the creatine' : 'Done') + '</button></div>';
   }
   // the day as items: { id, at, until (minutes), time (shown, default at), title, sub, done, passive (no tick:
   // grey once its time has passed), hero (false: never the Now card), tick (a direct toggle), body() }
