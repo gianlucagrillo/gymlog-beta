@@ -737,6 +737,10 @@
   #gymlog .hero2 .ttl { font-size: 36px; margin: 10px 0 8px; }
   #gymlog .hero2 button.hero-day { background: none; box-shadow: none; padding: 0; color: var(--t1); display: inline-flex; align-items: center; gap: 6px; border-radius: 0; }
   #gymlog .hero2 button.hero-day .chev { width: 18px; height: 18px; color: var(--t2); }
+  /* the Workout page's title follows the titles rule too (Gianluca, 5 Dec 2026) */
+  #gymlog .hero2 button.hero-day .ttl { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 64px; line-height: .88; letter-spacing: .005em; text-transform: uppercase; color: #FB5607; white-space: nowrap; }
+  #gymlog .hero2 button.hero-day { margin: 2px 0 8px; gap: 8px; }
+  #gymlog .hero2 button.hero-day .chev { width: 22px; height: 22px; }
   #gymlog .hero2 .meta { font-size: 13px; color: var(--t2); line-height: 1.5; }
   #gymlog .cta { width: 100%; margin-top: 18px; height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14.5px; }
 
@@ -4660,6 +4664,7 @@
     html = inSession ? sessionHtml(day, models, prog, sp) : todayHtml(day, models, prog, sp, complete);
     document.getElementById('gymlog').classList.toggle('in-session', inSession);
     root.innerHTML = html;
+    if (!inSession) fitDayTitle(root);
     paintSessClock();
     paintSticky();
     var fi = models.findIndex(function(m) { return m.key === focusKey; });
@@ -7757,6 +7762,14 @@
     root.innerHTML = h;
     fitNowHero(root);
     bindToday(root, t);
+  }
+  // the Workout page's title: a long name (DELTS & ARMS) gets smaller rather than wrapping
+  function fitDayTitle(root) {
+    var b = root.querySelector('.hero2 button.hero-day'), tt = b && b.querySelector('.ttl');
+    if (!tt) return;
+    var card = b.closest('.hero2'), cs = getComputedStyle(card);
+    var avail = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 32, w = tt.getBoundingClientRect().width;
+    if (w > avail) tt.style.fontSize = Math.floor(64 * avail / w) + 'px';
   }
   // the workout card reaches down to the tab bar from where it starts, whatever the header's height
   function fitNowHero(root) {
