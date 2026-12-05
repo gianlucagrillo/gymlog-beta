@@ -1249,6 +1249,11 @@
   #gymlog .now-t { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0 2px; color: var(--t1); }
   #gymlog .now-b { margin-top: 8px; }
   #gymlog .nowc p { font-size: 14px; }
+  /* the workout as the Now card: the Workout page's photo card, a bit shorter */
+  #gymlog .hero2.nowhero { margin-top: 12px; min-height: 420px; display: flex; flex-direction: column; }
+  #gymlog .hero2.nowhero .ttl { margin: 8px 0 6px; padding-right: 70px; }
+  #gymlog .hero2.nowhero .cta { margin-top: auto; }
+  #gymlog .hero2.nowhero .nh-short { margin: 10px 0 0; font-size: 12.5px; color: var(--t2); position: relative; }
   #gymlog .ntiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   #gymlog .nt { position: relative; overflow: hidden; border-radius: 18px; padding: 10px 10px 11px; cursor: pointer; }
   #gymlog .nt small { display: block; font-size: 9.5px; color: var(--t3); letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
@@ -7092,6 +7097,23 @@
     var id = pickStartDay(), d = routine.find(function(x) { return x.id === id; }) || routine[0];
     return d ? effDay(d) : null;
   }
+  // the workout as Today's Now card: the same photo card as the Workout page, starting the session straight
+  // away (Gianluca, 5 Dec 2026)
+  function trainHeroHtml(t, day, makeup) {
+    var prog = dayProgress(day), sp = setProgress(day), pct = sp.total ? sp.done / sp.total * 100 : 0;
+    var heroPh = photosOn() && day.exercises.length;
+    var meta = day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (musclesOf(day) ? '<br>' + esc(musclesOf(day)) : '');
+    var shortLn = '<p class="nh-short">' + (day.short
+      ? 'Short version · ≈' + estimateMin(day) + ' min · <button class="lnk" data-short="off" data-short-day="' + esc(day.id) + '">Full workout</button>'
+      : '<button class="lnk" data-short="on" data-short-day="' + esc(day.id) + '">Short on time? 35-minute version</button>') + '</p>';
+    return '<div class="hero2 glass solo nowhero' + (heroPh ? ' hph' : '') + '">' + (heroPh ? photoBg(dayPhoto(day), 55) : '') +
+      '<div class="now-k"><i></i>' + (makeup ? 'Now · make-up, missed this week' : 'Now') + '</div>' +
+      '<div class="ttl">' + esc(day.label) + '</div>' +
+      '<div class="meta">' + meta + '</div>' +
+      '<div class="ring">' + ringSvg(pct, 56, 2.5) + '<b>' + sp.done + '/' + sp.total + '</b></div>' +
+      '<button class="cta" data-train-start="' + esc(day.id) + '">' + (prog.started ? 'Continue workout' : 'Start workout') + ' ' + ARROW + '</button>' +
+      shortLn + '</div>';
+  }
   function trainCardHtml(t, dt, lg) {
     var h = '<div class="gcard glass"><h3>Training</h3>';
     if (lg.sick) return h + '<div class="pt" style="font-size:19px;font-weight:700;">Skip it today</div><p>Rest is what helps now. Nothing in the plan shifts: the next session simply picks up where you left off.</p></div>';
@@ -7450,12 +7472,14 @@
     if (lg.sick || (dayIdx(t) < 0 && !goal.ready.well)) out.push({ id: 'train', at: tAt, until: tAt + 90, ownTitle: true, title: 'No training', sub: lg.sick ? 'Sick day: rest' : 'Not until you\'re well', passive: true, body: tBody });
     else if (!dt.train || !day) {
       var mk = !trained && makeUpDay(t);
-      if (mk) out.push({ id: 'train', at: tAt, until: tAt + 120, ownTitle: true, title: 'Make-up: ' + mk.label, sub: 'Missed this week: do it today if you can', body: tBody });
+      if (mk) out.push({ id: 'train', at: tAt, until: tAt + 120, ownTitle: true, title: 'Make-up: ' + mk.label, sub: 'Missed this week: do it today if you can', body: tBody,
+        hero2: function() { return trainHeroHtml(t, effDay(mk), true); } });
       else out.push({ id: 'train', at: tAt, until: tAt + 90, ownTitle: true, title: 'Rest day', sub: 'No gym: walk ' + fmtK(dt.steps) + ' steps instead', passive: true, body: tBody });
     } else {
       var pr = dayProgress(day), spg = setProgress(day), dn = !!(pr.total && pr.done >= pr.total), mins = estimateMin(day);
       out.push({ id: 'train', at: tAt, until: tAt + mins + 45, title: day.label, ownTitle: true,
-        sub: day.exercises.length + ' exercises · ≈' + mins + ' min' + (spg.done && !dn ? ' · ' + spg.done + '/' + spg.total + ' sets' : ''), done: dn, body: tBody });
+        sub: day.exercises.length + ' exercises · ≈' + mins + ' min' + (spg.done && !dn ? ' · ' + spg.done + '/' + spg.total + ' sets' : ''), done: dn, body: tBody,
+        hero2: function() { return trainHeroHtml(t, day, false); } });
       var wp = dn && walkPlan(t);
       if (wp) out.push({ id: 'walk', at: tAt + mins, until: tAt + mins + 90, title: 'Incline walk', sub: wp.done ? wp.done + ' min' : wp.min + ' min · 10% at 5 km/h', done: !!wp.done, body: function() { return walkHtml(t); } });
     }
@@ -7485,6 +7509,7 @@
   }
   function nowCardHtml(t, sel) {
     if (!sel) return '';
+    if (sel.it.hero2) return sel.it.hero2();
     var it = sel.it, tm = it.time != null ? it.time : it.at;
     return '<div class="gcard glass nowc"><div class="now-k"><i></i>' + (sel.when === 'now' ? 'Now' : 'Next' + (it.untimed ? '' : ' · ' + m2hm(tm))) + '</div>' +
       (it.ownTitle ? '' : '<div class="now-t">' + esc(it.title) + '</div>') + '<div class="now-b">' + it.body() + '</div></div>';
@@ -7793,6 +7818,14 @@
     on('[data-sick]', function() { gSet(t, 'sick', gGet(t).sick ? null : true); render(); });
     on('[data-gobody]', function() { view = 'strength'; progTab = 'body'; render(); window.scrollTo(0, 0); });
     on('[data-measure-now]', function() { openMeasureSheet(t); });
+    on('[data-train-start]', function(b) {
+      var id = b.getAttribute('data-train-start'), d = routine.find(function(x) { return x.id === id; });
+      if (!d) return;
+      var day = effDay(d), next = day.exercises.find(function(e) { return !exDone(e); }) || day.exercises[0];
+      view = 'log'; activeDay = id;
+      if (next) { listScroll = 0; inSession = true; focusKey = next.id; }
+      render(); window.scrollTo(0, 0);
+    });
     on('[data-gotrain]', function() { view = 'log'; activeDay = pickStartDay(); render(); window.scrollTo(0, 0); });
     on('[data-short]', function(b) { setShort(b.getAttribute('data-short-day'), b.getAttribute('data-short') === 'on'); });
     on('[data-walk]', function(b) { startWalk(parseInt(b.getAttribute('data-walk'), 10)); });
