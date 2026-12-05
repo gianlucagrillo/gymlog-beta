@@ -1252,6 +1252,8 @@
   #gymlog .nowc .now-k { position: absolute; top: 22px; right: 18px; z-index: 2; }
   #gymlog .hero2.nowhero .now-k { position: absolute; top: 28px; right: 22px; z-index: 2; }
   /* a make-up session says so above the title, in NOW's lettering but white, level with NOW */
+  /* the workout cards' details in the same lettering, white: exercises and sets only (Gianluca, 6 Dec 2026) */
+  #gymlog .hero2.solo .meta { position: relative; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; line-height: 15px; color: #FFFFFF; }
   #gymlog .now-x { position: relative; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; line-height: 15px; color: #FFFFFF; margin: 6px 84px 10px 0; }
   /* the titles rule (Gianluca, 5 Dec 2026): condensed capitals in Nitro orange, like the phase and workout titles */
   #gymlog .now-t { font-family: 'Barlow Condensed', sans-serif; font-size: 46px; font-weight: 700; letter-spacing: .005em; line-height: .88; text-transform: uppercase; margin: 2px 0 4px; padding-right: 72px; color: #FB5607; }
@@ -4222,7 +4224,7 @@
       meta = sp.total + ' sets · ' + day.exercises.length + ' exercises';
       cta = '<button class="cta" data-summary="1">Summary</button>';
     } else {
-      meta = day.exercises.length + ' exercises · ' + sp.total + ' sets' + (musclesOf(day) ? '<br>' + esc(musclesOf(day)) : '');
+      meta = day.exercises.length + ' exercises · ' + sp.total + ' sets';
       cta = day.exercises.length ? '<button class="cta" data-start="1">' + (prog.started ? 'Continue' : 'Start') + '</button>' : '';
     }
     var heroPh = photosOn() && day.exercises.length;
@@ -7097,7 +7099,7 @@
   function trainHeroHtml(t, day, makeup) {
     var prog = dayProgress(day), sp = setProgress(day);
     var heroPh = photosOn() && day.exercises.length;
-    var meta = day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (musclesOf(day) ? '<br>' + esc(musclesOf(day)) : '');
+    var meta = day.exercises.length + ' exercises · ' + sp.total + ' sets';
     return '<div class="hero2 glass solo nowhero' + (heroPh ? ' hph' : '') + '">' + (heroPh ? photoBg(dayPhoto(day), 55) : '') +
       '<div class="now-k"><i></i>Now</div>' +
       (makeup ? '<div class="now-x">Make-up, missed this week</div>' : '') +
