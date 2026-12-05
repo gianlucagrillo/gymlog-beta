@@ -7069,7 +7069,7 @@
     else h += '<p style="margin-top:14px;">Slept last night' + (sl ? ': <b>' + round1(sl) + ' h</b>' + (slAuto ? ' · from Garmin' + awk + (sl < 7 ? ' — short night: same wake-up time anyway, it resets the clock' : '') : '') : '') + '</p>' + (slAuto ? '' : '<div class="opts r5">' + [5, 6, 6.5, 7, 7.5, 8, 9].map(function(v) {
       return '<button class="' + (sl === v ? 'on' : '') + '" data-sleep="' + v + '">' + (v === 5 ? '≤5' : v === 9 ? '9+' : String(v).replace('.5', '½')) + '</button>';
     }).join('') + '</div>');
-    h += '<p style="margin-top:12px;"><button class="lnk" data-sick="1">' + (lg.sick ? 'I\'m better — undo sick day' : 'I\'m sick today') + '</button> · <button class="lnk" data-gobody="1">Upload scale report</button></p></div>';
+    h += '<p style="margin-top:12px;"><button class="lnk" data-sick="1">' + (lg.sick ? 'I\'m better — undo sick day' : 'I\'m sick today') + '</button></p></div>';
     return h;
   }
   function todaysWorkoutDay(t) {
@@ -7308,7 +7308,7 @@
     if (i < -7) out.push([addDays(gStart(), -7), 'Base week starts', 'Weigh in every morning, eat as usual.']);
     if (i < 0) out.push([gStart(), 'Plan starts', 'Fat loss · block 1 — your meal plan and targets switch on.']);
     var nm = wday(t) === 1 ? t : addDays(mondayOf(t), 7);
-    if (nm >= addDays(gStart(), -7)) out.push([nm, 'Monday measurements', 'Waist and neck after the weigh-in' + (parseInt(nm.slice(8), 10) <= 7 ? ', and progress photos (front, side, back)' : '') + '; upload the scale report.']);
+    if (nm >= addDays(gStart(), -7)) out.push([nm, 'Monday measurements', 'Waist and neck after the weigh-in' + (parseInt(nm.slice(8), 10) <= 7 ? ', and progress photos (front, side, back)' : '') + '.']);
     phases().forEach(function(p) {
       var s = phaseStart(p);
       if (s > t && s <= addDays(t, 21) && p.id !== 'base' && p.id !== 'cut1') out.push([s, p.name + ' starts', p.kind === 'maint' ? 'A week at maintenance.' : '']);
@@ -7327,10 +7327,9 @@
   function sundayTasksHtml(t) {
     if (new Date(t + 'T00:00:00').getDay() !== 1 || dayIdx(t) < -7) return '';
     var wa = latestOn('waist', t), ne = latestOn('neck', t), first = parseInt(t.slice(8), 10) <= 7;
-    var mDone = wa && wa.date === t && ne && ne.date === t, rDone = body.reports.some(function(r) { return r.date === t; });
+    var mDone = wa && wa.date === t && ne && ne.date === t;
     return '<div class="gcard glass"><h3>Monday checks</h3><ul class="tasks">' +
       '<li class="' + (mDone ? 'on' : '') + '"><span class="tick' + (mDone ? ' on' : '') + '">' + CHECK + '</span><div>Waist and neck<small>Waist at the navel after breathing out; neck just below the Adam\'s apple. <button class="lnk" data-measure-now="1">Log them</button></small></div></li>' +
-      '<li class="' + (rDone ? 'on' : '') + '"><span class="tick' + (rDone ? ' on' : '') + '">' + CHECK + '</span><div>Scale report<small>Today\'s FitDays report. <button class="lnk" data-gobody="1">Upload</button></small></div></li>' +
       (first ? '<li><span class="tick">' + CHECK + '</span><div>Progress photos<small>Front, side, back: same spot, same light, same time. <button class="lnk" data-gobody="1">Take them</button></small></div></li>' : '') +
       '</ul></div>';
   }
@@ -7390,8 +7389,8 @@
     var monH = sundayTasksHtml(t);
     if (monH) {
       var wa = latestOn('waist', t), ne = latestOn('neck', t);
-      var mDone = wa && wa.date === t && ne && ne.date === t && body.reports.some(function(r) { return r.date === t; });
-      out.push({ id: 'monday', at: wake + 5, until: 720, title: 'Monday checks', sub: 'Waist, neck, scale report' + (parseInt(t.slice(8), 10) <= 7 ? ', photos' : ''), done: !!mDone, hero: lg.w > 0 ? undefined : false, body: function() { return cardInner(monH); } });
+      var mDone = wa && wa.date === t && ne && ne.date === t;
+      out.push({ id: 'monday', at: wake + 5, until: 720, title: 'Monday checks', sub: 'Waist and neck' + (parseInt(t.slice(8), 10) <= 7 ? ', photos' : ''), done: !!mDone, hero: lg.w > 0 ? undefined : false, body: function() { return cardInner(monH); } });
     }
     if (ph.id === 'pre' || ph.id === 'base') {
       var rc = readyCardHtml();
@@ -7662,7 +7661,7 @@
   function phaseNote(p) {
     return {
       pre: 'Recover from being sick, set up the plan, get a kitchen scale and a tape measure.',
-      base: 'Practice the menu, weigh in every morning; Monday: waist, neck, photos, scale report.',
+      base: 'Practice the menu, weigh in every morning; Monday: waist, neck, photos.',
       cut1: 'About 0.6% of your weight a week. Christmas and New Year are flex days, already budgeted.',
       brk1: 'Maintenance calories for a week: recovery for hunger, hormones and training.',
       cut2: 'About 0.5% a week, slower as you get leaner. Easter is budgeted.',
@@ -7747,7 +7746,7 @@
     h += '<div class="gcard glass"><h3>Checks</h3><ul class="tasks">' + [
       ['Every morning', 'Weigh-in (and the scale\'s body fat), sleep.'],
       ['Every evening', 'Steps, water, how eating went, energy and hunger.'],
-      ['Every Monday', 'Waist and neck after the weigh-in, the FitDays report, and the weekly check-in.'],
+      ['Every Monday', 'Waist and neck after the weigh-in, and the weekly check-in.'],
       ['Every Tuesday', 'Scout\'s weekly review: what went well, what to fix, any change to the plan.'],
       ['First Monday of the month', 'Progress photos (front, side, back) and all measurements.'],
       [fmtDay(routeDecideDate()), 'Checkpoint: which route for the last 8 weeks.'],
