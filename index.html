@@ -7596,28 +7596,39 @@
   // ---------- reminders (Android app, build 8) ----------
   // Every item that takes the Now card gets a notification at the same minute, today and tomorrow; the app
   // keeps the list (DayAlarm) and the page sends it again whenever it changes. Not here: what Rhythm already
-  // rings for (07:30 weigh-in, 20:30 melatonin, 22:15 lights low) and rest days.
+  // rings for (07:30 weigh-in, 20:30 melatonin, 22:15 lights low) and rest days. Every drink of the water plan
+  // can be logged from its notification (build 12: a +½ L button).
   var NOTIFY_SKIP = { morning: 1, melatonin: 1, winddown: 1 };
   var dayAlarmsSent = null, dayAlarmsT = 0;
   function dayAlarmList() {
     var list = [], nowMs = Date.now(), t = todayStr();
+    var ms = function(d, m) { var x = new Date(d + 'T00:00:00'); x.setHours(Math.floor(m / 60), m % 60, 0, 0); return x.getTime(); };
     [t, addDays(t, 1)].forEach(function(d, k) {
-      var plan = waterPlan(d);
+      var plan = waterPlan(d), covered = {};
       dayItems(d, gGet(d), dayTargets(d)).forEach(function(it) {
         if (!heroOk(it) || it.done || NOTIFY_SKIP[it.id] || (it.id === 'train' && it.passive)) return;
-        var at = new Date(d + 'T00:00:00'), end = new Date(d + 'T00:00:00');
-        at.setHours(Math.floor(it.at / 60), it.at % 60, 0, 0);
-        end.setHours(Math.floor(it.until / 60), it.until % 60, 0, 0);
-        if (at.getTime() <= nowMs) return;
+        // a drink due with this card goes in its notification, with a button to log it
+        var drink = it.id !== 'measure' && plan.filter(function(x) { return x.at >= it.at && x.at - it.at <= 30; })[0];
+        if (drink) covered[drink.at] = 1;
+        if (ms(d, it.at) <= nowMs) return;
         // tomorrow's workout isn't picked yet: just the gym
         var tomorrowGym = k && it.id === 'train';
         var text = tomorrowGym ? 'Today\'s workout is in Winter Arc' : (it.sub || '');
-        var drink = it.id !== 'measure' && plan.filter(function(x) { return x.at >= it.at && x.at - it.at <= 30; })[0];
         if (drink) text += ' · ' + (it.id === 'train' ? 'bring ' : '') + fracL(drink.l) + ' L water';
-        list.push({ at: at.getTime(), end: end.getTime(), title: tomorrowGym ? 'Gym time' : it.title, text: text });
+        var e = { at: ms(d, it.at), end: ms(d, it.until), title: tomorrowGym ? 'Gym time' : it.title, text: text };
+        if (drink) e.water = drink.l;
+        list.push(e);
+      });
+      // the other drinks (07:45, 10:30, 15:00): their own notification, which the app only shows if you're
+      // behind at that moment (aim: what the plan says by then)
+      var aim = 0;
+      plan.forEach(function(x) {
+        aim += x.l;
+        if (covered[x.at] || ms(d, x.at) <= nowMs) return;
+        list.push({ at: ms(d, x.at), end: ms(d, x.at + 90), title: 'Water', text: fracL(x.l) + ' L now, ' + x.why, water: x.l, aim: aim, date: d });
       });
     });
-    return list;
+    return list.sort(function(a, b) { return a.at - b.at; });
   }
   function syncDayAlarms() {
     if (!APP || typeof APP.dayAlarms !== 'function') return;
