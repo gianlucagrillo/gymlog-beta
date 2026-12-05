@@ -74,7 +74,9 @@
       css.textContent = '#gl-beta{position:fixed;z-index:9999;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);left:12px;background:#E8D24A;color:#1a1600;font:700 10px/1 system-ui,sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.4);border:0}' +
         '#gl-beta-p{position:fixed;z-index:10000;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 132px);background:#1d1a14;color:#eee;border:1px solid #E8D24A;border-radius:16px;padding:16px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)}' +
         '#gl-beta-p b{display:block;margin-bottom:6px;color:#E8D24A}#gl-beta-p p{margin:0 0 12px;color:#bbb;font-size:12.5px}#gl-beta-p input{width:100%;box-sizing:border-box;margin:4px 0 8px;padding:9px;border-radius:10px;border:1px solid #444;background:#111;color:#eee;font-size:15px}' +
-        '#gl-beta-p button{margin:0 6px 8px 0;padding:9px 12px;border-radius:10px;border:0;background:#E8D24A;color:#1a1600;font-weight:600;font-size:13px}#gl-beta-p button.g{background:#333;color:#eee}';
+        '#gl-beta-p button{margin:0 6px 8px 0;padding:9px 12px;border-radius:10px;border:0;background:#E8D24A;color:#1a1600;font-weight:600;font-size:13px}#gl-beta-p button.g{background:#333;color:#eee}' +
+        '#gl-beta-p{max-height:72vh;overflow:auto}#gl-beta-p .ch{margin:0 5px 6px 0;padding:7px 10px;font-size:12px;font-weight:500;background:#333;color:#eee}#gl-beta-p .ch.on{background:#E8D24A;color:#1a1600;font-weight:700}#gl-beta-p .ch i{font-style:normal;opacity:.6;margin-left:4px}' +
+        '#gl-beta-p details{margin:2px 0 6px}#gl-beta-p summary{color:#bbb;font-size:12.5px;cursor:pointer;margin-bottom:8px}';
       document.head.appendChild(css);
       var pill = document.createElement('button');
       pill.id = 'gl-beta';
@@ -91,9 +93,16 @@
         p = document.createElement('div');
         p.id = 'gl-beta-p';
         var copied = localStorage.getItem('gymlog-beta-copied');
+        var simNow = local(RD.now() + off), curD = simNow.slice(0, 10), curT = simNow.slice(11, 16);
+        var days = window.GL_BETA_DAYS ? window.GL_BETA_DAYS() : [];
+        var TIMES = [['07:35', 'wake-up'], ['08:10', 'breakfast'], ['13:05', 'lunch'], ['16:35', 'snack'], ['17:50', 'gym'], ['19:10', 'after gym'], ['20:05', 'dinner'], ['21:20', 'evening'], ['22:30', 'night']];
+        var jump = function(iso, hm) { s.call(localStorage, P + 'clock', String(new RD(iso + 'T' + hm).getTime() - RD.now())); location.reload(); };
         p.innerHTML = '<b>Test version</b><p>Your real app and data are never touched here. Data copied ' + (copied ? new RD(copied).toLocaleString('en-GB') : 'not yet') + '.<br>Screen ' + innerWidth + ' × ' + innerHeight + ' · ' + Math.round(devicePixelRatio * 1000) / 1000 + 'x · top ' + (getComputedStyle(document.documentElement).getPropertyValue('--app-top').trim() || '0px') + '</p>' +
-          '<b>Clock</b><input type="datetime-local" id="gl-beta-t" value="' + local(RD.now() + off) + '">' +
-          '<button id="gl-beta-set">Set time</button><button class="g" id="gl-beta-now">Real time</button>' +
+          '<b>Phase</b>' + days.filter(function(d) { return d.grp === 'phase'; }).map(function(d) { return '<button class="ch' + (d.iso === curD ? ' on' : '') + '" data-day="' + d.iso + '">' + d.label + (d.sub ? '<i>' + d.sub + '</i>' : '') + '</button>'; }).join('') +
+          '<b style="margin-top:6px;">Day</b>' + days.filter(function(d) { return d.grp !== 'phase'; }).map(function(d) { return '<button class="ch' + (d.iso === curD ? ' on' : '') + '" data-day="' + d.iso + '">' + d.label + (d.sub ? '<i>' + d.sub + '</i>' : '') + '</button>'; }).join('') +
+          '<b style="margin-top:6px;">Time</b>' + TIMES.map(function(x) { return '<button class="ch' + (x[0] === curT ? ' on' : '') + '" data-tm="' + x[0] + '">' + x[0] + '<i>' + x[1] + '</i></button>'; }).join('') +
+          '<div><button class="g" id="gl-beta-now">Real date and time</button></div>' +
+          '<details><summary>Any other date and time</summary><input type="datetime-local" id="gl-beta-t" value="' + local(RD.now() + off) + '"><button id="gl-beta-set">Set</button></details>' +
           '<b style="margin-top:8px;">Data</b><button id="gl-beta-copy">Copy my real data again</button>' +
           '<div style="margin-top:8px;"><button class="g" id="gl-beta-back">Back to the real app</button><button class="g" id="gl-beta-x">Close</button></div>';
         document.body.appendChild(p);
@@ -104,6 +113,8 @@
           location.reload();
         };
         document.getElementById('gl-beta-now').onclick = function() { r.call(localStorage, P + 'clock'); location.reload(); };
+        p.querySelectorAll('[data-day]').forEach(function(b) { b.onclick = function() { var d = b.getAttribute('data-day'); jump(d, d === local(RD.now()).slice(0, 10) && !off ? local(RD.now()).slice(11, 16) : curT); }; });
+        p.querySelectorAll('[data-tm]').forEach(function(b) { b.onclick = function() { jump(curD, b.getAttribute('data-tm')); }; });
         document.getElementById('gl-beta-copy').onclick = function() { window.GL_BETA_IMPORT(false); };
         document.getElementById('gl-beta-back').onclick = function() { location.href = location.pathname.replace(/\/gymlog-beta\/.*$/, '/gymlog/'); };
         document.getElementById('gl-beta-x').onclick = function() { p.remove(); };
@@ -7481,6 +7492,25 @@
     wrap.querySelectorAll('[data-close]').forEach(function(el) { el.addEventListener('click', closeSheet); });
     return wrap;
   }
+  // the test version's one-tap days (TEST panel): today, one weekday in each phase and the days that look different
+  if (window.GL_BETA) window.GL_BETA_DAYS = function() {
+    var real = todayStr(), out = [], seen = {};
+    var add = function(iso, label, sub, grp) { if (!iso || seen[iso]) return; seen[iso] = 1; out.push({ iso: iso, label: label, sub: sub || '', grp: grp || 'day' }); };
+    var realIso = (function() { var d = new Date(Date.now() - (parseInt(localStorage.getItem('clock') || '0', 10) || 0)); return isoLocal(d); })();
+    add(realIso, 'Real today');
+    phases().forEach(function(q) {
+      var no = phaseNo(q);
+      if (no == null || no === 0) return;
+      add(addDays(phaseStart(q), 2), no + ' · ' + phaseShort(q), fmtDate(addDays(phaseStart(q), 2)), 'phase');
+    });
+    var s0 = gStart();
+    add(s0, 'Monday checks', fmtDate(s0));
+    add(addDays(s0, 1), 'Review Tuesday', fmtDate(addDays(s0, 1)));
+    add(addDays(s0, 5), 'Saturday', fmtDate(addDays(s0, 5)));
+    add(addDays(s0, 6), 'Sunday', fmtDate(addDays(s0, 6)));
+    evList().filter(function(e) { return e.big && e.date >= realIso; }).slice(0, 2).forEach(function(e) { add(e.date, e.label, fmtDate(e.date)); });
+    return out;
+  };
   // ---------- Today's header (decision of 5 Dec 2026) ----------
   // The phase as the hero: its name in big condensed capitals, cream to orange, over a giant outlined phase
   // number; the week and the date on the camera row. It scrolls away and a slim bar (phase and date) slides in,
