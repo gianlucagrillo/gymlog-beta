@@ -1283,48 +1283,14 @@
   #gymlog .dhx .dh-row { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 15px; }
   #gymlog .dhx .dh-row .k { color: var(--ok, var(--acc)); font-weight: 600; }
   #gymlog .dhx .dh-date { font-size: 15px; font-weight: 500; color: var(--t2); }
-  #gymlog .dhx-n { position: absolute; z-index: 1; right: -6px; top: calc(var(--pt) - 8.5px); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 216px; line-height: .8; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ok-rgb, 127,179,184), .5); pointer-events: none;
+  #gymlog .dhx-n { position: absolute; z-index: 1; right: -6px; top: calc(var(--pt) + 11px - .0875em); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 252px; line-height: .8; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ok-rgb, 127,179,184), .5); pointer-events: none;
     /* fades out at the bottom instead of being cut by the header's edge */
     -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 97%); mask-image: linear-gradient(180deg, #000 50%, transparent 97%); }
   #gymlog .dhx h1 { position: relative; z-index: 2; margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 84px; line-height: .86; letter-spacing: .005em; text-transform: uppercase;
     background: linear-gradient(100deg, #F3E6D3 0%, #EADCC8 40%, #E9A06A 80%, #C6601F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   /* a real progress bar, no text, squarer ends (5 Dec 2026) */
-  #gymlog .dhx-bar { position: relative; z-index: 2; display: block; height: 28px; border-radius: 6px; background: rgba(var(--t-rgb), .08); box-shadow: inset 0 0 0 1px rgba(var(--t-rgb), .06); margin-top: 8px; overflow: hidden; }
+  #gymlog .dhx-bar { position: relative; z-index: 2; display: block; height: 28px; border-radius: 6px; background: linear-gradient(rgba(var(--t-rgb), .08), rgba(var(--t-rgb), .08)), var(--bg); box-shadow: inset 0 0 0 1px rgba(var(--t-rgb), .06); margin-top: 8px; overflow: hidden; }
   #gymlog .dhx-bar u { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: var(--grad); border-radius: 6px; box-shadow: 0 0 16px var(--glow); }
-  #gymlog .dhx-bar u { overflow: hidden; }
-  #gymlog .dhx-bar.in u { animation: dhx-grow 1.2s cubic-bezier(.2, .8, .2, 1) both; }
-  @keyframes dhx-grow { from { width: 0; } }
-  /* variant labels, only while choosing */
-  #gymlog .dhx-lab { position: relative; z-index: 2; display: block; margin: 12px 0 0; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--t3); }
-  #gymlog .dhx-lab + .dhx-bar, #gymlog .dhx-lab + .dhx-seg { margin-top: 5px; }
-  /* A ruler: a tick for every day, a longer one for every week; today's edge glows */
-  #gymlog .dhx-bar.v-ruler u { overflow: visible; }
-  #gymlog .dhx-bar.v-ruler::after { content: ''; position: absolute; top: 0; bottom: 0; left: -1px; right: 0; pointer-events: none;
-    background: repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 1px, transparent 1px calc(100% / var(--n))) left bottom / 100% 34% no-repeat; }
-  #gymlog .dhx-bar.v-ruler.wk::after { background: repeating-linear-gradient(90deg, rgba(255,255,255,.30) 0 1.5px, transparent 1.5px calc(700% / var(--n))) left bottom / 100% 62% no-repeat,
-      repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 1px, transparent 1px calc(100% / var(--n))) left bottom / 100% 34% no-repeat; }
-  #gymlog .dhx-bar.v-ruler u::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 3px; border-radius: 0 6px 6px 0; background: #FFE2C6; box-shadow: 0 0 12px 3px rgba(var(--acc-rgb), .85); animation: dhx-beat 2s ease-in-out infinite; }
-  @keyframes dhx-beat { 50% { opacity: .35; box-shadow: 0 0 4px 1px rgba(var(--acc-rgb), .4); } }
-  /* B blocks: one per week, they light up one after the other; the current one breathes */
-  #gymlog .dhx-seg { position: relative; z-index: 2; display: flex; gap: 4px; height: 28px; margin-top: 8px; }
-  #gymlog .dhx-seg b { position: relative; flex: 1; border-radius: 4px; background: rgba(var(--t-rgb), .08); box-shadow: inset 0 0 0 1px rgba(var(--t-rgb), .06); overflow: hidden; }
-  #gymlog .dhx-seg b u { position: absolute; inset: 0; background: var(--grad); background-size: calc(var(--k) * 100%) 100%; background-position: calc(var(--i) / max(var(--k) - 1, 1) * 100%) 0; clip-path: inset(0 calc(100% - var(--f)) 0 0); }
-  #gymlog .dhx-seg.in b u { animation: dhx-seg-in .45s ease-out both; animation-delay: calc(var(--i) * 80ms); }
-  @keyframes dhx-seg-in { from { clip-path: inset(0 100% 0 0); } }
-  #gymlog .dhx-seg b.done { box-shadow: 0 0 10px -2px var(--glow); }
-  #gymlog .dhx-seg b.cur { box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), .7); animation: dhx-seg-pulse 2s ease-in-out infinite; }
-  #gymlog .dhx-seg b.done.cur u { filter: brightness(1.12); }
-  @keyframes dhx-seg-pulse { 50% { box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), .35), 0 0 16px rgba(var(--acc-rgb), .55); } }
-  /* C sheen + grain: film grain on the fill and the track, a light sweeps across every few seconds */
-  #gymlog .dhx-bar.v-sheen::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); opacity: .10; pointer-events: none; }
-  #gymlog .dhx-bar.v-sheen u::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); opacity: .55; mix-blend-mode: overlay; }
-  #gymlog .dhx-bar.v-sheen u::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255,240,226,.6) 50%, transparent 62%) no-repeat; background-size: 250% 100%; animation: dhx-sheen 3.8s ease-in-out infinite 1.2s; background-position: 170% 0; }
-  @keyframes dhx-sheen { 0% { background-position: 170% 0; } 50%, 100% { background-position: -70% 0; } }
-  /* D flowing stripes */
-  #gymlog .dhx-bar.v-stripe u { background: linear-gradient(45deg, rgba(255,255,255,.16) 25%, transparent 25% 50%, rgba(255,255,255,.16) 50% 75%, transparent 75%) 0 0 / 20px 20px, var(--grad); animation: dhx-stripe 1.4s linear infinite; }
-  #gymlog .dhx-bar.v-stripe.in u { animation: dhx-grow 1.2s cubic-bezier(.2, .8, .2, 1) both, dhx-stripe 1.4s linear infinite; }
-  @keyframes dhx-stripe { from { background-position: 0 0, 0 0; } to { background-position: 20px 0, 0 0; } }
-  @media (prefers-reduced-motion: reduce) { #gymlog .dhx-bar u, #gymlog .dhx-bar u::after, #gymlog .dhx-seg b, #gymlog .dhx-seg b u { animation: none !important; } }
   /* the slim bar that slides in when the big header has scrolled away */
   #gymlog .dh-mini { position: fixed; z-index: 26; left: 0; right: 0; top: 0; max-width: 520px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px;
     padding: calc(max(8px, var(--sat)) + 6px) 18px 11px; background: rgba(var(--bg-rgb), .82); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
@@ -7552,23 +7518,6 @@
   // The phase as the hero: its name in big condensed capitals, cream to orange, over a giant outlined phase
   // number; the week and the date on the camera row. It scrolls away and a slim bar (phase and date) slides in,
   // so both stay in view.
-  // the phase bar: it grows in once when the app opens, not on every repaint
-  var dhxGrew = false;
-  function dhxBarHtml(v, bn, bt, unit, grow, live) {
-    var pp = Math.round(bn / bt * 100), w = pp ? 'max(' + pp + '%, 12px)' : '0px';
-    var aria = ' role="progressbar" aria-valuenow="' + pp + '" aria-valuemin="0" aria-valuemax="100"';
-    if (v === 'seg') {
-      // one block a week (a day in the short phases), the current one partly filled
-      var k = Math.ceil(bt / unit), h = '';
-      for (var i = 0; i < k; i++) {
-        var f = Math.max(0, Math.min(1, (bn - i * unit) / Math.min(unit, bt - i * unit)));
-        var cur = live && i === Math.ceil(bn / unit) - 1;
-        h += '<b class="' + (f >= 1 ? 'done' : '') + (cur ? ' cur' : '') + '" style="--i:' + i + ';--f:' + Math.round(f * 100) + '%"><u></u></b>';
-      }
-      return '<i class="dhx-seg' + (grow ? ' in' : '') + '"' + aria + ' style="--k:' + k + '">' + h + '</i>';
-    }
-    return '<i class="dhx-bar v-' + v + (unit === 7 ? ' wk' : '') + (grow ? ' in' : '') + '"' + aria + ' style="--w:' + w + ';--n:' + bt + '"><u></u></i>';
-  }
   function todayHeadHtml(t, dt) {
     var ph = dt.phase, no = phaseNo(ph), name = phaseShort(ph);
     var i = dayIdx(t), total = G_WEEKS * 7;
@@ -7581,12 +7530,8 @@
       if (ph.id === 'pre') { var ri = readyItems(); bt = ri.length; bn = ri.filter(function(r) { return readyDone(r[0]); }).length; }
       else { bt = ph.to - ph.from + 1; bn = Math.min(bt, dayDiff(phaseStart(ph), t) + 1); }
       if (bt) {
-        var unit = ph.id !== 'pre' && bt > 14 ? 7 : 1, grow = !dhxGrew;
-        dhxGrew = true;
-        // VARIANTS to choose from (5 Dec 2026): only the chosen one stays
-        bar = [['ruler', 'A · Ruler'], ['seg', 'B · Blocks'], ['sheen', 'C · Sheen + grain'], ['stripe', 'D · Flowing stripes']].map(function(x) {
-          return '<span class="dhx-lab">' + x[1] + '</span>' + dhxBarHtml(x[0], bn, bt, unit, grow, ph.id !== 'pre');
-        }).join('');
+        var pp = Math.round(bn / bt * 100);
+        bar = '<i class="dhx-bar" role="progressbar" aria-valuenow="' + pp + '" aria-valuemin="0" aria-valuemax="100" style="--w:' + (pp ? 'max(' + pp + '%, 12px)' : '0px') + '"><u></u></i>';
       }
     }
     return '<div class="dhx" data-goplan="1"><b class="dhx-n" aria-hidden="true">' + (no != null ? '0' + no : '✓') + '</b>' +
