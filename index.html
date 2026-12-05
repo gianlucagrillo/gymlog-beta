@@ -652,6 +652,7 @@
     --acc2: #C6601F; --on: #1C0B02; --glow: rgba(198,96,31,.45);
     --m1: rgba(198,96,31,.50); --m2: rgba(46,111,115,.85); --m3: rgba(15,61,62,.95); --m4: rgba(127,179,184,.30);
     --ok: #7FB3B8; --ok-rgb: 127,179,184; --photo-bg: #0B1418; --photo-rgb: 11,20,24;
+    --t2: rgba(var(--t-rgb),.72); --t3: rgba(var(--t-rgb),.46);
   }
   :root[data-theme="petrol-lime"] { --g1: #F0FFA8; --g2: #D4F56A; --g3: #A8E04A; --acc-rgb: 212,245,106; --acc2: #A8E04A; --on: #1D2A05; --glow: rgba(168,224,74,.5); }
   html, body { background: var(--bg); }
@@ -1224,6 +1225,55 @@
   #gymlog .gcard .wait-s { color: var(--t3); }
   @keyframes gl-wait { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { #gymlog .gcard .wait b::before { animation: none; } }
+  /* ======================= Today, decision A (5 Dec 2026): Now card, numbers, the day in time order ======================= */
+  #gymlog .phs { position: relative; display: flex; align-items: center; gap: 10px; margin: 14px 4px 0; padding: 0 0 11px; cursor: pointer; }
+  #gymlog .phs-l { flex: 1; min-width: 0; }
+  #gymlog .phs-l small { display: block; font-size: 10.5px; color: var(--t3); letter-spacing: .12em; text-transform: uppercase; font-weight: 500; }
+  #gymlog .phs-l b { display: block; font-size: 15px; font-weight: 600; color: var(--t1); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gymlog .phs > .chev { width: 16px; height: 16px; color: var(--t3); flex: 0 0 auto; }
+  #gymlog .phs-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  #gymlog .phs-bar u { display: block; height: 100%; background: var(--grad); }
+  #gymlog .nowc { padding: 18px; box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), .32), 0 22px 50px -26px rgba(var(--acc-rgb), .5); }
+  #gymlog .now-k { display: flex; align-items: center; gap: 8px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--acc); }
+  #gymlog .now-k i { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); animation: gl-wait 1.8s ease-in-out infinite; }
+  #gymlog .now-t { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0 2px; color: var(--t1); }
+  #gymlog .now-b { margin-top: 8px; }
+  #gymlog .nowc p { font-size: 14px; }
+  #gymlog .ntiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  #gymlog .nt { position: relative; overflow: hidden; border-radius: 18px; padding: 10px 10px 11px; cursor: pointer; }
+  #gymlog .nt small { display: block; font-size: 9.5px; color: var(--t3); letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
+  #gymlog .nt b { display: block; font-size: 22px; font-weight: 300; letter-spacing: -.03em; margin-top: 4px; color: var(--t1); white-space: nowrap; }
+  #gymlog .nt b i { font-style: normal; font-size: 12px; color: var(--t3); margin-left: 2px; letter-spacing: 0; }
+  #gymlog .nt em { display: block; font-style: normal; font-size: 11px; color: var(--t3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gymlog .nt.ok b { color: var(--ok, #7FBF7F); }
+  #gymlog .nt > u { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--ok, #7FBF7F); border-radius: 0 2px 2px 0; }
+  #gymlog .nt-p, #gymlog .nt-x { position: absolute; right: 7px; width: 22px; height: 22px; padding: 0; border-radius: 50%; font-size: 15px; line-height: 22px; text-align: center; box-shadow: none; font-weight: 500; }
+  #gymlog .nt-p { top: 7px; background: rgba(var(--acc-rgb), .18); color: var(--acc); }
+  #gymlog .nt-x { bottom: 9px; background: var(--field); color: var(--t2); }
+  #gymlog .dl { padding: 4px 16px; }
+  #gymlog .dl > h3 { margin: 12px 0 0; }
+  #gymlog .dl-row { display: grid; grid-template-columns: 42px 18px minmax(0, 1fr) auto; gap: 0 9px; align-items: center; padding: 12px 0; border-top: .5px solid var(--line); cursor: pointer; }
+  #gymlog .dl > h3 + .dl-row, #gymlog .dl > .dl-row:first-child { border-top: 0; }
+  #gymlog .dl-t { font-size: 12.5px; color: var(--t3); font-variant-numeric: tabular-nums; }
+  #gymlog .dl-dot { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line2); display: flex; align-items: center; justify-content: center; color: var(--bg); }
+  #gymlog .dl-dot svg { width: 11px; height: 11px; }
+  #gymlog .dl-m b { display: block; font-size: 15px; font-weight: 600; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gymlog .dl-m small { display: block; font-size: 12.5px; color: var(--t3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gymlog .dl-chev .chev { width: 16px; height: 16px; color: var(--t3); display: block; }
+  #gymlog .dl-now { font-style: normal; font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--acc); }
+  #gymlog .dl-row.done .dl-dot { background: var(--ok, #7FBF7F); box-shadow: none; }
+  #gymlog .dl-row.done .dl-m b, #gymlog .dl-row.past .dl-m b { color: var(--t3); font-weight: 500; }
+  #gymlog .dl-row.past .dl-dot { box-shadow: inset 0 0 0 1.5px var(--line); }
+  #gymlog .dl-row.miss .dl-dot { box-shadow: inset 0 0 0 1.5px rgba(var(--acc-rgb), .75); }
+  #gymlog .dl-row.cur .dl-t, #gymlog .dl-row.cur .dl-m b { color: var(--acc); }
+  #gymlog .dl-row.cur .dl-dot { box-shadow: none; background: var(--acc); animation: gl-wait 1.8s ease-in-out infinite; }
+  #gymlog .news .dl-row.now .dl-dot { box-shadow: none; background: var(--acc); }
+  #gymlog .dl-row .tick { margin-top: 0; }
+  #gymlog .dl-body { padding: 0 0 14px 69px; }
+  #gymlog .dl-body > :first-child { margin-top: 0; }
+  #gymlog .mitems { list-style: none; margin: 6px 0 0; padding: 0; font-size: 13px; color: var(--t2); line-height: 1.65; }
+  #gymlog .sheet-card { background: none !important; padding: 0; margin: 8px 0 14px; box-shadow: none !important; border: 0 !important; }
+  @media (prefers-reduced-motion: reduce) { #gymlog .now-k i, #gymlog .dl-row.cur .dl-dot { animation: none; } }
   #gymlog .inrow { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
   #gymlog .inrow input { flex: 1; min-width: 0; padding: 11px 12px; font-size: 16px; }
   #gymlog .inrow .u { font-size: 12px; color: var(--t3); margin-left: -4px; }
@@ -7254,21 +7304,224 @@
     var tip = tipFor(t, dt.phase.id === 'base' ? 'base' : dt.kind);
     return '<div class="gcard glass"><h3>Good to know</h3><div style="font-size:15px;font-weight:600;">' + esc(tip[1]) + '</div><p>' + esc(tip[2]) + '</p></div>';
   }
+  // ---------- Today, decision A of 5 Dec 2026 ----------
+  // One "Now" card that follows the clock, the day's four numbers, then the whole day one line per thing in
+  // time order (done = grey with a tick, the current one marked; a tap opens it in place). Scout's review and
+  // the weekly check-in are single lines that open in a sheet; the next date closes the page.
+  var dlOpen = {};   // 'date|id' -> rows opened by hand
+  function hm2m(s) { var p = /^(\d\d):(\d\d)$/.exec(String(s || '')); return p ? +p[1] * 60 + +p[2] : null; }
+  function m2hm(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; var h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
+  // a card's content without its box and title, to show it inside the Now card or an opened row
+  function cardInner(h) {
+    return String(h || '').replace(/^<div class="gcard[^"]*"[^>]*>/, '').replace(/^(?:<svg[\s\S]*?<\/svg>)?<h3>[\s\S]*?<\/h3>/, '').replace(/<\/div>\s*$/, '');
+  }
+  function phaseStripHtml(t, dt) {
+    var ph = dt.phase, i = dayIdx(t), total = G_WEEKS * 7, ln = phaseLine(t, dt), st = trackStatus(t);
+    var pct = i < 0 ? 0 : Math.min(100, (i + 1) / total * 100);
+    return '<div class="phs" data-goplan="1"><div class="phs-l"><small>' + esc(ph.name) + '</small><b>' + esc(ln[0]) + '</b></div>' +
+      (st ? '<span class="status' + (st.cls === 'behind' ? ' warn' : '') + '">' + (st.cls === 'ok' ? 'On track' : st.cls === 'ahead' ? 'Ahead' : 'Behind') + '</span>' : '') + CHEV_R +
+      '<i class="phs-bar"><u style="width:' + pct + '%"></u></i></div>';
+  }
+  function mealsNoteHtml(t, dt) {
+    var ph = dt.phase, ms = mealsOf(t), planned = planKcal(t), room = dt.kcal - planned, h = '';
+    var free = dt.kcal - ms.filter(function(m) { return !m.flex; }).reduce(function(a, m) { return a + m.meal.kcal; }, 0);
+    if (ph.id === 'base') h += '<p>Practice week: try the menu as it is. The counting and the weekly budget start on ' + fmtDay(gStart()) + '.</p>';
+    else if (isWeekend(t)) h += '<p>Lunch and dinner together: about <b>' + fmtK(free) + ' kcal</b> — ' + (free >= 2000 ? 'two normal meals' : free >= 1650 ? 'one normal and one light, or a normal meal and sushi' : 'two light meals: ' + (highDays(t).high.indexOf(t) < 0 ? 'this weekend\'s extra went to your dinner out' : 'the week is tight')) + '. Protein first in both.</p>';
+    else if (room > 250) h += '<p>About <b>' + fmtK(room) + ' kcal</b> of room today' + (ph.kind === 'maint' ? ' (diet break)' : '') + ': add carbs to lunch and dinner (bread, rice, potatoes or fruit).</p>';
+    else if (room < -150) h += '<p>The menu is about <b>' + fmtK(-room) + ' kcal</b> over today\'s budget: skip the dessert' + (-room > 200 ? ' and halve the potatoes or the pasta' : '') + '.</p>';
+    return h;
+  }
+  function mealBodyHtml(t, m, dt, lg) {
+    var meal = m.meal, x = lg.ml || {}, photos = lg.ph || [], planned = planKcal(t);
+    var h = '<p style="margin-top:0;"><b>' + esc(meal.name) + '</b> · ' + fmtK(meal.kcal) + ' kcal' + (meal.p ? ' · ' + meal.p + ' g protein' : '') + '</p>';
+    if (meal.items && meal.items.length) h += '<ul class="mitems">' + meal.items.map(function(z) { return '<li>' + esc(z) + '</li>'; }).join('') + '</ul>';
+    if (m.flex) {
+      var opts = [['light', 'Light'], ['normal', 'Normal'], ['big', 'Big']];
+      if (m.k === 'd' && !m.out) opts.push(['sushi', 'Sushi']);
+      if (m.out) h += '<p>Up to about <b>' + fmtK(Math.max(0, dt.kcal - (planned - meal.kcal))) + ' kcal</b> for dinner today. Lean protein first, vegetables, no starters or dessert; then tap how it went.</p>';
+      h += '<div class="opts">' + opts.map(function(o) { return '<button class="' + (x[m.k] === o[0] ? 'on' : '') + '" data-msize="' + m.k + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+      var n = photos.filter(function(q) { return q.m === m.k; }).length;
+      h += '<p>' + (mealBusy === m.k ? 'Uploading…' : '<label class="lnk" style="cursor:pointer;">' + (n ? 'Photo ✓' + (n > 1 ? ' (' + n + ')' : '') + ' · add another' : 'Add a photo') +
+        '<input type="file" accept="image/*" hidden data-mph="' + m.k + '"></label> — Scout checks it in Tuesday\'s review') + (m.out ? ' · <button class="lnk" data-out="off">Back to the planned dinner</button>' : '') + '</p>';
+    } else if (m.k === 'd' && !isWeekend(t) && meal !== food.dinners.pizza) {
+      h += '<p><button class="lnk" data-out="on">Eating out tonight</button> — the extra comes from ' + (highDays(t).high.indexOf(addDays(mondayOf(t), 5)) >= 0 ? 'Saturday' : 'Sunday') + '</p>';
+    }
+    if (m.k === 'l' || m.k === 'd') h += mealsNoteHtml(t, dt);
+    return h;
+  }
+  // the day as items: { id, at, until (minutes), time (shown, default at), title, sub, done, passive (no tick:
+  // grey once its time has passed), hero (false: never the Now card), tick (a direct toggle), body() }
+  function dayItems(t, lg, dt) {
+    var ph = dt.phase, out = [], sp = food.sleep || {}, times = food.times || {};
+    var wake = hm2m(sp.wake || pf('wake', '07:30')) || 450, tAt = hm2m(pf('trainAt')) || 1065;
+    var mAt = function(k, def) { return hm2m(times[k]) || def; };
+    var wTxt = lg.w > 0 ? lg.w + ' kg' + (lg.bf ? ' · ' + lg.bf + '% fat' : '') : hcLinked('weight') ? 'Waiting for FitDays' : 'Not logged yet';
+    out.push({ id: 'morning', at: wake, until: 720, title: 'Weigh-in', sub: wTxt + (lg.sl ? ' · slept ' + round1(lg.sl) + ' h' : ''), done: lg.w > 0,
+      body: function() { return cardInner(morningCardHtml(t, lg, dt)); } });
+    var monH = sundayTasksHtml(t);
+    if (monH) {
+      var wa = latestOn('waist', t), ne = latestOn('neck', t);
+      var mDone = wa && wa.date === t && ne && ne.date === t && body.reports.some(function(r) { return r.date === t; });
+      out.push({ id: 'monday', at: wake + 5, until: 720, title: 'Monday checks', sub: 'Waist, neck, scale report' + (parseInt(t.slice(8), 10) <= 7 ? ', photos' : ''), done: !!mDone, hero: lg.w > 0 ? undefined : false, body: function() { return cardInner(monH); } });
+    }
+    if (ph.id === 'pre' || ph.id === 'base') {
+      var rc = readyCardHtml();
+      if (rc) out.push({ id: 'ready', at: wake + 10, until: 1440, untimed: true, title: 'Get ready', sub: readyItems().filter(function(r) { return !readyDone(r[0]); }).map(function(r) { return r[1]; }).join(' · '), body: function() { return cardInner(rc); } });
+    }
+    var p = gp();
+    if (p.creatine === 'have' || goal.ready.creatine) out.push({ id: 'creatine', at: mAt('b', wake + 15), until: 1440, title: 'Creatine', sub: '5 g, with breakfast or any time', done: !!lg.cr, hero: false, tick: 'data-creat="1"' });
+    if (ph.id === 'pre' || dt.sick || dt.event || dt.trip) {
+      var fl = mAt('l', 780);
+      out.push({ id: 'food', at: fl - 30, until: fl + 60, title: 'Food', passive: true,
+        sub: ph.id === 'pre' ? 'Eat normally, no deficit yet' : dt.sick ? 'Maintenance today' : dt.event ? dt.event.label + ' · flex day' : 'Travel day · maintenance',
+        body: function() { return cardInner(foodCardHtml(t, dt, lg)); } });
+    } else {
+      var x = lg.ml || {}, def = { b: wake + 15, l: 780, s: 990, d: 1200, ds: 1275 };
+      mealsOf(t).forEach(function(m) {
+        var at = mAt(m.k, def[m.k] || 780);
+        out.push({ id: 'meal-' + m.k, at: at, until: at + (m.k === 'ds' ? 60 : 75), title: m.label, sub: m.meal.name + ' · ' + fmtK(m.meal.kcal) + ' kcal',
+          done: m.flex ? !!x[m.k] : false, passive: !m.flex, hero: m.k === 'ds' ? false : undefined, body: function() { return mealBodyHtml(t, m, dt, lg); } });
+      });
+    }
+    var tc = trainCardHtml(t, dt, lg), day = todaysWorkoutDay(t), trained = Object.keys(entries).some(function(k) { return loggedOn(k, t); });
+    var tBody = function() { return cardInner(tc); };
+    if (lg.sick || (dayIdx(t) < 0 && !goal.ready.well)) out.push({ id: 'train', at: tAt - 45, until: tAt + 90, time: tAt, title: 'No training', sub: lg.sick ? 'Sick day: rest' : 'Not until you\'re well', passive: true, body: tBody });
+    else if (!dt.train || !day) {
+      var mk = !trained && makeUpDay(t);
+      if (mk) out.push({ id: 'train', at: tAt - 45, until: tAt + 120, time: tAt, title: 'Make-up: ' + mk.label, sub: 'Missed this week: do it today if you can', body: tBody });
+      else out.push({ id: 'train', at: tAt - 45, until: tAt + 90, time: tAt, title: 'Rest day', sub: 'No gym: walk ' + fmtK(dt.steps) + ' steps instead', passive: true, body: tBody });
+    } else {
+      var pr = dayProgress(day), spg = setProgress(day), dn = !!(pr.total && pr.done >= pr.total), mins = estimateMin(day);
+      out.push({ id: 'train', at: tAt - 45, until: tAt + mins + 45, time: tAt, title: day.label, ownTitle: true,
+        sub: day.exercises.length + ' exercises · ≈' + mins + ' min' + (spg.done && !dn ? ' · ' + spg.done + '/' + spg.total + ' sets' : ''), done: dn, body: tBody });
+      var wp = dn && walkPlan(t);
+      if (wp) out.push({ id: 'walk', at: tAt + mins, until: tAt + mins + 90, title: 'Incline walk', sub: wp.done ? wp.done + ' min' : wp.min + ' min · 10% at 5 km/h', done: !!wp.done, body: function() { return walkHtml(t); } });
+    }
+    if (sp.melatonin) out.push({ id: 'melatonin', at: hm2m(sp.melatonin), until: hm2m(sp.melatonin) + 45, title: 'Melatonin', sub: 'Then the mental dump: tomorrow\'s worries on paper', passive: true,
+      body: function() { return '<p style="margin-top:0;">It tells the body the night is coming. Then write down what\'s on your mind for tomorrow, and leave it on the paper.</p>'; } });
+    var needEat = ph.id !== 'pre' && ph.id !== 'base' && !lg.sick;
+    out.push({ id: 'close', at: 1260, until: 1560, title: 'Close the day', sub: needEat ? 'How eating went, energy, hunger' : 'Energy and hunger', done: !!(lg.en && lg.hu && (!needEat || lg.eat)),
+      body: function() { return cardInner(closeDayHtml(t, lg, dt)); } });
+    if (sp.winddown) {
+      var ab = autoBed();
+      out.push({ id: 'winddown', at: hm2m(sp.winddown), until: 1560, title: 'Lights low', sub: 'Bed when sleepy (~' + (sp.bed || '23:00') + ') · up at ' + (sp.wake || '07:30'), passive: true,
+        body: function() { return '<p style="margin-top:0;">Screens dimmer, lights low, nothing stimulating. Bed only when you feel sleepy (around ' + esc(sp.bed || '23:00') + '); awake after 20 minutes, get up and come back when sleepy. Up at ' + esc(sp.wake || '07:30') + ', weekends too.' + (ab ? ' Lately you fall asleep around <b>' + ab + '</b>.' : '') + '</p>'; } });
+    }
+    return out.sort(function(a, b) { return (a.time != null ? a.time : a.at) - (b.time != null ? b.time : b.at); });
+  }
+  function itemState(it, now) {
+    if (it.done) return 'done';
+    if (now >= it.until) return it.passive ? 'past' : 'miss';
+    return now >= it.at ? 'now' : 'later';
+  }
+  // the Now card: what's on right now (the most recent that started), otherwise the next thing
+  function pickNow(items, now) {
+    var act = items.filter(function(it) { return it.hero !== false && !it.done && now >= it.at && now < it.until; });
+    if (act.length) return { it: act.sort(function(a, b) { return b.at - a.at; })[0], when: 'now' };
+    var nx = items.filter(function(it) { return it.hero !== false && !it.done && it.at > now; }).sort(function(a, b) { return a.at - b.at; })[0];
+    return nx ? { it: nx, when: 'next' } : null;
+  }
+  function nowCardHtml(t, sel) {
+    if (!sel) {
+      var u = upcoming(addDays(t, 1))[0];
+      return '<div class="gcard glass nowc"><div class="now-k"><i></i>Today</div><div class="now-t">All done</div><p>Nothing left for today. Lights low, then bed when you\'re sleepy.' + (u ? ' Next: <b>' + esc(u[1]) + '</b>, ' + fmtDay(u[0]) + '.' : '') + '</p></div>';
+    }
+    var it = sel.it, tm = it.time != null ? it.time : it.at;
+    return '<div class="gcard glass nowc"><div class="now-k"><i></i>' + (sel.when === 'now' ? 'Now' : 'Next' + (it.untimed ? '' : ' · ' + m2hm(tm))) + '</div>' +
+      (it.ownTitle ? '' : '<div class="now-t">' + esc(it.title) + '</div>') + '<div class="now-b">' + it.body() + '</div></div>';
+  }
+  function numTilesHtml(t, lg, dt) {
+    var tr = trendAt(t), st = lg.st || 0, wa = lg.wa || 0;
+    return '<div class="ntiles">' +
+      '<div class="nt glass" data-dl-open="morning"><small>Weight</small><b>' + (lg.w > 0 ? lg.w : '—') + '</b><em>' + (lg.w > 0 && tr ? 'trend ' + round1(tr) : hcLinked('weight') ? 'waiting' : 'not yet') + '</em></div>' +
+      '<div class="nt glass" data-dl-open="morning"><small>Sleep</small><b>' + (lg.sl ? round1(lg.sl) + '<i>h</i>' : '—') + '</b><em>' + (lg.wk ? 'up ' + lg.wk : hcLinked('sleep') ? 'waiting' : 'not yet') + '</em></div>' +
+      '<div class="nt glass' + (st >= dt.steps ? ' ok' : '') + '"' + (hcLinked('steps') ? '' : ' data-steps-in="1"') + '><small>Steps</small><b>' + (st ? fmtK(st) : '—') + '</b><em>of ' + fmtK(dt.steps) + '</em><u style="width:' + Math.min(100, st / dt.steps * 100) + '%"></u></div>' +
+      '<div class="nt glass' + (wa >= dt.water ? ' ok' : '') + '" data-water="0.5"><small>Water</small><b>' + wa + '<i>L</i></b><em>of ' + dt.water + '</em><span class="nt-p" aria-hidden="true">+</span>' + (wa ? '<button class="nt-x" data-water-less="1" aria-label="Half a litre less">−</button>' : '') + '</div>' +
+      '</div>';
+  }
+  function dlRowHtml(t, it, st, isHero) {
+    var key = t + '|' + it.id, ex = !isHero && !it.tick && dlOpen[key], tm = it.time != null ? it.time : it.at;
+    var h = '<div class="dl-row ' + st + (isHero ? ' cur' : '') + (ex ? ' exp' : '') + '"' + (it.tick ? '' : ' data-dl="' + it.id + '"') + '>' +
+      '<span class="dl-t">' + (it.untimed ? '' : m2hm(tm)) + '</span><span class="dl-dot">' + (st === 'done' ? CHECK : '') + '</span>' +
+      '<div class="dl-m"><b>' + esc(it.title) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</div>' +
+      (it.tick ? '<button class="tick' + (it.done ? ' on' : '') + '" ' + it.tick + ' aria-label="Done">' + CHECK + '</button>'
+        : isHero ? '<em class="dl-now">' + (st === 'now' ? 'now' : 'next') + '</em>' : '<span class="dl-chev">' + (ex ? CHEV_D : CHEV_R) + '</span>') + '</div>';
+    if (ex) h += '<div class="dl-body">' + it.body() + '</div>';
+    return h;
+  }
+  function newsRowsHtml(t) {
+    var rows = '';
+    if (review && review.date && review.date >= addDays(t, -6) && prefs.reviewSeen !== review.date)
+      rows += '<div class="dl-row now" data-more="review"><span class="dl-t">' + esc(fmtDate(review.date)) + '</span><span class="dl-dot"></span><div class="dl-m"><b>Scout\'s weekly review</b><small>' + esc(review.title || 'Read it') + '</small></div><span class="dl-chev">' + CHEV_R + '</span></div>';
+    if (weeklyCheckHtml(t)) rows += '<div class="dl-row later" data-more="check"><span class="dl-t"></span><span class="dl-dot"></span><div class="dl-m"><b>Weekly check-in</b><small>Last week in numbers, this week\'s budget</small></div><span class="dl-chev">' + CHEV_R + '</span></div>';
+    return rows ? '<div class="gcard glass dl news">' + rows + '</div>' : '';
+  }
+  function nextDateHtml(t) {
+    var u = upcoming(addDays(t, 1))[0];
+    if (!u) return '';
+    return '<div class="gcard glass dl"><div class="dl-row later" data-goplan="1"><span class="dl-t">' + esc(fmtDate(u[0])) + '</span><span class="dl-dot"></span><div class="dl-m"><b>' + esc(u[1]) + '</b><small>' + esc(u[2] || 'Coming up') + '</small></div><span class="dl-chev">' + CHEV_R + '</span></div></div>';
+  }
+  function openInfoSheet(title, html, foot) {
+    var wrap = document.getElementById('sheet');
+    wrap.innerHTML = '<div class="sheet-bg" data-close></div><div class="sheet"><div class="sheet-grab"></div><div class="ex-name">' + esc(title) + '</div>' +
+      '<div class="gcard sheet-card">' + html + '</div>' + (foot || '<div class="row2"><button class="ghost" data-close>Close</button></div>') + '</div>';
+    wrap.hidden = false;
+    document.body.style.overflow = 'hidden';
+    wrap.querySelectorAll('[data-close]').forEach(function(el) { el.addEventListener('click', closeSheet); });
+    return wrap;
+  }
   function renderToday() {
     var root = document.getElementById('view');
-    var t = todayStr(), lg = gGet(t), dt = dayTargets(t);
+    var t = todayStr(), lg = gGet(t), dt = dayTargets(t), d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+    var items = dayItems(t, lg, dt), sel = pickNow(items, now);
     var h = '<div class="vhead dh"><div class="dh-top"><p class="ov">Today</p>' + headChip(t) + '</div><h1 class="ttl dt">' + esc(fmtDay(t)) + '</h1></div>';
-    h += phaseCardHtml(t, dt);
-    h += reviewCardHtml(t) + weeklyCheckHtml(t);
-    h += hcCardHtml();
-    if (dt.phase.id === 'pre' || dt.phase.id === 'base') h += readyCardHtml();
-    h += morningCardHtml(t, lg, dt) + sundayTasksHtml(t) + trainCardHtml(t, dt, lg) + mealsCardHtml(t, dt, lg) + habitsHtml(t, dt, lg) + closeDayHtml(t, lg, dt) + upcomingHtml(t) + tipHtml(t, dt);
+    h += phaseStripHtml(t, dt) + hcCardHtml();
+    h += nowCardHtml(t, sel) + numTilesHtml(t, lg, dt) + newsRowsHtml(t);
+    var planned = dt.phase.id !== 'pre' && dt.phase.id !== 'base' && !dt.sick && !dt.event && !dt.trip;
+    h += '<div class="gcard glass dl"><h3>Your day' + (planned ? '<em>' + fmtK(planKcal(t)) + ' / ' + fmtK(dt.kcal) + ' kcal</em>' : '') + '</h3>' +
+      items.map(function(it) { return dlRowHtml(t, it, itemState(it, now), !!(sel && sel.it === it)); }).join('') + '</div>';
+    h += nextDateHtml(t);
     root.innerHTML = h;
     bindToday(root, t);
   }
   function bindToday(root, t) {
     var on = function(sel, fn) { root.querySelectorAll(sel).forEach(function(b) { b.addEventListener('click', function(e) { fn(b, e); }); }); };
     on('[data-goplan]', function() { view = 'strength'; progTab = 'plan'; render(); window.scrollTo(0, 0); });
+    on('[data-dl]', function(b) {
+      var id = b.getAttribute('data-dl'), key = t + '|' + id;
+      if (b.classList.contains('cur')) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      dlOpen[key] = !dlOpen[key];
+      render();
+    });
+    on('[data-dl-open]', function(b) {
+      var id = b.getAttribute('data-dl-open'), row = root.querySelector('[data-dl="' + id + '"]');
+      if (!row || row.classList.contains('cur')) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      dlOpen[t + '|' + id] = true;
+      render();
+      var r2 = document.querySelector('#view [data-dl="' + id + '"]');
+      if (r2) r2.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    root.querySelectorAll('[data-water-less]').forEach(function(b) {
+      b.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var v = Math.max(0, Math.round(((gGet(t).wa || 0) - 0.5) * 4) / 4);
+        gSet(t, 'wa', v || null); render();
+      });
+    });
+    on('[data-steps-in]', function() {
+      var v = prompt('Steps today', gGet(t).st || '');
+      if (v == null) return;
+      v = parseInt(String(v).replace(/\D/g, ''), 10);
+      gSet(t, 'st', v > 0 ? v : null); render();
+    });
+    on('[data-more]', function(b) {
+      var k = b.getAttribute('data-more');
+      if (k === 'review') {
+        var w = openInfoSheet('Scout\'s weekly review', (review.title ? '<div style="font-size:17px;font-weight:600;margin-bottom:4px;">' + esc(review.title) + '</div>' : '') + reviewHtml(),
+          '<div class="row2"><button data-review-ok="1">Got it</button><button class="ghost" data-close>Later</button></div>');
+        w.querySelector('[data-review-ok]').addEventListener('click', function() { prefs.reviewSeen = review && review.date; savePrefs(); closeSheet(); render(); });
+      } else if (k === 'check') openInfoSheet('Weekly check-in', cardInner(weeklyCheckHtml(t)));
+    });
     on('[data-hc]', function(b) {
       if (b.getAttribute('data-hc') === 'connect') healthConnect();
       else { goal.health = goal.health || {}; goal.health.dismissed = true; saveGoal(); render(); }
@@ -7385,6 +7638,8 @@
       'If the main lifts are down 5% for two weeks, the plan adds food or takes volume off.</p></div>';
 
     if (review && review.date) h += '<div class="gcard glass"><h3>Latest review<em>Scout · ' + fmtDay(review.date) + '</em></h3><details class="more"><summary>' + esc(review.title || 'Read it') + '</summary><div>' + reviewHtml() + '</div></details></div>';
+    // moved here from Today (5 Dec 2026)
+    h += upcomingHtml(t) + tipHtml(t, dt);
 
     // today's numbers: this week's (or the first plan week's) weekday and weekend budgets
     var tr = dayTargets(nextOf(t, true)), rs = dayTargets(nextOf(t, false)), td = tdeeNow(t);
