@@ -12,3 +12,5 @@ A copy of [Gym log](https://github.com/gianlucagrillo/gymlog) used to try change
 
 Update: run `sync-from-gymlog.ps1` (copies `..\gymlog` and bumps the cache name), then commit and push.
 Promotion: the same `index.html` is committed to the real repo.
+
+Live preview on the PC: `python live.py`, then open http://127.0.0.1:8791/gymlog-beta/ at phone size. It serves `..\gymlog\index.html` directly in test mode, with no service worker, and reloads by itself at every save, keeping the scroll position.
