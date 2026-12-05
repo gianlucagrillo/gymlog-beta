@@ -7381,6 +7381,11 @@
     if (m.k === 'l' || m.k === 'd') h += mealsNoteHtml(t, dt);
     return h;
   }
+  function hasCreatine() { var p = gp(); return p.creatine === 'have' || !!goal.ready.creatine; }
+  function bkDoneHtml(lg, creat) {
+    return lg.bk ? '<p>Done' + (creat ? ', creatine included' : '') + ' · <button class="lnk" data-bk="0">Undo</button></p>'
+      : '<div class="row2" style="margin-top:12px;"><button data-bk="1">' + (creat ? 'Done, with the creatine' : 'Done') + '</button></div>';
+  }
   // the day as items: { id, at, until (minutes), time (shown, default at), title, sub, done, passive (no tick:
   // grey once its time has passed), hero (false: never the Now card), tick (a direct toggle), body() }
   // the gym time: the plan's (food.json times.train), else the usual one from the setup or your workouts
@@ -7404,10 +7409,12 @@
       var rc = readyCardHtml();
       if (rc) out.push({ id: 'ready', at: wake + 10, until: 1440, untimed: true, title: 'Checklist', sub: readyItems().filter(function(r) { return !readyDone(r[0]); }).map(function(r) { return r[1]; }).join(' · '), body: function() { return cardInner(rc); } });
     }
-    var p = gp();
-    if (p.creatine === 'have' || goal.ready.creatine) out.push({ id: 'creatine', at: mAt('b', wake + 60), until: 1440, title: 'Creatine', sub: '5 g, with breakfast or any time', done: !!lg.cr, hero: false, tick: 'data-creat="1"' });
+    // breakfast carries the creatine: one item, ticked when eaten; it holds the Now card until lunch (5 Dec 2026)
+    var creat = hasCreatine(), bAt = mAt('b', wake + 60), bTick = 'data-bk="' + (lg.bk ? 0 : 1) + '"';
     if (ph.id === 'pre' || dt.sick || dt.event || dt.trip) {
       var fl = mAt('l', 780);
+      out.push({ id: 'breakfast', at: bAt, until: fl - 30, title: 'Breakfast', sub: (ph.id === 'pre' ? 'Eat normally' : 'Your usual') + (creat ? ' · 5 g creatine' : ''), done: !!lg.bk, tick: bTick,
+        body: function() { return '<p style="margin-top:0;">' + (ph.id === 'pre' ? 'Eat normally: no deficit yet.' : 'Your usual breakfast.') + (creat ? ' Take the 5 g of creatine with it.' : '') + '</p>' + bkDoneHtml(lg, creat); } });
       out.push({ id: 'food', at: fl - 30, until: fl + 60, title: 'Food', passive: true,
         sub: ph.id === 'pre' ? 'Eat normally, no deficit yet' : dt.sick ? 'Maintenance today' : dt.event ? dt.event.label + ' · flex day' : 'Travel day · maintenance',
         body: function() { return cardInner(foodCardHtml(t, dt, lg)); } });
@@ -7415,6 +7422,11 @@
       var x = lg.ml || {}, def = { b: wake + 60, l: 780, s: 990, d: 1200, ds: 1275 };
       mealsOf(t).forEach(function(m) {
         var at = mAt(m.k, def[m.k] || 780);
+        if (m.k === 'b') {
+          out.push({ id: 'meal-b', at: at, until: mAt('l', 780), title: m.label, sub: m.meal.name + ' · ' + fmtK(m.meal.kcal) + ' kcal' + (creat ? ' · creatine' : ''), done: !!lg.bk, tick: bTick,
+            body: function() { return mealBodyHtml(t, m, dt, lg) + bkDoneHtml(lg, creat); } });
+          return;
+        }
         out.push({ id: 'meal-' + m.k, at: at, until: at + (m.k === 'ds' ? 60 : 75), title: m.label, sub: m.meal.name + ' · ' + fmtK(m.meal.kcal) + ' kcal',
           done: m.flex ? !!x[m.k] : false, passive: !m.flex, hero: m.k === 'ds' ? false : undefined, body: function() { return mealBodyHtml(t, m, dt, lg); } });
       });
@@ -7476,8 +7488,8 @@
       '</div>';
   }
   function dlRowHtml(t, it, st, isHero) {
-    var key = t + '|' + it.id, ex = !isHero && !it.tick && dlOpen[key], tm = it.time != null ? it.time : it.at;
-    var h = '<div class="dl-row ' + st + (isHero ? ' cur' : '') + (ex ? ' exp' : '') + '"' + (it.tick ? '' : ' data-dl="' + it.id + '"') + '>' +
+    var key = t + '|' + it.id, ex = !isHero && (!it.tick || it.body) && dlOpen[key], tm = it.time != null ? it.time : it.at;
+    var h = '<div class="dl-row ' + st + (isHero ? ' cur' : '') + (ex ? ' exp' : '') + '"' + (it.tick && !it.body ? '' : ' data-dl="' + it.id + '"') + '>' +
       '<span class="dl-t">' + (it.untimed ? '' : m2hm(tm)) + '</span><span class="dl-dot">' + (st === 'done' ? CHECK : '') + '</span>' +
       '<div class="dl-m"><b>' + esc(it.title) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</div>' +
       (it.tick ? '<button class="tick' + (it.done ? ' on' : '') + '" ' + it.tick + ' aria-label="Done">' + CHECK + '</button>'
@@ -7641,6 +7653,13 @@
     on('[data-walk]', function(b) { startWalk(parseInt(b.getAttribute('data-walk'), 10)); });
     on('[data-review-seen]', function() { prefs.reviewSeen = review && review.date; savePrefs(); render(); });
     on('[data-water]', function(b) { var v = Math.max(0, Math.round(((gGet(t).wa || 0) + parseFloat(b.getAttribute('data-water'))) * 4) / 4); gSet(t, 'wa', v || null); render(); });
+    on('[data-bk]', function(b, e) {
+      e.stopPropagation();
+      var v = b.getAttribute('data-bk') === '1' || null;
+      gSet(t, 'bk', v);
+      if (hasCreatine()) gSet(t, 'cr', v);
+      vib(10); render();
+    });
     on('[data-creat]', function() { gSet(t, 'cr', gGet(t).cr ? null : true); vib(10); render(); });
     on('[data-eat]', function(b) { var v = b.getAttribute('data-eat'); gSet(t, 'eat', gGet(t).eat === v ? null : v); if (v !== 'off') gSet(t, 'kc', null); render(); });
     on('[data-msize]', function(b) {
