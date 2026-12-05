@@ -106,7 +106,7 @@
           // notifications come from the Android app (build 8): a test one, without waiting for a card's time
           '<b style="margin-top:8px;">Notifications</b>' + (window.GymlogApp && typeof window.GymlogApp.dayAlarms === 'function'
             ? '<p>Tap, then leave the app: in 15 seconds the notification of the current or next card arrives.</p><button id="gl-beta-ntf">Try a notification</button>'
-            : window.GymlogApp ? '<p>Update the Android app first (build 8, from the banner in the real app).</p>'
+            : window.GymlogApp ? '<p>This app is an older build: notifications need build 8.</p><a href="https://github.com/gianlucagrillo/gymlog-android/releases/latest/download/gymlog.apk"><button>Download build 8</button></a>'
             : '<p>They come from the Android app: open the test version there (Gym log app → Settings → Test version).</p>') +
           '<b style="margin-top:8px;">Data</b><button id="gl-beta-copy">Copy my real data again</button>' +
           '<div style="margin-top:8px;"><button class="g" id="gl-beta-back">Back to the real app</button><button class="g" id="gl-beta-x">Close</button></div>';
@@ -5940,6 +5940,8 @@
 
   function renderData() {
     var root = document.getElementById('view');
+    // Settings shows the app's build: ask GitHub again, not the hour-old answer
+    checkApk(true);
     var plan = activePlan(), cyc = plan.cycle || {};
     var info = cycleInfo();
     var bd = daysSinceBackup();
@@ -7972,9 +7974,13 @@
     return 0;
   }
   function apkOutdated() { if (!APP || !apkLatest) return false; var b = appBuild(); return !b || b < apkLatest.build; }
-  function checkApk() {
+  // at most every 10 minutes; opening Settings asks again (at most once a minute), so a build published a moment
+  // ago isn't reported as "up to date" (5 Dec 2026)
+  var apkAskedAt = 0;
+  function checkApk(force) {
     if (!APP || !navigator.onLine) return;
-    if (apkLatest && Date.now() - apkLatest.at < 3600000) return;
+    if (force ? Date.now() - apkAskedAt < 60000 : apkLatest && Date.now() - apkLatest.at < 600000) return;
+    apkAskedAt = Date.now();
     fetch(APK_REL, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } })
       .then(function(r) { return r.ok ? r.json() : null; })
       .then(function(j) {
