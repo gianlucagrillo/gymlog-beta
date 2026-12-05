@@ -142,8 +142,8 @@
   html.in-app body::before { display: none; }
   /* the app hides the status bar: only the camera hole (Pixel 9 Pro, ~37 px) needs to stay clear, not the whole 68 px Android reserves */
   html.in-app { --sat: min(var(--app-top, 0px), 44px); }
-  /* Today: the date row sits just below the camera hole */
-  html.in-app #gymlog .vhead.dh { margin-top: calc(-1 * max(8px, var(--sat))); padding-top: calc(max(8px, var(--sat)) - 12px); }
+  /* Today: the date and the chip sit beside the camera hole */
+  html.in-app #gymlog .vhead.dh { margin-top: calc(-1 * max(8px, var(--sat))); padding-top: 12px; }
   html.in-app #gymlog { padding-top: 0; }
   body { padding: var(--sat) env(safe-area-inset-right) 0 env(safe-area-inset-left); padding-top: max(8px, var(--sat)); -webkit-tap-highlight-color: transparent; }
   /* keeps content scrolling under the sticky day bar from showing through a translucent status bar */
@@ -1189,12 +1189,18 @@
 
   /* ======================= v59 goal plan: Today, Plan, setup ======================= */
   #gymlog .vhead .ov { margin: 0; }
-  /* Today: the date is the title, the week chip on its right, centred on it (no 'Today' label, 5 Dec 2026) */
-  /* it stays at the top while the page scrolls: see-through at rest, frosted once the page moves under it */
-  #gymlog .vhead.dh { align-items: center; position: sticky; top: 0; z-index: 25; margin: calc(-8px - max(8px, var(--sat))) -14px 0; padding: calc(max(8px, var(--sat)) + 8px) 18px 10px; transition: background-color .2s, box-shadow .2s; }
+  /* Today's header (5 Dec 2026): the date small with the week chip on the top row, the phase you're in as the big title.
+     It stays at the top while the page scrolls: see-through at rest, frosted once the page moves under it */
+  #gymlog .vhead.dh { display: block; position: sticky; top: 0; z-index: 25; margin: calc(-8px - max(8px, var(--sat))) -14px 0; padding: calc(max(8px, var(--sat)) + 8px) 18px 0; transition: background-color .2s, box-shadow .2s; }
+  #gymlog .dh-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  #gymlog .dh-date { font-size: 22px; font-weight: 600; color: var(--t1); letter-spacing: -.02em; white-space: nowrap; }
+  #gymlog .dh .phs { margin: 16px 0 0; padding-bottom: 16px; align-items: flex-end; }
+  #gymlog .dh .phs-l h1 { margin: 0; font-size: min(46px, 10.4vw); font-weight: 700; letter-spacing: -.045em; line-height: .98; color: var(--t1); white-space: normal; overflow: visible; }
+  #gymlog .dh .phs-l small { font-size: 14.5px; margin-top: 8px; white-space: normal; }
+  #gymlog .dh .phs-bar { bottom: 4px; }
   #gymlog .vhead.dh.stuck { background: rgba(var(--bg-rgb), .8); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 12px 22px -16px rgba(0,0,0,.85); }
   #gymlog .vhead.dh .hchip { margin-bottom: 0; }
-  #gymlog .dl-row { scroll-margin-top: 110px; }
+  #gymlog .dl-row { scroll-margin-top: 170px; }
   #gymlog .vhead .ttl.dt { font-size: 40px; white-space: nowrap; margin-top: 0; }
   #gymlog .hchip { font-size: 11.5px; font-weight: 500; color: var(--t1); border-radius: 99px; padding: 7px 12px; background: var(--glass); border: .5px solid var(--edge); white-space: nowrap; margin-bottom: 4px; }
   #gymlog .gcard { border-radius: 24px; padding: 16px 18px; margin-top: 12px; position: relative; }
@@ -7323,8 +7329,8 @@
   function phaseStripHtml(t, dt) {
     var ph = dt.phase, ln = phaseLine(t, dt), st = trackStatus(t), end = ph.id === 'after' ? null : phaseEnd(ph);
     var bar = ph.id !== 'pre' && ph.id !== 'after' ? Math.min(100, (dayDiff(phaseStart(ph), t) + 1) / (ph.to - ph.from + 1) * 100) : null;
-    return '<div class="phs" data-goplan="1"><div class="phs-l"><b>' + esc(ph.name) + '</b><small>' + esc(ln[0]) + (end ? ' · until ' + esc(fmtDay(end)) : '') + '</small></div>' +
-      (st ? '<span class="status' + (st.cls === 'behind' ? ' warn' : '') + '">' + (st.cls === 'ok' ? 'On track' : st.cls === 'ahead' ? 'Ahead' : 'Behind') + '</span>' : '') + CHEV_R +
+    return '<div class="phs" data-goplan="1"><div class="phs-l"><h1>' + esc(ph.name) + '</h1><small>' + esc(ln[0]) + (end ? ' · until ' + esc(fmtDay(end)) : '') + '</small></div>' +
+      (st ? '<span class="status' + (st.cls === 'behind' ? ' warn' : '') + '">' + (st.cls === 'ok' ? 'On track' : st.cls === 'ahead' ? 'Ahead' : 'Behind') + '</span>' : '') +
       (bar != null ? '<i class="phs-bar"><u style="width:' + bar + '%"></u></i>' : '') + '</div>';
   }
   function mealsNoteHtml(t, dt) {
@@ -7479,8 +7485,8 @@
     var root = document.getElementById('view');
     var t = todayStr(), lg = gGet(t), dt = dayTargets(t), d = new Date(), now = d.getHours() * 60 + d.getMinutes();
     var items = dayItems(t, lg, dt), sel = pickNow(items, now);
-    var h = '<div class="vhead dh"><h1 class="ttl dt">' + esc(fmtDay(t)) + '</h1>' + headChip(t) + '</div>';
-    h += phaseStripHtml(t, dt) + hcCardHtml();
+    var h = '<div class="vhead dh"><div class="dh-top"><span class="dh-date">' + esc(fmtDay(t)) + '</span>' + headChip(t) + '</div>' + phaseStripHtml(t, dt) + '</div>';
+    h += hcCardHtml();
     h += nowCardHtml(t, sel) + numTilesHtml(t, lg, dt) + newsRowsHtml(t);
     var planned = dt.phase.id !== 'pre' && dt.phase.id !== 'base' && !dt.sick && !dt.event && !dt.trip;
     h += '<div class="gcard glass dl"><h3>Your day' + (planned ? '<em>' + fmtK(planKcal(t)) + ' / ' + fmtK(dt.kcal) + ' kcal</em>' : '') + '</h3>' +
