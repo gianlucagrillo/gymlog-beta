@@ -664,14 +664,15 @@
   :root[data-theme="petrol-ice"] { --g1: #FFFFFF; --g2: #E2F0F1; --g3: #B9D6D9; --acc-rgb: 226,240,241; --acc2: #B9D6D9; --on: #062730; --glow: rgba(255,255,255,.28); }
   /* Ocean Teal (Design Moodboard, ui-ocean-teal): ink #0A0F14, teals #0F3D3E #2E6F73 #7FB3B8, cream #EADCC8, burnt orange #C6601F */
   :root[data-theme="ocean"] {
-    --bg: #0A0F14; --bg-rgb: 10,15,20; --t-rgb: 234,220,200;
-    --line: rgba(127,179,184,.12); --line2: rgba(127,179,184,.24);
-    --glass: rgba(127,179,184,.06); --glass2: rgba(10,26,30,.82); --edge: rgba(127,179,184,.20); --hi: rgba(234,220,200,.16);
-    --tile: rgba(127,179,184,.08); --field: rgba(127,179,184,.10); --panel: #0C2326;
+    /* the background without colour (Gianluca, 5 Dec 2026): neutral black and greys */
+    --bg: #0E0E0F; --bg-rgb: 14,14,15; --t-rgb: 234,220,200;
+    --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.16);
+    --glass: rgba(255,255,255,.045); --glass2: rgba(24,24,25,.82); --edge: rgba(255,255,255,.13); --hi: rgba(255,255,255,.12);
+    --tile: rgba(255,255,255,.06); --field: rgba(255,255,255,.07); --panel: #1A1A1B;
     --g1: #EFA06A; --g2: #D97A3A; --g3: #C6601F; --acc-rgb: 217,122,58; --acc0: #E08A4F; --acc0-rgb: 224,138,79;
     --acc2: #C6601F; --on: #1C0B02; --glow: rgba(198,96,31,.45);
-    --m1: rgba(198,96,31,.50); --m2: rgba(46,111,115,.85); --m3: rgba(15,61,62,.95); --m4: rgba(127,179,184,.30);
-    --ok: #7FB3B8; --ok-rgb: 127,179,184; --photo-bg: #0B1418; --photo-rgb: 11,20,24;
+    --m1: rgba(120,120,120,.16); --m2: rgba(100,100,100,.22); --m3: rgba(40,40,40,.6); --m4: rgba(150,150,150,.08);
+    --ok: #7FB3B8; --ok-rgb: 127,179,184; --photo-bg: #111112; --photo-rgb: 17,17,18;
     --t2: rgba(var(--t-rgb),.72); --t3: rgba(var(--t-rgb),.46);
   }
   :root[data-theme="petrol-lime"] { --g1: #F0FFA8; --g2: #D4F56A; --g3: #A8E04A; --acc-rgb: 212,245,106; --acc2: #A8E04A; --on: #1D2A05; --glow: rgba(168,224,74,.5); }
@@ -1253,7 +1254,7 @@
   #gymlog .hero2.nowhero { margin-top: 12px; min-height: 420px; display: flex; flex-direction: column; }
   /* the session's name in the phase title's style: condensed capitals, cream to orange */
   #gymlog .hero2.nowhero .ttl { margin: 10px 0 8px; padding-right: 70px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 64px; line-height: .88; letter-spacing: .005em; text-transform: uppercase;
-    background: linear-gradient(100deg, #F3E6D3 0%, #EADCC8 40%, #E9A06A 80%, #C6601F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; }
+    color: #C6601F; white-space: nowrap; }
   #gymlog .hero2.nowhero .ring { top: 22px; }
   #gymlog .hero2.nowhero .cta { margin-top: auto; }
   #gymlog .hero2.nowhero .nh-short { margin: 10px 0 0; font-size: 12.5px; color: var(--t2); position: relative; }
@@ -1303,17 +1304,17 @@
     /* fades out at the bottom instead of being cut by the header's edge */
     -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 97%); mask-image: linear-gradient(180deg, #000 50%, transparent 97%); }
   #gymlog .dhx h1 { position: relative; z-index: 2; margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 84px; line-height: .86; letter-spacing: .005em; text-transform: uppercase;
-    background: linear-gradient(100deg, #F3E6D3 0%, #EADCC8 40%, #E9A06A 80%, #C6601F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    color: #C6601F; }
   /* a real progress bar, no text, squarer ends (5 Dec 2026) */
-  #gymlog .dhx-bar { position: relative; z-index: 2; display: block; height: 28px; border-radius: 6px; background: linear-gradient(rgba(var(--t-rgb), .08), rgba(var(--t-rgb), .08)), var(--bg); box-shadow: inset 0 0 0 1px rgba(var(--t-rgb), .06); margin-top: 8px; overflow: hidden; }
-  #gymlog .dhx-bar u { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: var(--grad); border-radius: 6px; box-shadow: 0 0 16px var(--glow); }
+  #gymlog .dhx-bar { position: relative; z-index: 2; display: block; height: 28px; border-radius: 6px; background: linear-gradient(rgba(255,255,255,.08), rgba(255,255,255,.08)), var(--bg); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); margin-top: 8px; overflow: hidden; }
+  #gymlog .dhx-bar u { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: #FFFFFF; border-radius: 6px; box-shadow: 0 0 14px rgba(255,255,255,.18); }
   /* the slim bar that slides in when the big header has scrolled away */
   #gymlog .dh-mini { position: fixed; z-index: 26; left: 0; right: 0; top: 0; max-width: 520px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px;
     padding: calc(max(8px, var(--sat)) + 6px) 18px 11px; background: rgba(var(--bg-rgb), .82); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
     box-shadow: 0 12px 22px -16px rgba(0,0,0,.9); transform: translateY(-110%); transition: transform .25s ease; cursor: pointer; }
   html.in-app #gymlog .dh-mini { padding-top: 10px; }
   #gymlog .dh-mini.on { transform: none; }
-  #gymlog .dh-mini b { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; line-height: 1; color: var(--t1); white-space: nowrap; }
+  #gymlog .dh-mini b { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; line-height: 1; color: #C6601F; white-space: nowrap; }
   #gymlog .dh-mini b i { font-family: var(--f); font-style: normal; font-weight: 500; text-transform: none; color: var(--ok, var(--acc)); font-size: 15px; letter-spacing: 0; }
   #gymlog .dh-mini span { font-size: 15px; color: var(--t2); white-space: nowrap; }
   #gymlog .inrow { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
