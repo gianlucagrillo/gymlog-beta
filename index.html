@@ -1251,7 +1251,7 @@
   /* the titles rule (Gianluca, 5 Dec 2026): condensed capitals in Nitro orange, like the phase and workout titles */
   #gymlog .now-t { font-family: 'Barlow Condensed', sans-serif; font-size: 46px; font-weight: 700; letter-spacing: .005em; line-height: .88; text-transform: uppercase; margin: 10px 0 4px; color: #FB5607; }
   /* a confirmation: black on white, the title carries the orange (Gianluca, 5 Dec 2026) */
-  #gymlog button.light { background: #FFFFFF; color: #0E0E0F; box-shadow: none; }
+  #gymlog button.light, #gymlog button.cta { background: #FFFFFF; color: #0E0E0F; box-shadow: none; }
   #gymlog .now-b { margin-top: 8px; }
   #gymlog .nowc p { font-size: 14px; }
   /* the workout as the Now card: the Workout page's photo card, a bit shorter */
@@ -4229,10 +4229,10 @@
     var meta, cta;
     if (complete) {
       meta = sp.total + ' sets · ' + day.exercises.length + ' exercises';
-      cta = '<button class="cta" data-summary="1">View summary</button>';
+      cta = '<button class="cta" data-summary="1">Summary</button>';
     } else {
       meta = day.exercises.length + ' exercises · ' + sp.total + ' sets' + (musclesOf(day) ? '<br>' + esc(musclesOf(day)) : '');
-      cta = day.exercises.length ? '<button class="cta" data-start="1">' + (prog.started ? 'Continue workout' : 'Start workout') + ' ' + ARROW + '</button>' : '';
+      cta = day.exercises.length ? '<button class="cta" data-start="1">' + (prog.started ? 'Continue' : 'Start') + '</button>' : '';
     }
     var pct = sp.total ? sp.done / sp.total * 100 : 0;
     var heroPh = photosOn() && day.exercises.length;
@@ -7121,7 +7121,7 @@
       '<div class="ttl">' + esc(day.label) + '</div>' +
       '<div class="meta">' + meta + '</div>' +
       '<div class="ring">' + ringSvg(pct, 56, 2.5) + '<b>' + sp.done + '/' + sp.total + '</b></div>' +
-      '<button class="cta" data-train-start="' + esc(day.id) + '">' + (prog.started ? 'Continue workout' : 'Start workout') + ' ' + ARROW + '</button>' +
+      '<button class="cta" data-train-start="' + esc(day.id) + '">' + (prog.started ? 'Continue' : 'Start') + '</button>' +
       shortLn + '</div>';
   }
   function trainCardHtml(t, dt, lg) {
@@ -7133,7 +7133,7 @@
       var mk = !trained && makeUpDay(t);
       if (mk) return h + '<div class="pt" style="font-size:19px;font-weight:700;">Make-up day: ' + esc(mk.label) + '</div>' +
         '<p>You missed it this week and the training days left can\'t fit it. If you can, do it today' + (mk.id === 'ua' || mk.id === 'ub' ? ': upper days are the ones that keep the muscle you want.' : '; otherwise it simply drops this week.') + '</p>' +
-        '<button class="cta" data-gotrain="1">Do ' + esc(mk.label) + ' today ' + ARROW + '</button>' +
+        '<button class="cta" data-gotrain="1">Do it today</button>' +
         '<p style="margin-top:10px;"><button class="lnk" data-short="on" data-short-day="' + esc(mk.id) + '">Short on time? 35-minute version</button></p></div>';
       return h + '<div class="pt" style="font-size:19px;font-weight:700;">Rest day</div><p>Recovery is where the muscle is kept. Walk instead: <b>' + fmtK(dt.steps) + ' steps</b> — a 30–45 minute walk covers most of it. 10 minutes of stretching if you feel stiff.</p>' +
         '<p><button class="lnk" data-gotrain="1">Train anyway</button></p></div>';
@@ -7146,7 +7146,7 @@
       '<p style="margin-top:2px;">' + day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (trainTime() ? ' · ' + esc(trainTime()) : '') + '</p></div>' +
       '<div style="position:relative;width:52px;height:52px;flex:0 0 auto;">' + ringSvg(sp.total ? sp.done / sp.total * 100 : 0, 52, 2.5) + '<b style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:500;color:var(--t2);">' + sp.done + '/' + sp.total + '</b></div></div>' +
       '<p>' + esc(note) + '</p>' +
-      '<button class="cta" data-gotrain="1">' + (done ? 'View workout' : trained || prog.started ? 'Continue workout' : 'Open workout') + ' ' + ARROW + '</button>' +
+      '<button class="cta" data-gotrain="1">' + (done ? 'View' : trained || prog.started ? 'Continue' : 'Open') + '</button>' +
       (done ? walkHtml(t) : '') +
       (done ? '' : '<p style="margin-top:10px;">' + (day.short ? 'Short version: the first ' + day.exercises.length + ' exercises with all their sets — it counts as done. <button class="lnk" data-short="off" data-short-day="' + esc(day.id) + '">Full workout</button>'
         : '<button class="lnk" data-short="on" data-short-day="' + esc(day.id) + '">Short on time? 35-minute version</button>') + '</p>') + '</div>';
@@ -7170,7 +7170,7 @@
       '<p style="margin:4px 0 10px;">Before you leave: <b>' + w.min + ' min incline walk</b> on the treadmill, 10% at 5 km/h. Hands off the rails, so the watch counts the steps.' +
       // 25 minutes is the most it asks for: if that isn't enough, say how much is left for the evening
       (w.miss > w.min * 110 + 300 ? ' That covers about ' + fmtK(Math.round(w.min * 110 / 50) * 50) + ' of the ' + fmtK(Math.round(w.miss / 50) * 50) + ' missing: walk the rest this evening.' : '') + '</p>' +
-      '<button class="cta" data-walk="' + w.min + '">Start ' + w.min + ' min walk ' + ARROW + '</button></div>';
+      '<button class="cta" data-walk="' + w.min + '">Start walk</button></div>';
   }
   function logWalk(min) {
     var t = todayStr();
