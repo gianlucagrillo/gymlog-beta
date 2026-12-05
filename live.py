@@ -53,7 +53,8 @@ FRAME = """<!doctype html><html><head><meta charset="utf-8"><title>Gym log - Pix
   f.style.width = W + 'px'; f.style.height = H + 'px';
   f.src = '/gymlog-beta/?top=' + TOP;
   var cam = document.getElementById('cam');
-  cam.style.top = Math.max(4, Math.round(TOP / 2 - 11)) + 'px';
+  // the punch hole sits about 15-37 px from the top edge; Android reserves 68 for the (hidden) status bar
+  cam.style.top = '15px';
   document.getElementById('btn1').style.cssText += 'top:' + Math.round(H * .2) + 'px;height:' + Math.round(H * .07) + 'px';
   document.getElementById('btn2').style.cssText += 'top:' + Math.round(H * .31) + 'px;height:' + Math.round(H * .12) + 'px';
   document.getElementById('info').textContent = 'Pixel 9 Pro · ' + W + ' × ' + H + ' · top ' + TOP;
@@ -63,7 +64,8 @@ FRAME = """<!doctype html><html><head><meta charset="utf-8"><title>Gym log - Pix
   }
   fit(); addEventListener('resize', fit);
 </script></body></html>"""
-DEVICE = {'w': 427, 'h': 952, 'top': 40}
+# measured on Gianluca's phone (5 Dec 2026): 426 x 952 CSS px, 3x, cutout inset 68
+DEVICE = {'w': 426, 'h': 952, 'top': 68}
 
 
 class H(http.server.SimpleHTTPRequestHandler):

@@ -138,6 +138,8 @@
   :root { --sat: max(env(safe-area-inset-top, 0px), var(--app-top, 0px)); }
   html, body { margin: 0; padding: 0; background: #131518; min-height: 100vh; }
   html.in-app body::before { display: none; }
+  /* the app hides the status bar: only the camera hole (Pixel 9 Pro, ~37 px) needs to stay clear, not the whole 68 px Android reserves */
+  html.in-app { --sat: min(var(--app-top, 0px), 44px); }
   html.in-app #gymlog { padding-top: 0; }
   body { padding: var(--sat) env(safe-area-inset-right) 0 env(safe-area-inset-left); padding-top: max(8px, var(--sat)); -webkit-tap-highlight-color: transparent; }
   /* keeps content scrolling under the sticky day bar from showing through a translucent status bar */
