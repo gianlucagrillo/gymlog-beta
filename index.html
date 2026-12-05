@@ -1269,9 +1269,8 @@
   #gymlog .dhx .dh-row { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; min-height: 29px; font-size: 17px; }
   #gymlog .dhx .dh-row .k { color: var(--ok, var(--acc)); font-weight: 600; }
   #gymlog .dhx .dh-date { font-size: 17px; font-weight: 500; color: var(--t2); }
-  #gymlog .dhx-n { position: absolute; z-index: 1; right: -6px; top: calc(100% - 196px); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 230px; line-height: .8; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ok-rgb, 127,179,184), .5); pointer-events: none; }
-  #gymlog .dhx-k { position: relative; z-index: 2; display: block; margin-top: 54px; font-size: 12.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ok, var(--acc)); font-weight: 600; }
-  #gymlog .dhx h1 { position: relative; z-index: 2; margin: 8px 0 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 84px; line-height: .86; letter-spacing: .005em; text-transform: uppercase;
+  #gymlog .dhx-n { position: absolute; z-index: 1; right: -6px; top: max(40px, calc(100% - 196px)); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 230px; line-height: .8; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ok-rgb, 127,179,184), .5); pointer-events: none; }
+  #gymlog .dhx h1 { position: relative; z-index: 2; margin: 60px 0 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 84px; line-height: .86; letter-spacing: .005em; text-transform: uppercase;
     background: linear-gradient(100deg, #F3E6D3 0%, #EADCC8 40%, #E9A06A 80%, #C6601F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   #gymlog .dhx p { position: relative; z-index: 2; margin: 10px 0 0; font-size: 15px; color: var(--t2); line-height: 1.4; }
   #gymlog .dhx-bar { position: relative; z-index: 2; display: block; height: 4px; border-radius: 2px; background: rgba(var(--t-rgb), .1); margin-top: 16px; overflow: hidden; }
@@ -7492,7 +7491,7 @@
     var pp = ph.id !== 'pre' && ph.id !== 'after' ? Math.min(100, (dayDiff(phaseStart(ph), t) + 1) / (ph.to - ph.from + 1) * 100) : 0;
     return '<div class="dhx" data-goplan="1"><div class="dh-row"><span class="k">' + wkTxt + '</span><span class="dh-date">' + date + '</span></div>' +
       '<b class="dhx-n" aria-hidden="true">' + (no != null ? '0' + no : '✓') + '</b>' +
-      '<span class="dhx-k">' + (no != null ? 'Phase ' + no + ' of 6' : 'After the plan') + '</span><h1>' + esc(name) + '</h1>' +
+      '<h1>' + esc(name) + '</h1>' +
       '<p>' + esc(ln[0]) + (end ? ' · until ' + esc(fmtDay(end)) : '') + '</p><i class="dhx-bar"><u style="width:' + pp + '%"></u></i></div>' +
       '<div class="dh-mini" data-goplan="1"><b>' + esc(name) + '<i>' + (no != null ? ' · ' + no + '/6' : '') + '</i></b><span>' + date + '</span></div>';
   }
