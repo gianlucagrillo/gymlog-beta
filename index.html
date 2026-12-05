@@ -116,9 +116,11 @@
 <script>
   (function() {
     try {
-      var t = (JSON.parse(localStorage.getItem('gymlog-prefs-v1') || '{}').theme) || '';
+      var p = JSON.parse(localStorage.getItem('gymlog-prefs-v1') || '{}');
+      // Ocean Teal is the colour scheme from 5 Dec 2026 (prefs.ocean1205 marks the one-off switch)
+      var t = p.ocean1205 ? (p.theme || '') : 'ocean';
       if (t) document.documentElement.setAttribute('data-theme', t);
-      if (t.indexOf('petrol') === 0) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#08191D');
+      if (t) document.querySelector('meta[name="theme-color"]').setAttribute('content', t.indexOf('petrol') === 0 ? '#08191D' : t === 'ocean' ? '#0A0F14' : '#16100D');
     } catch (e) {}
   })();
 </script>
@@ -166,7 +168,7 @@
   #gymlog .weight-badge { font-size: 28px; font-weight: 700; color: var(--acc0); min-width: 64px; text-align: right; line-height: 1; white-space: nowrap; }
   #gymlog .weight-badge.empty { color: #3A3E46; }
   #gymlog .delta { font-size: 12px; margin-top: 2px; text-align: right; white-space: nowrap; }
-  #gymlog .delta.up { color: #7FBF7F; }
+  #gymlog .delta.up { color: var(--ok, #7FBF7F); }
   #gymlog .delta.down { color: #D97757; }
   #gymlog .delta.flat { color: #8C8A82; }
   #gymlog .history { margin-top: 12px; padding-top: 12px; border-top: 1px solid #2A2E34; display: none; }
@@ -189,7 +191,7 @@
   #gymlog .tab.active { background: var(--acc0); color: #16181B; border-color: var(--acc0); font-weight: 600; }
   #gymlog .tab-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--acc0); }
   #gymlog .tab.active .tab-dot { background: #16181B; }
-  #gymlog .tab-check { color: #7FBF7F; font-weight: 700; font-size: 12px; }
+  #gymlog .tab-check { color: var(--ok, #7FBF7F); font-weight: 700; font-size: 12px; }
   #gymlog .tab.active .tab-check { color: #16181B; }
   #gymlog .today-line { font-size: 12px; color: #8C8A82; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
   #gymlog .today-line b { color: #EDEBE3; font-weight: 600; }
@@ -202,7 +204,7 @@
   #gymlog .sticky-top .tabs { margin: 0 -14px; }
   #gymlog .sticky-top .today-line { margin: 0; padding: 9px 0; }
   #gymlog .prog-rail { height: 3px; margin: 0 -14px; background: #1F2226; }
-  #gymlog .prog-rail i { display: block; height: 100%; background: #7FBF7F; border-radius: 0 2px 2px 0; transition: width .3s; }
+  #gymlog .prog-rail i { display: block; height: 100%; background: var(--ok, #7FBF7F); border-radius: 0 2px 2px 0; transition: width .3s; }
   #gymlog .card, #gymlog .ss-group, #gymlog .session { scroll-margin-top: calc(var(--stick, 0px) + var(--sat) + 10px); }
   #gymlog .set-head, #gymlog .set-row { display: grid; grid-template-columns: 34px 1fr 1fr; gap: 8px; align-items: center; }
   #gymlog .set-head { font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #5C5A52; margin-bottom: 6px; }
@@ -217,8 +219,8 @@
   #gymlog .session-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #B7B4A9; margin-bottom: 6px; }
   #gymlog .session-sets { display: flex; gap: 6px; flex-wrap: wrap; }
   #gymlog .set-chip { background: #21242A; border-radius: 6px; padding: 3px 9px; font-size: 12px; color: #EDEBE3; border: 1px solid transparent; }
-  #gymlog .set-chip.easy { color: #7FBF7F; border-color: #7FBF7F; }
-  #gymlog .easy-note { font-size: 11px; color: #7FBF7F; margin-top: 2px; text-align: right; }
+  #gymlog .set-chip.easy { color: var(--ok, #7FBF7F); border-color: var(--ok, #7FBF7F); }
+  #gymlog .easy-note { font-size: 11px; color: var(--ok, #7FBF7F); margin-top: 2px; text-align: right; }
   #gymlog .toolbar { display: flex; gap: 6px; margin-top: 12px; }
   #gymlog .toolbar button { flex: 1; }
   #gymlog .pr-badge { display: inline-block; background: var(--acc0); color: #16181B; border-radius: 5px; padding: 1px 6px; font-size: 10px; font-weight: 700; letter-spacing: .04em; vertical-align: middle; }
@@ -234,7 +236,7 @@
   #gymlog textarea { font-family: ui-monospace, monospace; font-size: 11px; height: 120px; resize: vertical; }
   #gymlog .timer-btn { padding: 7px 12px; font-size: 13px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
   #gymlog .timer-btn.running { color: #16181B; background: var(--acc0); border-color: var(--acc0); }
-  #gymlog .timer-btn.done { color: #7FBF7F; border-color: #7FBF7F; }
+  #gymlog .timer-btn.done { color: var(--ok, #7FBF7F); border-color: var(--ok, #7FBF7F); }
   #gymlog .card-foot .timer-btn { white-space: nowrap; padding: 7px 10px; }
   #gymlog .card-foot .toggle { white-space: nowrap; padding-left: 6px; }
   #gymlog .ex-pick { cursor: pointer; text-decoration: underline dotted #6E6C66; text-underline-offset: 4px; }
@@ -250,7 +252,7 @@
   #gymlog .ed-alt-h { font-size: 10px; color: var(--acc0); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
   #gymlog .ed-alt-h button { letter-spacing: 0; text-transform: none; font-weight: 600; padding: 4px 10px; }
   #gymlog .ico { width: 14px; height: 14px; flex-shrink: 0; }
-  #gymlog .done-chip { color: #7FBF7F; font-weight: 600; }
+  #gymlog .done-chip { color: var(--ok, #7FBF7F); font-weight: 600; }
   #gymlog .card.logged { border-color: #2F3B31; }
 
   #gymlog .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -272,7 +274,7 @@
 
   #gymlog .timer-bar { position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 19; padding: 0 12px 8px; }
   #gymlog .timer-bar-inner { max-width: 496px; margin: 0 auto; background: var(--acc0); color: #16181B; border-radius: 14px; padding: 10px 10px 10px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
-  #gymlog .timer-bar.done .timer-bar-inner { background: #7FBF7F; }
+  #gymlog .timer-bar.done .timer-bar-inner { background: var(--ok, #7FBF7F); }
   #gymlog .timer-clock { font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; min-width: 64px; }
   #gymlog .timer-name { flex: 1; min-width: 0; font-size: 12px; line-height: 1.3; }
   #gymlog .timer-name b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -292,7 +294,7 @@
   #gymlog .vol-name { width: 88px; flex-shrink: 0; }
   #gymlog .vol-track { flex: 1; height: 8px; background: #21242A; border-radius: 4px; overflow: hidden; }
   #gymlog .vol-fill { height: 100%; background: var(--acc0); }
-  #gymlog .vol-fill.full { background: #7FBF7F; }
+  #gymlog .vol-fill.full { background: var(--ok, #7FBF7F); }
   #gymlog .vol-num { width: 44px; text-align: right; flex-shrink: 0; color: #EDEBE3; }
 
   /* ----- per-set check-off ----- */
@@ -300,10 +302,10 @@
   #gymlog .set-check { width: 46px; height: 44px; padding: 0; border-radius: 12px; background: #23262B; border: 1px solid #2A2E34; color: #4A4D53; display: flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s, color .15s; }
   #gymlog .set-check svg { width: 22px; height: 22px; }
   #gymlog .set-check.next { border-color: var(--acc0); color: var(--acc0); background: rgba(var(--acc0-rgb),.08); }
-  #gymlog .set-row.done .set-check { background: #7FBF7F; border-color: #7FBF7F; color: #16181B; }
+  #gymlog .set-row.done .set-check { background: var(--ok, #7FBF7F); border-color: var(--ok, #7FBF7F); color: #16181B; }
   #gymlog .set-row.done .set-check:disabled { opacity: 1; }
   #gymlog .set-row.done input { background: #1B231D; border-color: #2F3B31; color: #CFE8CF; }
-  #gymlog .set-row.done .set-label { background: #7FBF7F; color: #16181B; }
+  #gymlog .set-row.done .set-label { background: var(--ok, #7FBF7F); color: #16181B; }
   #gymlog .set-row.next .set-label { background: var(--acc0); color: #16181B; }
   #gymlog .set-row.pop .set-check { animation: gl-pop .4s ease; }
   @keyframes gl-pop { 0% { transform: scale(1); } 35% { transform: scale(1.22); } 100% { transform: scale(1); } }
@@ -317,17 +319,17 @@
   @keyframes gl-bump { from { border-color: var(--acc0); background: rgba(var(--acc0-rgb),.12); } }
   #gymlog .sets-chip { color: var(--acc0); font-weight: 600; }
   #gymlog .card.active { border-color: rgba(var(--acc0-rgb),.45); }
-  #gymlog .today-line.complete { color: #7FBF7F; font-weight: 600; cursor: pointer; }
+  #gymlog .today-line.complete { color: var(--ok, #7FBF7F); font-weight: 600; cursor: pointer; }
   #gymlog .pp { background: #1C1F23; border: 1px solid #2A2E34; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
   #gymlog .pp.done { border-color: #2F3B31; }
   #gymlog .pp:not(.open) { padding: 9px 14px; border-radius: 12px; }
   #gymlog .pp-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 13px; }
   #gymlog .pp-head b { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--acc0); }
-  #gymlog .pp.done .pp-head b { color: #7FBF7F; }
+  #gymlog .pp.done .pp-head b { color: var(--ok, #7FBF7F); }
   #gymlog .pp-head span { color: #8C8A82; font-size: 12px; }
   #gymlog .pp-list { margin-top: 10px; }
   #gymlog .pp-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #23262B; font-size: 14px; color: #EDEBE3; cursor: pointer; }
-  #gymlog .pp-item input { width: 20px; height: 20px; accent-color: #7FBF7F; flex-shrink: 0; }
+  #gymlog .pp-item input { width: 20px; height: 20px; accent-color: var(--ok, #7FBF7F); flex-shrink: 0; }
   #gymlog .pp-item.on span { color: #6E6C66; text-decoration: line-through; }
   #gymlog .pp-item small { display: block; font-size: 11px; color: #8C8A82; text-decoration: none; }
   #gymlog .wu { background: #21242A; border-radius: 12px; padding: 9px 12px; margin: 0 0 12px; font-size: 12px; color: #B7B4A9; }
@@ -336,7 +338,7 @@
   #gymlog .wu .set-chip { font-size: 13px; }
   #gymlog .wu small { display: block; color: #6E6C66; font-size: 11px; margin-top: 6px; }
   #gymlog .sum-pp { font-size: 13px; color: #B7B4A9; margin: -4px 0 14px; }
-  #gymlog .sum-pp .ok { color: #7FBF7F; font-weight: 600; }
+  #gymlog .sum-pp .ok { color: var(--ok, #7FBF7F); font-weight: 600; }
 
   /* ----- PR toast + confetti ----- */
   #gymlog .toast { position: fixed; left: 12px; right: 12px; top: max(12px, var(--sat)); z-index: 60; max-width: 496px; margin: 0 auto; background: var(--acc0); color: #16181B; border-radius: 16px; padding: 12px 16px; display: flex; gap: 12px; align-items: center; box-shadow: 0 12px 32px rgba(0,0,0,.5); animation: gl-drop .45s cubic-bezier(.2,1.4,.4,1); }
@@ -369,7 +371,7 @@
   #gymlog .ss-head b { color: var(--acc0); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
   #gymlog .ss-tag { display: inline-block; background: rgba(var(--acc0-rgb),.16); color: var(--acc0); border-radius: 5px; padding: 0 6px; font-size: 11px; font-weight: 700; margin-right: 7px; vertical-align: 1px; }
   @keyframes gl-rise { from { transform: translateY(100%); } }
-  #gymlog .sum-kicker { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #7FBF7F; font-weight: 700; }
+  #gymlog .sum-kicker { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ok, #7FBF7F); font-weight: 700; }
   #gymlog .sum-title { font-family: 'Barlow Condensed', sans-serif; font-size: 44px; font-weight: 700; line-height: 1; margin: 4px 0 2px; }
   #gymlog .sum-date { color: #8C8A82; font-size: 13px; }
   #gymlog .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 12px; }
@@ -378,7 +380,7 @@
   #gymlog .sum-stat b small { font-size: 16px; color: #8C8A82; }
   #gymlog .sum-stat.hl b { color: var(--acc0); }
   #gymlog .sum-vs { font-size: 13px; color: #B7B4A9; margin-bottom: 14px; }
-  #gymlog .sum-vs .up { color: #7FBF7F; font-weight: 600; }
+  #gymlog .sum-vs .up { color: var(--ok, #7FBF7F); font-weight: 600; }
   #gymlog .sum-vs .down { color: #D97757; font-weight: 600; }
   #gymlog .sum-pr { display: flex; align-items: center; gap: 10px; background: rgba(var(--acc0-rgb),.1); border: 1px solid rgba(var(--acc0-rgb),.35); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px; }
   #gymlog .sum-pr svg { width: 20px; height: 20px; color: var(--acc0); flex-shrink: 0; }
@@ -396,10 +398,10 @@
   #gymlog .tfull-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
   #gymlog .tfull-ring .trk { fill: none; stroke: #23262B; stroke-width: 14; }
   #gymlog .tfull-ring .prg { fill: none; stroke: var(--acc0); stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset .3s linear, stroke .3s; }
-  #gymlog .tfull.done .prg { stroke: #7FBF7F; }
+  #gymlog .tfull.done .prg { stroke: var(--ok, #7FBF7F); }
   #gymlog .tfull-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   #gymlog .tfull-clock { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(64px, 22vw, 100px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-  #gymlog .tfull.done .tfull-clock { color: #7FBF7F; }
+  #gymlog .tfull.done .tfull-clock { color: var(--ok, #7FBF7F); }
   #gymlog .tfull-sub { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #8C8A82; margin-top: 6px; }
   #gymlog .tfull-next { background: #1C1F23; border: 1px solid #2A2E34; border-radius: 18px; padding: 14px 18px; width: 100%; max-width: 340px; text-align: center; }
   #gymlog .tfull-next small { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #8C8A82; }
@@ -408,7 +410,7 @@
   #gymlog .tfull-actions { display: flex; gap: 10px; margin-top: 22px; width: 100%; max-width: 340px; }
   #gymlog .tfull-actions button { flex: 1; padding: 15px 0; font-size: 15px; border-radius: 14px; background: #23262B; color: #EDEBE3; }
   #gymlog .tfull-actions button.stop { background: var(--acc0); color: #16181B; }
-  #gymlog .tfull.done .tfull-actions button.stop { background: #7FBF7F; }
+  #gymlog .tfull.done .tfull-actions button.stop { background: var(--ok, #7FBF7F); }
 
   /* ----- per-exercise chart ----- */
   #gymlog .chart { margin: 0 0 14px; }
@@ -439,14 +441,14 @@
   #gymlog .rep-cell { position: relative; min-width: 0; }
   #gymlog .rep-cell input { width: 100%; padding-right: 40px; }
   #gymlog .tgt { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 600; color: #6E6C66; pointer-events: none; font-variant-numeric: tabular-nums; }
-  #gymlog .tgt.up { color: #7FBF7F; }
+  #gymlog .tgt.up { color: var(--ok, #7FBF7F); }
   #gymlog .tgt.down { color: #D97757; }
 
   /* ----- strength view ----- */
   #gymlog .bal-row { display: grid; grid-template-columns: 96px 1fr 50px; gap: 8px; align-items: center; font-size: 12px; color: #B7B4A9; padding: 5px 0; }
   #gymlog .bal-track { position: relative; height: 8px; background: #23262B; border-radius: 4px; }
   #gymlog .bal-track::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #4A4D53; }
-  #gymlog .bal-fill { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #7FBF7F; }
+  #gymlog .bal-fill { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--ok, #7FBF7F); }
   #gymlog .bal-fill.neg { background: #D97757; }
   #gymlog .bal-fill.focus { background: var(--acc0); }
   #gymlog .bal-num { text-align: right; color: #EDEBE3; font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; }
@@ -456,9 +458,9 @@
   #gymlog .pair-head b { color: #EDEBE3; }
   #gymlog .pair-beam { position: relative; height: 6px; background: #23262B; border-radius: 3px; margin: 12px 4px 8px; }
   #gymlog .pair-beam::before { content: ''; position: absolute; left: 50%; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: #4A4D53; border-radius: 1px; }
-  #gymlog .pair-dot { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, -50%); background: #7FBF7F; box-shadow: 0 0 0 3px #1C1F23; transition: left .4s; }
+  #gymlog .pair-dot { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--ok, #7FBF7F); box-shadow: 0 0 0 3px #1C1F23; transition: left .4s; }
   #gymlog .pair-dot.off { background: var(--acc0); }
-  #gymlog .pair-verdict { font-size: 12px; text-align: center; color: #7FBF7F; font-weight: 600; }
+  #gymlog .pair-verdict { font-size: 12px; text-align: center; color: var(--ok, #7FBF7F); font-weight: 600; }
   #gymlog .pair-verdict.off { color: var(--acc0); }
   #gymlog details.mv { margin-top: 12px; }
   #gymlog details.mv summary { font-size: 13px; font-weight: 600; color: #B7B4A9; cursor: pointer; padding: 6px 0; }
@@ -475,7 +477,7 @@
   #gymlog .presult .sub { font-size: 13px; color: #B7B4A9; margin-top: 4px; }
   #gymlog .presult .why { font-size: 11px; color: #6E6C66; margin-top: 10px; line-height: 1.5; }
   #gymlog .conf { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 5px; margin-top: 10px; }
-  #gymlog .conf.good { background: rgba(127,191,127,.15); color: #7FBF7F; }
+  #gymlog .conf.good { background: rgba(var(--ok-rgb, 127,191,127),.15); color: var(--ok, #7FBF7F); }
   #gymlog .conf.fair { background: rgba(var(--acc0-rgb),.15); color: var(--acc0); }
   #gymlog .conf.low { background: rgba(217,119,87,.15); color: #D97757; }
   /* ======================= v14 redesign ======================= */
@@ -493,8 +495,8 @@
   #gymlog .wd b { display: block; font-size: 9.5px; color: #8C8A82; font-weight: 700; letter-spacing: .05em; }
   #gymlog .wd span { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 21px; font-weight: 700; line-height: 1.15; }
   #gymlog .wd i { display: block; font-style: normal; font-size: 9.5px; color: #8C8A82; height: 13px; line-height: 13px; white-space: nowrap; overflow: hidden; }
-  #gymlog .wd.done i { color: #7FBF7F; font-weight: 600; }
-  #gymlog .wd.done { border-color: rgba(127,191,127,.25); }
+  #gymlog .wd.done i { color: var(--ok, #7FBF7F); font-weight: 600; }
+  #gymlog .wd.done { border-color: rgba(var(--ok-rgb, 127,191,127),.25); }
   #gymlog .wd.rest { background: transparent; border-style: dashed; color: #6E6C66; }
   #gymlog .wd.miss span { color: #6E6C66; }
   #gymlog .wd.today { background: var(--acc0); border-color: var(--acc0); color: #16181B; }
@@ -508,12 +510,12 @@
   #gymlog .hero.complete { background: radial-gradient(120% 140% at 100% 0%, #1F3322 0%, #1C1F23 58%); border-color: #2B3A2D; }
   #gymlog .hero-main { flex: 1; min-width: 0; }
   #gymlog .hero-k { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--acc0); }
-  #gymlog .hero.complete .hero-k { color: #7FBF7F; }
+  #gymlog .hero.complete .hero-k { color: var(--ok, #7FBF7F); }
   #gymlog button.hero-title { background: none; color: #EDEBE3; padding: 0; border-radius: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 700; line-height: 1.05; text-transform: uppercase; margin: 4px 0 4px; text-align: left; display: inline-flex; align-items: center; gap: 2px; }
   #gymlog button.hero-title .pick-chev { width: 20px; height: 20px; margin-left: 4px; }
   #gymlog .hero-meta { font-size: 12px; color: #B7B4A9; font-variant-numeric: tabular-nums; }
   #gymlog button.hero-btn { margin-top: 12px; border-radius: 22px; padding: 9px 16px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
-  #gymlog button.hero-btn.ok { background: #7FBF7F; }
+  #gymlog button.hero-btn.ok { background: var(--ok, #7FBF7F); }
   #gymlog .hero-ring { position: relative; width: 78px; height: 78px; flex-shrink: 0; }
   #gymlog .hero-ring svg { display: block; }
   #gymlog .hero-ring div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -533,18 +535,18 @@
   #gymlog .exrow.done .mid b { color: #9A988F; }
   #gymlog .tile { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(var(--acc0-rgb),.12); color: var(--acc0); }
   #gymlog .tile svg { width: 24px; height: 24px; }
-  #gymlog .exrow.done .tile { background: rgba(127,191,127,.14); color: #7FBF7F; }
+  #gymlog .exrow.done .tile { background: rgba(var(--ok-rgb, 127,191,127),.14); color: var(--ok, #7FBF7F); }
   #gymlog .exrow .mid { flex: 1; min-width: 0; }
   #gymlog .exrow .mid b { display: block; font-size: 15px; font-weight: 600; line-height: 1.25; }
   #gymlog .exrow .mid small { display: block; font-size: 10.5px; color: #8C8A82; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-top: 3px; }
-  #gymlog .exrow.done .mid small { color: #7FBF7F; }
+  #gymlog .exrow.done .mid small { color: var(--ok, #7FBF7F); }
   #gymlog .exrow .mid em { display: block; font-style: normal; font-size: 10.5px; color: var(--acc0); margin-top: 2px; }
   #gymlog .exrow .r { text-align: right; flex-shrink: 0; }
   #gymlog .exrow .r b { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; color: var(--acc0); line-height: 1; white-space: nowrap; }
   #gymlog .exrow .r b.empty { color: #3A3E46; }
-  #gymlog .exrow.done .r b { color: #7FBF7F; }
+  #gymlog .exrow.done .r b { color: var(--ok, #7FBF7F); }
   #gymlog .exrow .r .delta { font-size: 10.5px; margin-top: 3px; }
-  #gymlog .exrow .r small.up { display: block; font-size: 10px; color: #7FBF7F; margin-top: 2px; white-space: nowrap; }
+  #gymlog .exrow .r small.up { display: block; font-size: 10px; color: var(--ok, #7FBF7F); margin-top: 2px; white-space: nowrap; }
   #gymlog button.sub-btn { width: 34px; height: 34px; padding: 0; border-radius: 11px; background: transparent; border: 1px solid #2E3238; color: #B7B4A9; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   #gymlog button.sub-btn .ico { width: 16px; height: 16px; }
   #gymlog .ss-group { border-left: 2px solid rgba(var(--acc0-rgb),.55); padding-left: 8px; margin: 2px 0 10px; }
@@ -557,7 +559,7 @@
   #gymlog button.ib svg { width: 19px; height: 19px; }
   #gymlog .steps { display: flex; gap: 4px; flex: 1; justify-content: center; }
   #gymlog .steps i { flex: 1; max-width: 26px; height: 5px; border-radius: 3px; background: #2A2E34; cursor: pointer; }
-  #gymlog .steps i.ok { background: #7FBF7F; }
+  #gymlog .steps i.ok { background: var(--ok, #7FBF7F); }
   #gymlog .steps i.part { background: rgba(var(--acc0-rgb),.45); }
   #gymlog .steps i.on { background: var(--acc0); }
   #gymlog .f-kick { font-size: 11px; color: #8C8A82; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
@@ -569,13 +571,13 @@
   #gymlog button.tag { cursor: pointer; }
   #gymlog .tag.acc { color: var(--acc0); border-color: rgba(var(--acc0-rgb),.45); background: rgba(var(--acc0-rgb),.08); }
   #gymlog .tag.timer-btn.running { color: #16181B; background: var(--acc0); border-color: var(--acc0); }
-  #gymlog .tag.timer-btn.done { color: #7FBF7F; border-color: #7FBF7F; }
+  #gymlog .tag.timer-btn.done { color: var(--ok, #7FBF7F); border-color: var(--ok, #7FBF7F); }
   #gymlog .f-info { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
   #gymlog .f-info > div { background: #1C1F23; border: 1px solid #23262B; border-radius: 14px; padding: 9px 11px; min-width: 0; }
   #gymlog .f-info small { display: block; font-size: 9.5px; color: #8C8A82; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
   #gymlog .f-info b { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #gymlog .f-info b.empty { color: #3A3E46; }
-  #gymlog .f-info b.tip { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; color: #7FBF7F; white-space: normal; line-height: 1.3; margin-top: 3px; }
+  #gymlog .f-info b.tip { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; color: var(--ok, #7FBF7F); white-space: normal; line-height: 1.3; margin-top: 3px; }
   #gymlog .f-info b.tip.muted { color: #6E6C66; }
   #gymlog .f-info .delta { text-align: left; font-size: 10.5px; margin-top: 1px; }
   #gymlog .f-nav { display: flex; justify-content: space-between; gap: 8px; margin: 14px 0 0; }
@@ -593,9 +595,9 @@
   #gymlog .f-sets .set-row.next { border-color: var(--acc0); box-shadow: 0 0 0 3px rgba(var(--acc0-rgb),.12); }
   #gymlog .f-sets .set-row.next .set-check { background: var(--acc0); color: #16181B; border-color: var(--acc0); }
   #gymlog .f-sets .set-row.next .set-label { background: transparent; color: var(--acc0); border-color: var(--acc0); }
-  #gymlog .f-sets .set-row.done { background: rgba(127,191,127,.07); border-color: rgba(127,191,127,.25); }
+  #gymlog .f-sets .set-row.done { background: rgba(var(--ok-rgb, 127,191,127),.07); border-color: rgba(var(--ok-rgb, 127,191,127),.25); }
   #gymlog .f-sets .set-row.done input { background: transparent; border-color: transparent; color: #CFE8CF; }
-  #gymlog .f-sets .set-row.done .set-label { background: transparent; color: #7FBF7F; border-color: rgba(127,191,127,.45); }
+  #gymlog .f-sets .set-row.done .set-label { background: transparent; color: var(--ok, #7FBF7F); border-color: rgba(var(--ok-rgb, 127,191,127),.45); }
   #gymlog .f-sets .step-row { grid-template-columns: 34px 1fr 1fr 46px; padding: 0 7px; }
   #gymlog .f-sets .tgt { right: 12px; }
 
@@ -607,10 +609,10 @@
   #gymlog .timer-bar .timer-name small { opacity: 1; color: #8C8A82; }
   #gymlog .timer-bar button { background: #2A2E34; color: #EDEBE3; border-radius: 12px; }
   #gymlog .timer-bar #timer-stop { background: var(--acc0); color: #16181B; }
-  #gymlog .timer-bar.done .timer-bar-inner { background: #1C1F23; border-color: #7FBF7F; }
-  #gymlog .timer-bar.done .timer-clock { color: #7FBF7F; }
-  #gymlog .timer-bar.done .timer-progress { background: rgba(127,191,127,.12); }
-  #gymlog .timer-bar.done #timer-stop { background: #7FBF7F; }
+  #gymlog .timer-bar.done .timer-bar-inner { background: #1C1F23; border-color: var(--ok, #7FBF7F); }
+  #gymlog .timer-bar.done .timer-clock { color: var(--ok, #7FBF7F); }
+  #gymlog .timer-bar.done .timer-progress { background: rgba(var(--ok-rgb, 127,191,127),.12); }
+  #gymlog .timer-bar.done #timer-stop { background: var(--ok, #7FBF7F); }
 
   /* exercise / day menus */
   #gymlog .pick-opt.has-tile { display: flex; gap: 12px; align-items: center; }
@@ -640,6 +642,17 @@
   :root[data-theme="petrol-salsedine"] { --g1: #E4F3F3; --g2: #A3D6D9; --g3: #5FB3BB; --acc-rgb: 163,214,217; --acc2: #5FB3BB; --on: #04252C; --glow: rgba(95,179,187,.5); }
   :root[data-theme="petrol-aqua"] { --g1: #B8FBEF; --g2: #5EF2D6; --g3: #22B8AA; --acc-rgb: 94,242,214; --acc2: #2EC4B6; --on: #03282A; --glow: rgba(46,196,182,.55); }
   :root[data-theme="petrol-ice"] { --g1: #FFFFFF; --g2: #E2F0F1; --g3: #B9D6D9; --acc-rgb: 226,240,241; --acc2: #B9D6D9; --on: #062730; --glow: rgba(255,255,255,.28); }
+  /* Ocean Teal (Design Moodboard, ui-ocean-teal): ink #0A0F14, teals #0F3D3E #2E6F73 #7FB3B8, cream #EADCC8, burnt orange #C6601F */
+  :root[data-theme="ocean"] {
+    --bg: #0A0F14; --bg-rgb: 10,15,20; --t-rgb: 234,220,200;
+    --line: rgba(127,179,184,.12); --line2: rgba(127,179,184,.24);
+    --glass: rgba(127,179,184,.06); --glass2: rgba(10,26,30,.82); --edge: rgba(127,179,184,.20); --hi: rgba(234,220,200,.16);
+    --tile: rgba(127,179,184,.08); --field: rgba(127,179,184,.10); --panel: #0C2326;
+    --g1: #EFA06A; --g2: #D97A3A; --g3: #C6601F; --acc-rgb: 217,122,58; --acc0: #E08A4F; --acc0-rgb: 224,138,79;
+    --acc2: #C6601F; --on: #1C0B02; --glow: rgba(198,96,31,.45);
+    --m1: rgba(198,96,31,.50); --m2: rgba(46,111,115,.85); --m3: rgba(15,61,62,.95); --m4: rgba(127,179,184,.30);
+    --ok: #7FB3B8; --ok-rgb: 127,179,184; --photo-bg: #0B1418; --photo-rgb: 11,20,24;
+  }
   :root[data-theme="petrol-lime"] { --g1: #F0FFA8; --g2: #D4F56A; --g3: #A8E04A; --acc-rgb: 212,245,106; --acc2: #A8E04A; --on: #1D2A05; --glow: rgba(168,224,74,.5); }
   html, body { background: var(--bg); }
   body::before { background: var(--bg); }
@@ -1100,7 +1113,7 @@
   #gymlog .hero2.solo.hph { --ov: linear-gradient(180deg, rgba(var(--bg-rgb),.82) 0%, rgba(var(--bg-rgb),.45) 22%, rgba(var(--bg-rgb),.08) 45%, rgba(var(--bg-rgb),.12) 70%, rgba(var(--bg-rgb),.78) 100%); }
   #gymlog .hero2.solo.hph .pglow { opacity: .55; }
   /* a photo that starts lower (y in px): the band above it is the card's own dark colour, on the same layer */
-  #gymlog .hero2.solo.hph .pbg { background-color: #1C1512;
+  #gymlog .hero2.solo.hph .pbg { background-color: var(--photo-bg, #1C1512);
     background-image: var(--ovx, linear-gradient(transparent, transparent)), var(--ov, none), var(--ph);
     background-size: 100% 100%, 100% 100%, cover; background-position: 0 0, 0 0, var(--pp); }
   #gymlog .hero2.hph .ring b { color: var(--t1); }
@@ -1243,6 +1256,8 @@
   #gymlog .phl li i { width: 10px; height: 10px; border-radius: 3px; margin-top: 4px; }
   #gymlog .phl li b { color: var(--t1); font-weight: 600; } #gymlog .phl li small { display: block; color: var(--t3); font-size: 11.5px; }
   #gymlog .phl li.cur b { color: var(--acc); }
+  /* Ocean Teal: the plan's structure in teal, orange stays for actions */
+  :root[data-theme="ocean"] #gymlog .phl i.cut, :root[data-theme="ocean"] #gymlog .tlbar .cut { background: #2E6F73; } :root[data-theme="ocean"] #gymlog .phl i.lean, :root[data-theme="ocean"] #gymlog .tlbar .lean { background: rgba(46,111,115,.55); }
   #gymlog .phl i.cut { background: rgba(var(--acc-rgb),.55); } #gymlog .phl i.maint { background: rgba(var(--t-rgb),.25); } #gymlog .phl i.lean { background: rgba(var(--acc-rgb),.28); } #gymlog .phl i.base { background: rgba(var(--t-rgb),.12); }
   #gymlog .mst { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   #gymlog .mst th { text-align: left; font-weight: 500; color: var(--t3); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 0 0 8px; }
@@ -1735,7 +1750,7 @@
     var py = p[2] == null ? (y || 45) + '%' : typeof p[2] === 'string' ? p[2] : p[2] + '%';
     var st = '--ph:url(' + (privUrl[p[0]] || 'img/' + p[0] + '.jpg') + ');--pp:' + p[1] + '% ' + py;
     // a photo pushed down by px: fade its top edge into the dark band above it
-    if (typeof p[2] === 'string') st += ';--ovx:linear-gradient(180deg,#1C1512 ' + p[2] + ',rgba(28,21,18,0) calc(' + p[2] + ' + 90px))';
+    if (typeof p[2] === 'string') st += ';--ovx:linear-gradient(180deg,var(--photo-bg, #1C1512) ' + p[2] + ',rgba(var(--photo-rgb, 28,21,18),0) calc(' + p[2] + ' + 90px))';
     return '<i class="pglow" style="' + st + '"></i><i class="pbg" style="' + st + '"></i>';
   }
   function exPhoto(ex) { return PHOTO_BY_MUSCLE[String(ex.muscle || 'other').toLowerCase()] || PHOTO_BY_MUSCLE.other; }
@@ -3084,7 +3099,7 @@
 
     var mvHtml = rows.slice().sort(function(x, y) { return y.pct - x.pct; }).map(function(r) {
       return '<div class="mv-row"><span>' + esc(r.name) + '</span><span>' + round1(r.base) + ' → ' + round1(r.cur) + ' kg</span>' +
-        '<b style="color:' + (r.pct >= 0 ? '#7FBF7F' : '#D97757') + '">' + (r.pct >= 0 ? '+' : '') + Math.round(r.pct) + '%</b></div>';
+        '<b style="color:' + (r.pct >= 0 ? 'var(--ok, #7FBF7F)' : '#D97757') + '">' + (r.pct >= 0 ? '+' : '') + Math.round(r.pct) + '%</b></div>';
     }).join('');
 
     var focusNote = focus['Side delts'] && mPct['Side delts'] !== undefined
@@ -4530,7 +4545,7 @@
           : '';
         return '<div class="session" id="sess-' + key + '-' + h.date + '">' +
             '<div class="session-head">' +
-              '<span>' + fmtDate(h.date) + (h.easy ? ' <span style="color:#7FBF7F;">↑ easy</span>' : '') + volTxt + '</span>' +
+              '<span>' + fmtDate(h.date) + (h.easy ? ' <span style="color:var(--ok, #7FBF7F);">↑ easy</span>' : '') + volTxt + '</span>' +
               '<span>' + mv + '<span class="del" data-del-key="' + key + '" data-del-date="' + h.date + '">Delete</span></span>' +
             '</div>' +
             '<div class="session-sets">' + chips + '</div>' +
@@ -5807,13 +5822,13 @@
   var prefs = readJSON(PREFS_KEY, {});
   function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
   // [prefs.theme, name, dark swatch, accent swatch]
-  var THEMES = [['', 'Ember', '#1E120E', '#FFA162'], ['petrol-salsedine', 'Petrol · Salsedine', '#062730', '#A3D6D9'],
+  var THEMES = [['ocean', 'Ocean Teal', '#0A0F14', '#C6601F'], ['', 'Ember', '#1E120E', '#FFA162'], ['petrol-salsedine', 'Petrol · Salsedine', '#062730', '#A3D6D9'],
     ['petrol-aqua', 'Petrol · Acqua luminosa', '#062730', '#5EF2D6'], ['petrol-ice', 'Petrol · Ghiaccio', '#062730', '#E2F0F1'], ['petrol-lime', 'Petrol · Lime', '#062730', '#D4F56A']];
   function applyTheme() {
     var t = prefs.theme || '';
     if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', t.indexOf('petrol') === 0 ? '#08191D' : '#16100D');
+    if (m) m.setAttribute('content', t.indexOf('petrol') === 0 ? '#08191D' : t === 'ocean' ? '#0A0F14' : '#16100D');
   }
   var syncOpen = false, restoreOpen = false;
   var IC_S = {
@@ -7672,6 +7687,13 @@
     prefs.setup1204 = true;
     savePrefs();
   })();
+  // One-off change (5 Dec 2026): Ocean Teal from the Design Moodboard becomes the colour scheme (Ember stays in Settings)
+  if (!prefs.ocean1205) {
+    prefs.theme = 'ocean';
+    prefs.ocean1205 = true;
+    savePrefs();
+    applyTheme();
+  }
   activeDay = pickStartDay();
   // a workout started today and not finished reopens straight into the active-workout screen
   (function() {
