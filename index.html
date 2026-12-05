@@ -3683,6 +3683,7 @@
     paintBackupNote();
     paintCycle();
     paintTimers();
+    syncDayAlarms();
   }
 
   function tabsHtml() {
@@ -7384,7 +7385,7 @@
   function hasCreatine() { var p = gp(); return p.creatine === 'have' || !!goal.ready.creatine; }
   function bkDoneHtml(lg, creat) {
     return lg.bk ? '<p>Done' + (creat ? ', creatine included' : '') + ' · <button class="lnk" data-bk="0">Undo</button></p>'
-      : '<div class="row2" style="margin-top:12px;"><button data-bk="1">' + (creat ? 'Done, with the creatine' : 'Done') + '</button></div>';
+      : '<div class="row2" style="margin-top:4px;"><button data-bk="1">' + (creat ? 'Done, with the creatine' : 'Done') + '</button></div>';
   }
   // the day as items: { id, at, until (minutes), time (shown, default at), title, sub, done, passive (no tick:
   // grey once its time has passed), hero (false: never the Now card), tick (a direct toggle), body() }
@@ -7403,7 +7404,7 @@
     if (monH) {
       var wa = latestOn('waist', t), ne = latestOn('neck', t);
       var mDone = wa && wa.date === t && ne && ne.date === t;
-      out.push({ id: 'measure', at: wake + 5, until: 720, title: 'Tuesday checks', sub: 'Waist and neck' + (parseInt(t.slice(8), 10) <= 7 ? ', photos' : ''), done: !!mDone, hero: lg.w > 0 || lg.skw ? undefined : false, body: function() { return cardInner(monH); } });
+      out.push({ id: 'measure', at: wake + 5, until: 720, title: 'Tuesday checks', sub: 'Waist and neck' + (parseInt(t.slice(8), 10) <= 7 ? ', photos' : ''), done: !!mDone, hero: lg.w > 0 || lg.skw || autoM ? undefined : false, body: function() { return cardInner(monH); } });
     }
     if (ph.id === 'pre' || ph.id === 'base') {
       var rc = readyCardHtml();
@@ -7413,9 +7414,9 @@
     var creat = hasCreatine(), bAt = mAt('b', wake + 60), bTick = 'data-bk="' + (lg.bk ? 0 : 1) + '"';
     if (ph.id === 'pre' || dt.sick || dt.event || dt.trip) {
       var fl = mAt('l', 780);
-      out.push({ id: 'breakfast', at: bAt, until: fl - 30, title: 'Breakfast', sub: (ph.id === 'pre' ? 'Eat normally' : 'Your usual') + (creat ? ' · 5 g creatine' : ''), done: !!lg.bk, tick: bTick,
-        body: function() { return '<p style="margin-top:0;">' + (ph.id === 'pre' ? 'Eat normally: no deficit yet.' : 'Your usual breakfast.') + (creat ? ' Take the 5 g of creatine with it.' : '') + '</p>' + bkDoneHtml(lg, creat); } });
-      out.push({ id: 'food', at: fl - 30, until: fl + 60, title: 'Food', passive: true,
+      out.push({ id: 'breakfast', at: bAt, until: fl, title: 'Breakfast', sub: (ph.id === 'pre' ? 'Eat normally' : 'Your usual') + (creat ? ' · 5 g creatine' : ''), done: !!lg.bk, tick: bTick,
+        body: function() { return bkDoneHtml(lg, creat); } });
+      out.push({ id: 'food', at: fl, until: fl + 60, title: 'Food', passive: true,
         sub: ph.id === 'pre' ? 'Eat normally, no deficit yet' : dt.sick ? 'Maintenance today' : dt.event ? dt.event.label + ' · flex day' : 'Travel day · maintenance',
         body: function() { return cardInner(foodCardHtml(t, dt, lg)); } });
     } else {
@@ -7433,14 +7434,14 @@
     }
     var tc = trainCardHtml(t, dt, lg), day = todaysWorkoutDay(t), trained = Object.keys(entries).some(function(k) { return loggedOn(k, t); });
     var tBody = function() { return cardInner(tc); };
-    if (lg.sick || (dayIdx(t) < 0 && !goal.ready.well)) out.push({ id: 'train', at: tAt - 45, until: tAt + 90, time: tAt, ownTitle: true, title: 'No training', sub: lg.sick ? 'Sick day: rest' : 'Not until you\'re well', passive: true, body: tBody });
+    if (lg.sick || (dayIdx(t) < 0 && !goal.ready.well)) out.push({ id: 'train', at: tAt, until: tAt + 90, ownTitle: true, title: 'No training', sub: lg.sick ? 'Sick day: rest' : 'Not until you\'re well', passive: true, body: tBody });
     else if (!dt.train || !day) {
       var mk = !trained && makeUpDay(t);
-      if (mk) out.push({ id: 'train', at: tAt - 45, until: tAt + 120, time: tAt, ownTitle: true, title: 'Make-up: ' + mk.label, sub: 'Missed this week: do it today if you can', body: tBody });
-      else out.push({ id: 'train', at: tAt - 45, until: tAt + 90, time: tAt, ownTitle: true, title: 'Rest day', sub: 'No gym: walk ' + fmtK(dt.steps) + ' steps instead', passive: true, body: tBody });
+      if (mk) out.push({ id: 'train', at: tAt, until: tAt + 120, ownTitle: true, title: 'Make-up: ' + mk.label, sub: 'Missed this week: do it today if you can', body: tBody });
+      else out.push({ id: 'train', at: tAt, until: tAt + 90, ownTitle: true, title: 'Rest day', sub: 'No gym: walk ' + fmtK(dt.steps) + ' steps instead', passive: true, body: tBody });
     } else {
       var pr = dayProgress(day), spg = setProgress(day), dn = !!(pr.total && pr.done >= pr.total), mins = estimateMin(day);
-      out.push({ id: 'train', at: tAt - 45, until: tAt + mins + 45, time: tAt, title: day.label, ownTitle: true,
+      out.push({ id: 'train', at: tAt, until: tAt + mins + 45, title: day.label, ownTitle: true,
         sub: day.exercises.length + ' exercises · ≈' + mins + ' min' + (spg.done && !dn ? ' · ' + spg.done + '/' + spg.total + ' sets' : ''), done: dn, body: tBody });
       var wp = dn && walkPlan(t);
       if (wp) out.push({ id: 'walk', at: tAt + mins, until: tAt + mins + 90, title: 'Incline walk', sub: wp.done ? wp.done + ' min' : wp.min + ' min · 10% at 5 km/h', done: !!wp.done, body: function() { return walkHtml(t); } });
@@ -7462,18 +7463,15 @@
     if (now >= it.until) return it.passive ? 'past' : 'miss';
     return now >= it.at ? 'now' : 'later';
   }
-  // the Now card: what's on right now (the most recent that started), otherwise the next thing
+  // the Now card: what's on right now (the most recent that started). Nothing before its time: each card
+  // appears at its hour, with a notification in the Android app (Gianluca, 5 Dec 2026)
+  function heroOk(it) { return it.hero !== false && !it.untimed; }
   function pickNow(items, now) {
-    var act = items.filter(function(it) { return it.hero !== false && !it.done && now >= it.at && now < it.until; });
-    if (act.length) return { it: act.sort(function(a, b) { return b.at - a.at; })[0], when: 'now' };
-    var nx = items.filter(function(it) { return it.hero !== false && !it.done && it.at > now; }).sort(function(a, b) { return a.at - b.at; })[0];
-    return nx ? { it: nx, when: 'next' } : null;
+    var act = items.filter(function(it) { return heroOk(it) && !it.done && now >= it.at && now < it.until; });
+    return act.length ? { it: act.sort(function(a, b) { return b.at - a.at; })[0], when: 'now' } : null;
   }
   function nowCardHtml(t, sel) {
-    if (!sel) {
-      var u = upcoming(addDays(t, 1))[0];
-      return '<div class="gcard glass nowc"><div class="now-k"><i></i>Today</div><div class="now-t">All done</div><p>Nothing left for today. Lights low, then bed when you\'re sleepy.' + (u ? ' Next: <b>' + esc(u[1]) + '</b>, ' + fmtDay(u[0]) + '.' : '') + '</p></div>';
-    }
+    if (!sel) return '';
     var it = sel.it, tm = it.time != null ? it.time : it.at;
     return '<div class="gcard glass nowc"><div class="now-k"><i></i>' + (sel.when === 'now' ? 'Now' : 'Next' + (it.untimed ? '' : ' · ' + m2hm(tm))) + '</div>' +
       (it.ownTitle ? '' : '<div class="now-t">' + esc(it.title) + '</div>') + '<div class="now-b">' + it.body() + '</div></div>';
@@ -7563,10 +7561,59 @@
       '<div class="dh-row"><span class="k">' + wkTxt + '</span><span class="dh-date">' + date + '</span></div></div>' +
       '<div class="dh-mini" data-goplan="1"><b>' + esc(name) + '<i>' + (no != null ? ' · ' + no + '/6' : '') + '</i></b><span>' + date + '</span></div>';
   }
+  // what Today looks like at this minute: the Now card and each row's state. When it changes, Today is drawn again
+  var todayKey = '';
+  function nowKey(t, items, now) {
+    var sel = pickNow(items, now);
+    return t + '|' + (sel ? sel.it.id : '') + '|' + items.map(function(it) { return itemState(it, now); }).join(',');
+  }
+  function refreshTodayClock() {
+    if (view !== 'today' || document.visibilityState !== 'visible' || document.getElementById('sheet').innerHTML) return;
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    var t = todayStr(), d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+    if (nowKey(t, dayItems(t, gGet(t), dayTargets(t)), now) !== todayKey) render();
+  }
+  // ---------- reminders (Android app, build 8) ----------
+  // Every item that takes the Now card gets a notification at the same minute, today and tomorrow; the app
+  // keeps the list (DayAlarm) and the page sends it again whenever it changes. Not here: what Rhythm already
+  // rings for (07:30 weigh-in, 20:30 melatonin, 22:15 lights low) and rest days.
+  var NOTIFY_SKIP = { morning: 1, melatonin: 1, winddown: 1 };
+  var dayAlarmsSent = null, dayAlarmsT = 0;
+  function dayAlarmList() {
+    var list = [], nowMs = Date.now(), t = todayStr();
+    [t, addDays(t, 1)].forEach(function(d, k) {
+      dayItems(d, gGet(d), dayTargets(d)).forEach(function(it) {
+        if (!heroOk(it) || it.done || NOTIFY_SKIP[it.id] || (it.id === 'train' && it.passive)) return;
+        var at = new Date(d + 'T00:00:00'), end = new Date(d + 'T00:00:00');
+        at.setHours(Math.floor(it.at / 60), it.at % 60, 0, 0);
+        end.setHours(Math.floor(it.until / 60), it.until % 60, 0, 0);
+        if (at.getTime() <= nowMs) return;
+        // tomorrow's workout isn't picked yet: just the gym
+        var tomorrowGym = k && it.id === 'train';
+        list.push({ at: at.getTime(), end: end.getTime(), title: tomorrowGym ? 'Gym time' : it.title, text: tomorrowGym ? 'Today\'s workout is in Gym log' : (it.sub || '') });
+      });
+    });
+    return list;
+  }
+  function syncDayAlarms() {
+    if (!APP || typeof APP.dayAlarms !== 'function') return;
+    // the test version's time travel would set them at the wrong hour
+    if (window.GL_BETA && (parseInt(localStorage.getItem('clock') || '0', 10) || 0)) return;
+    clearTimeout(dayAlarmsT);
+    dayAlarmsT = setTimeout(function() {
+      var j;
+      try { j = JSON.stringify(dayAlarmList()); } catch (e) { return; }
+      if (j === dayAlarmsSent) return;
+      dayAlarmsSent = j;
+      appCall('dayAlarms', j);
+    }, 400);
+  }
   function renderToday() {
     var root = document.getElementById('view');
     var t = todayStr(), lg = gGet(t), dt = dayTargets(t), d = new Date(), now = d.getHours() * 60 + d.getMinutes();
     var items = dayItems(t, lg, dt), sel = pickNow(items, now);
+    todayKey = nowKey(t, items, now);
     var h = todayHeadHtml(t, dt) + hcCardHtml();
     h += nowCardHtml(t, sel) + numTilesHtml(t, lg, dt) + newsRowsHtml(t);
     var planned = dt.phase.id !== 'pre' && dt.phase.id !== 'base' && !dt.sick && !dt.event && !dt.trip;
@@ -8110,9 +8157,11 @@
     if (timer && timerRemaining() > 0) { acquireWakeLock(); ensureTicker(); }
     paintTimers();
     paintSessClock();
+    refreshTodayClock();
   });
   window.addEventListener('scroll', paintSticky, { passive: true });
   setInterval(paintSessClock, 15000);
+  setInterval(refreshTodayClock, 30000);
   window.addEventListener('online', function() { if (sync.dirty) pushSync(); });
   // warm-up ticks (rows are re-drawn when the set 1 weight changes, so the listener lives on the document)
   document.addEventListener('click', function(e) {
