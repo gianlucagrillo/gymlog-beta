@@ -94,7 +94,6 @@
         p.innerHTML = '<b>Test version</b><p>Your real app and data are never touched here. Data copied ' + (copied ? new RD(copied).toLocaleString('en-GB') : 'not yet') + '.<br>Screen ' + innerWidth + ' × ' + innerHeight + ' · ' + Math.round(devicePixelRatio * 1000) / 1000 + 'x · top ' + (getComputedStyle(document.documentElement).getPropertyValue('--app-top').trim() || '0px') + '</p>' +
           '<b>Clock</b><input type="datetime-local" id="gl-beta-t" value="' + local(RD.now() + off) + '">' +
           '<button id="gl-beta-set">Set time</button><button class="g" id="gl-beta-now">Real time</button>' +
-          '<b style="margin-top:8px;">Today header</b>' + [['a', 'A · Numeral'], ['b', 'B · Arc'], ['c', 'C · Glow'], ['d', 'D · Weeks'], ['p', 'Plain']].map(function(x) { var cur = localStorage.getItem('hdrv') || 'a'; return '<button class="' + (cur === x[0] ? '' : 'g') + '" data-hdrv="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
           '<b style="margin-top:8px;">Data</b><button id="gl-beta-copy">Copy my real data again</button>' +
           '<div style="margin-top:8px;"><button class="g" id="gl-beta-back">Back to the real app</button><button class="g" id="gl-beta-x">Close</button></div>';
         document.body.appendChild(p);
@@ -106,7 +105,6 @@
         };
         document.getElementById('gl-beta-now').onclick = function() { r.call(localStorage, P + 'clock'); location.reload(); };
         document.getElementById('gl-beta-copy').onclick = function() { window.GL_BETA_IMPORT(false); };
-        p.querySelectorAll('[data-hdrv]').forEach(function(b) { b.onclick = function() { localStorage.setItem('hdrv', b.getAttribute('data-hdrv')); location.reload(); }; });
         document.getElementById('gl-beta-back').onclick = function() { location.href = location.pathname.replace(/\/gymlog-beta\/.*$/, '/gymlog/'); };
         document.getElementById('gl-beta-x').onclick = function() { p.remove(); };
       });
@@ -145,7 +143,6 @@
   /* the app hides the status bar: only the camera hole (Pixel 9 Pro, ~37 px) needs to stay clear, not the whole 68 px Android reserves */
   html.in-app { --sat: min(var(--app-top, 0px), 44px); }
   /* Today: the date and the chip sit beside the camera hole */
-  html.in-app #gymlog .vhead.dh { margin-top: calc(-1 * max(8px, var(--sat))); padding-top: 8px; }
   html.in-app #gymlog { padding-top: 0; }
   body { padding: var(--sat) env(safe-area-inset-right) 0 env(safe-area-inset-left); padding-top: max(8px, var(--sat)); -webkit-tap-highlight-color: transparent; }
   /* keeps content scrolling under the sticky day bar from showing through a translucent status bar */
@@ -1191,21 +1188,6 @@
 
   /* ======================= v59 goal plan: Today, Plan, setup ======================= */
   #gymlog .vhead .ov { margin: 0; }
-  /* Today's header (5 Dec 2026): the date small with the week chip on the top row, the phase you're in as the big title.
-     It stays at the top while the page scrolls: see-through at rest, frosted once the page moves under it */
-  #gymlog .vhead.dh { display: block; position: sticky; top: 0; z-index: 25; margin: calc(-8px - max(8px, var(--sat))) -14px 0; padding: calc(max(8px, var(--sat)) + 8px) 18px 0; transition: background-color .2s, box-shadow .2s; }
-  #gymlog .dh-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 29px; }
-  #gymlog .dh-date { font-size: 17px; font-weight: 500; color: var(--t2); white-space: nowrap; }
-  #gymlog .dh .phs { margin: 6px 0 0; padding-bottom: 16px; }
-  #gymlog .dh .phs-k { display: block; font-size: 17px; font-weight: 600; white-space: nowrap; color: var(--ok, var(--acc)); letter-spacing: .01em; }
-  /* the week as plain text above the title, no pill */
-  #gymlog .dh .phs-l .hchip { display: block; margin: 4px 0 2px; padding: 0; background: none; border: 0; border-radius: 0; font-size: 15px; font-weight: 500; color: var(--t2); }
-  #gymlog .dh .phs-k i { font-style: normal; font-weight: 400; color: var(--t3); }
-  #gymlog .dh .phs-l h1 { margin: 0; font-size: min(42px, 9.8vw); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #gymlog .dh .phs-l small { font-size: 15px; margin-top: 6px; white-space: normal; }
-  #gymlog .dh .phs-bar { bottom: 4px; }
-  #gymlog .vhead.dh.stuck { background: rgba(var(--bg-rgb), .8); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 12px 22px -16px rgba(0,0,0,.85); }
-  #gymlog .vhead.dh .hchip { margin-bottom: 0; }
   #gymlog .dl-row { scroll-margin-top: 72px; }
   #gymlog .vhead .ttl.dt { font-size: 40px; white-space: nowrap; margin-top: 0; }
   #gymlog .hchip { font-size: 11.5px; font-weight: 500; color: var(--t1); border-radius: 99px; padding: 7px 12px; background: var(--glass); border: .5px solid var(--edge); white-space: nowrap; margin-bottom: 4px; }
@@ -1240,13 +1222,6 @@
   @keyframes gl-wait { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { #gymlog .gcard .wait b::before { animation: none; } }
   /* ======================= Today, decision A (5 Dec 2026): Now card, numbers, the day in time order ======================= */
-  #gymlog .phs { position: relative; display: flex; align-items: center; gap: 10px; margin: 14px 4px 0; padding: 0 0 11px; cursor: pointer; }
-  #gymlog .phs-l { flex: 1; min-width: 0; }
-  #gymlog .phs-l b { display: block; font-size: 23px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #gymlog .phs-l small { display: block; font-size: 13.5px; color: var(--t2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #gymlog .phs > .chev { width: 16px; height: 16px; color: var(--t3); flex: 0 0 auto; }
-  #gymlog .phs-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
-  #gymlog .phs-bar u { display: block; height: 100%; background: var(--grad); }
   #gymlog .nowc { padding: 18px; box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), .32), 0 22px 50px -26px rgba(var(--acc-rgb), .5); }
   #gymlog .now-k { display: flex; align-items: center; gap: 8px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--acc); }
   #gymlog .now-k i { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); animation: gl-wait 1.8s ease-in-out infinite; }
@@ -1288,65 +1263,27 @@
   #gymlog .mitems { list-style: none; margin: 6px 0 0; padding: 0; font-size: 13px; color: var(--t2); line-height: 1.65; }
   #gymlog .sheet-card { background: none !important; padding: 0; margin: 8px 0 14px; box-shadow: none !important; border: 0 !important; }
   @media (prefers-reduced-motion: reduce) { #gymlog .now-k i, #gymlog .dl-row.cur .dl-dot { animation: none; } }
-  /* ---- Today header looks (A numeral, B arc, C glow, D weeks) ---- */
+  /* ---- Today's header: giant outlined phase number, the phase name in condensed capitals (5 Dec 2026) ---- */
   #gymlog .dhx { position: relative; overflow: hidden; cursor: pointer; margin: calc(-8px - max(8px, var(--sat))) -14px 0; padding: calc(max(8px, var(--sat)) + 8px) 18px 18px; }
   html.in-app #gymlog .dhx { margin-top: calc(-1 * max(8px, var(--sat))); padding-top: 8px; }
   #gymlog .dhx .dh-row { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; min-height: 29px; font-size: 17px; }
   #gymlog .dhx .dh-row .k { color: var(--ok, var(--acc)); font-weight: 600; }
   #gymlog .dhx .dh-date { font-size: 17px; font-weight: 500; color: var(--t2); }
-  #gymlog .dhx h1 { position: relative; z-index: 2; margin: 0; font-weight: 700; color: var(--t1); }
-  #gymlog .dhx p { position: relative; z-index: 2; margin: 8px 0 0; font-size: 15px; color: var(--t2); line-height: 1.4; }
+  #gymlog .dhx-n { position: absolute; z-index: 1; right: -6px; top: calc(100% - 196px); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 230px; line-height: .8; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ok-rgb, 127,179,184), .5); pointer-events: none; }
+  #gymlog .dhx-k { position: relative; z-index: 2; display: block; margin-top: 54px; font-size: 12.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ok, var(--acc)); font-weight: 600; }
+  #gymlog .dhx h1 { position: relative; z-index: 2; margin: 8px 0 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 84px; line-height: .86; letter-spacing: .005em; text-transform: uppercase;
+    background: linear-gradient(100deg, #F3E6D3 0%, #EADCC8 40%, #E9A06A 80%, #C6601F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #gymlog .dhx p { position: relative; z-index: 2; margin: 10px 0 0; font-size: 15px; color: var(--t2); line-height: 1.4; }
   #gymlog .dhx-bar { position: relative; z-index: 2; display: block; height: 4px; border-radius: 2px; background: rgba(var(--t-rgb), .1); margin-top: 16px; overflow: hidden; }
   #gymlog .dhx-bar u { display: block; height: 100%; background: var(--grad); border-radius: 2px; box-shadow: 0 0 12px var(--glow); }
-  /* A: a giant outlined phase number behind the title */
-  #gymlog .dhA-n { position: absolute; z-index: 1; right: 4px; top: 36px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 176px; line-height: .8; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ok-rgb, 127,179,184), .42); pointer-events: none; }
-  html.in-app #gymlog .dhA-n { top: 30px; }
-  #gymlog .dhA-k { position: relative; z-index: 2; display: block; margin-top: 40px; font-size: 12.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ok, var(--acc)); font-weight: 600; }
-  #gymlog .dhA h1 { font-size: 56px; letter-spacing: -.045em; line-height: .95; margin-top: 8px; text-shadow: 0 6px 30px rgba(0,0,0,.6); }
-  /* B: the 26 weeks as a glowing arc, the phase in its centre */
-  #gymlog .dhB-arc { position: relative; margin: 4px -4px 0; }
-  #gymlog .dhB-svg { display: block; width: 100%; height: auto; overflow: visible; }
-  #gymlog .dhB-svg path { fill: none; stroke-width: 9; }
-  #gymlog .dhB-svg .seg.cut { stroke: rgba(46,111,115,.95); } #gymlog .dhB-svg .seg.lean { stroke: rgba(46,111,115,.6); }
-  #gymlog .dhB-svg .seg.maint { stroke: rgba(var(--t-rgb), .3); } #gymlog .dhB-svg .seg.base { stroke: rgba(var(--t-rgb), .16); }
-  #gymlog .dhB-svg .prog { stroke: var(--acc); stroke-width: 9; filter: drop-shadow(0 0 7px rgba(var(--acc-rgb), .85)); }
-  #gymlog .dhB-svg .dot { fill: var(--t1); filter: drop-shadow(0 0 8px rgba(var(--acc-rgb), 1)); }
-  #gymlog .dhB-svg text { fill: var(--t3); font-size: 12px; }
-  #gymlog .dhB-in { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; }
-  #gymlog .dhB-in .k { display: block; font-size: 12.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ok, var(--acc)); font-weight: 600; }
-  #gymlog .dhB h1 { font-size: 46px; letter-spacing: -.04em; line-height: 1.02; margin: 6px 0 4px; }
-  #gymlog .dhB-in .w { font-size: 15px; color: var(--t2); }
-  #gymlog .dhB p { text-align: center; margin-top: 2px; }
-  /* C: cinematic, condensed capitals in cream-to-orange over the palette's orange and teal light */
-  #gymlog .dhC { border-radius: 0 0 30px 30px; padding-bottom: 22px;
-    background: radial-gradient(75% 95% at -8% 115%, rgba(198,96,31,.55) 0%, transparent 62%), radial-gradient(70% 110% at 108% -15%, rgba(46,111,115,.75) 0%, transparent 60%), linear-gradient(180deg, rgba(15,61,62,.35), rgba(10,15,20,0)), var(--bg); }
-  #gymlog .dhC h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 84px; line-height: .86; letter-spacing: .005em; text-transform: uppercase; margin-top: 22px;
-    background: linear-gradient(100deg, #F3E6D3 0%, #EADCC8 40%, #E9A06A 80%, #C6601F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  #gymlog .dhC-m { position: relative; z-index: 2; margin-top: 10px; font-size: 15px; color: var(--t2); line-height: 1.4; }
-  #gymlog .dhC-m b { display: block; color: var(--t1); font-weight: 600; letter-spacing: .02em; }
-  /* D: all 27 weeks as bars, coloured by phase; this week lit in orange */
-  #gymlog .dhD-t { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 22px; }
-  #gymlog .dhD h1 { font-size: 50px; letter-spacing: -.045em; line-height: .95; }
-  #gymlog .dhD-w { text-align: right; flex: 0 0 auto; }
-  #gymlog .dhD-w b { display: block; font-size: 50px; font-weight: 300; letter-spacing: -.04em; line-height: .9; color: var(--acc); }
-  #gymlog .dhD-w small { display: block; font-size: 12px; color: var(--t3); margin-top: 4px; }
-  #gymlog .dhD-bars { display: flex; align-items: flex-end; gap: 3px; height: 46px; margin-top: 18px; padding-bottom: 16px; position: relative; }
-  #gymlog .dhD-bars i { position: relative; flex: 1; height: 24px; font-style: normal; border-radius: 3px; background: rgba(var(--t-rgb), .1); }
-  #gymlog .dhD-bars i.cut, #gymlog .dhD-bars i.lean { height: 24px; } #gymlog .dhD-bars i.maint, #gymlog .dhD-bars i.base { height: 14px; }
-  #gymlog .dhD-bars i.next.cut, #gymlog .dhD-bars i.next.lean { background: rgba(46,111,115,.45); }
-  #gymlog .dhD-bars i.next.maint, #gymlog .dhD-bars i.next.base { background: rgba(var(--t-rgb), .14); }
-  #gymlog .dhD-bars i.past { background: rgba(var(--t-rgb), .55); }
-  #gymlog .dhD-bars i.cur { height: 40px; background: var(--grad); box-shadow: 0 0 16px var(--glow); }
-  #gymlog .dhD-bars i[data-m]::after { content: attr(data-m); position: absolute; left: 0; top: calc(100% + 4px); font-size: 10.5px; color: var(--t3); white-space: nowrap; }
-  #gymlog .dhD-bars i.maint[data-m]::after, #gymlog .dhD-bars i.base[data-m]::after { top: calc(100% + 4px); }
   /* the slim bar that slides in when the big header has scrolled away */
   #gymlog .dh-mini { position: fixed; z-index: 26; left: 0; right: 0; top: 0; max-width: 520px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px;
     padding: calc(max(8px, var(--sat)) + 6px) 18px 11px; background: rgba(var(--bg-rgb), .82); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
     box-shadow: 0 12px 22px -16px rgba(0,0,0,.9); transform: translateY(-110%); transition: transform .25s ease; cursor: pointer; }
   html.in-app #gymlog .dh-mini { padding-top: 10px; }
   #gymlog .dh-mini.on { transform: none; }
-  #gymlog .dh-mini b { font-size: 18px; font-weight: 700; color: var(--t1); white-space: nowrap; }
-  #gymlog .dh-mini b i { font-style: normal; font-weight: 500; color: var(--ok, var(--acc)); font-size: 15px; }
+  #gymlog .dh-mini b { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; line-height: 1; color: var(--t1); white-space: nowrap; }
+  #gymlog .dh-mini b i { font-family: var(--f); font-style: normal; font-weight: 500; text-transform: none; color: var(--ok, var(--acc)); font-size: 15px; letter-spacing: 0; }
   #gymlog .dh-mini span { font-size: 15px; color: var(--t2); white-space: nowrap; }
   #gymlog .inrow { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
   #gymlog .inrow input { flex: 1; min-width: 0; padding: 11px 12px; font-size: 16px; }
@@ -3794,8 +3731,6 @@
     if (el && sessStart) el.textContent = fmtMins(Math.max(0, Math.floor((Date.now() - sessStart) / 60000)));
   }
   function paintSticky() {
-    var dh = document.querySelector('#view .vhead.dh');
-    if (dh) dh.classList.toggle('stuck', window.scrollY > 4);
     var hx = document.querySelector('#view .dhx'), mn = document.querySelector('#view .dh-mini');
     if (hx && mn) mn.classList.toggle('on', hx.getBoundingClientRect().bottom < 60);
     var st = document.getElementById('sticky-top');
@@ -7397,15 +7332,6 @@
   function cardInner(h) {
     return String(h || '').replace(/^<div class="gcard[^"]*"[^>]*>/, '').replace(/^(?:<svg[\s\S]*?<\/svg>)?<h3>[\s\S]*?<\/h3>/, '').replace(/<\/div>\s*$/, '');
   }
-  // the phase you're in, as a title: its name, what it asks of you and until when; the bar is the phase's own progress
-  function phaseStripHtml(t, dt, chip) {
-    var ph = dt.phase, ln = phaseLine(t, dt), st = trackStatus(t), end = ph.id === 'after' ? null : phaseEnd(ph), no = phaseNo(ph);
-    var bar = ph.id !== 'pre' && ph.id !== 'after' ? Math.min(100, (dayDiff(phaseStart(ph), t) + 1) / (ph.to - ph.from + 1) * 100) : null;
-    return '<div class="phs" data-goplan="1"><div class="phs-l">' + (chip || '') + '<h1>' + esc(phaseShort(ph)) + '</h1>' +
-      '<small>' + esc(ln[0]) + (end ? ' · until ' + esc(fmtDay(end)) : '') + '</small></div>' +
-      (st ? '<span class="status' + (st.cls === 'behind' ? ' warn' : '') + '">' + (st.cls === 'ok' ? 'On track' : st.cls === 'ahead' ? 'Ahead' : 'Behind') + '</span>' : '') +
-      (bar != null ? '<i class="phs-bar"><u style="width:' + bar + '%"></u></i>' : '') + '</div>';
-  }
   function mealsNoteHtml(t, dt) {
     var ph = dt.phase, ms = mealsOf(t), planned = planKcal(t), room = dt.kcal - planned, h = '';
     var free = dt.kcal - ms.filter(function(m) { return !m.flex; }).reduce(function(a, m) { return a + m.meal.kcal; }, 0);
@@ -7554,67 +7480,21 @@
     wrap.querySelectorAll('[data-close]').forEach(function(el) { el.addEventListener('click', closeSheet); });
     return wrap;
   }
-  // ---------- Today's header: bold looks on trial (5 Dec 2026) ----------
-  // A numeral · B arc · C glow · D weeks; 'p' is the plain one. Picked from the TEST panel. The big header
-  // scrolls away and a slim bar (phase and date) slides in at the top, so both stay in view.
-  function headVariant() { var v = window.GL_BETA ? localStorage.getItem('hdrv') : null; return /^[abcdp]$/.test(v || '') ? v : 'a'; }
-  var ARC_FROM = -7, ARC_DAYS = G_WEEKS * 7 + 7;
-  function arcPos(dayI) { return Math.max(0, Math.min(100, (dayI - ARC_FROM) / ARC_DAYS * 100)); }
+  // ---------- Today's header (decision of 5 Dec 2026) ----------
+  // The phase as the hero: its name in big condensed capitals, cream to orange, over a giant outlined phase
+  // number; the week and the date on the camera row. It scrolls away and a slim bar (phase and date) slides in,
+  // so both stay in view.
   function todayHeadHtml(t, dt) {
-    var v = headVariant(), ph = dt.phase, no = phaseNo(ph), name = phaseShort(ph), ln = phaseLine(t, dt);
+    var ph = dt.phase, no = phaseNo(ph), name = phaseShort(ph), ln = phaseLine(t, dt);
     var end = ph.id === 'after' ? null : phaseEnd(ph), i = dayIdx(t), total = G_WEEKS * 7;
     var wk = i >= 0 && i < total ? weekNo(t) : null, date = esc(fmtDay(t));
     var wkTxt = i < 0 ? 'Starts in ' + (-i) + (i === -1 ? ' day' : ' days') : wk ? 'Week ' + wk + ' of ' + G_WEEKS : 'Plan complete';
-    var phTxt = no != null ? 'Phase ' + no + ' of 6' : 'After the plan';
-    var sub = esc(ln[0]) + (end ? ' · until ' + esc(fmtDay(end)) : '');
     var pp = ph.id !== 'pre' && ph.id !== 'after' ? Math.min(100, (dayDiff(phaseStart(ph), t) + 1) / (ph.to - ph.from + 1) * 100) : 0;
-    var bar = '<i class="dhx-bar"><u style="width:' + pp + '%"></u></i>';
-    var mini = '<div class="dh-mini" data-goplan="1"><b>' + esc(name) + '<i>' + (no != null ? ' · ' + no + '/6' : '') + '</i></b><span>' + date + '</span></div>';
-    if (v === 'p') {
-      return '<div class="vhead dh"><div class="dh-top"><span class="phs-k">' + (no != null ? 'Phase ' + no + '<i> of 6</i>' : 'Done') + '</span><span class="dh-date">' + date + '</span></div>' + phaseStripHtml(t, dt, headChip(t)) + '</div>';
-    }
-    var h = '';
-    if (v === 'a') {
-      h = '<div class="dhx dhA" data-goplan="1"><div class="dh-row"><span class="k">' + wkTxt + '</span><span class="dh-date">' + date + '</span></div>' +
-        '<b class="dhA-n" aria-hidden="true">' + (no != null ? '0' + no : '✓') + '</b>' +
-        '<span class="dhA-k">' + phTxt + '</span><h1>' + esc(name) + '</h1><p>' + sub + '</p>' + bar + '</div>';
-    } else if (v === 'b') {
-      var segs = phases().filter(function(q) { return q.id !== 'pre' && q.id !== 'after'; }), now = arcPos(i + 0.5);
-      var arcD = 'M16 182 A184 164 0 0 1 384 182';
-      var svg = '<svg class="dhB-svg" viewBox="0 0 400 206" aria-hidden="true">' +
-        segs.map(function(q) {
-          var a = arcPos(q.from), b = arcPos(q.to + 1);
-          return '<path d="' + arcD + '" pathLength="100" class="seg ' + q.kind + '" stroke-dasharray="' + Math.max(0.1, b - a - 0.7).toFixed(2) + ' 200" stroke-dashoffset="' + (-a).toFixed(2) + '"/>';
-        }).join('') +
-        (now > 0 ? '<path d="' + arcD + '" pathLength="100" class="prog" stroke-dasharray="' + now.toFixed(2) + ' 200"/>' : '') +
-        '<path d="' + arcD + '" class="dhB-p" fill="none" stroke="none" data-pos="' + now.toFixed(2) + '"/><circle class="dot" r="7" cx="16" cy="182"/>' +
-        '<text x="16" y="203">' + esc(fmtDate(addDays(gStart(), -7))) + '</text><text x="384" y="203" text-anchor="end">' + esc(fmtDate(gEnd())) + '</text></svg>';
-      h = '<div class="dhx dhB" data-goplan="1"><div class="dh-row"><span class="k"></span><span class="dh-date">' + date + '</span></div>' +
-        '<div class="dhB-arc">' + svg + '<div class="dhB-in"><span class="k">' + phTxt + '</span><h1>' + esc(name) + '</h1><span class="w">' + wkTxt + '</span></div></div>' +
-        '<p>' + sub + '</p></div>';
-    } else if (v === 'c') {
-      h = '<div class="dhx dhC" data-goplan="1"><div class="dh-row"><span class="k">' + phTxt + '</span><span class="dh-date">' + date + '</span></div>' +
-        '<h1>' + esc(name) + '</h1><div class="dhC-m"><b>' + wkTxt + '</b><span>' + sub + '</span></div>' + bar + '</div>';
-    } else {
-      var bars = '', lastM = '';
-      for (var k = 0; k <= G_WEEKS; k++) {
-        var ws = addDays(gStart(), (k - 1) * 7), we = addDays(ws, 6), q = phaseOn(ws) || ph;
-        var stt = we < t ? 'past' : ws <= t ? 'cur' : 'next', m = new Date(ws + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short' });
-        bars += '<i class="' + q.kind + ' ' + stt + '"' + (m !== lastM ? ' data-m="' + m + '"' : '') + '></i>';
-        lastM = m;
-      }
-      h = '<div class="dhx dhD" data-goplan="1"><div class="dh-row"><span class="k">' + phTxt + '</span><span class="dh-date">' + date + '</span></div>' +
-        '<div class="dhD-t"><h1>' + esc(name) + '</h1><div class="dhD-w"><b>' + (i < 0 ? -i : wk || '✓') + '</b><small>' + (i < 0 ? 'days to go' : wk ? 'week of ' + G_WEEKS : 'done') + '</small></div></div>' +
-        '<div class="dhD-bars">' + bars + '</div><p>' + sub + '</p></div>';
-    }
-    return h + mini;
-  }
-  // after render: the arc's dot at today's position
-  function placeArcDot(root) {
-    var p = root.querySelector('.dhB-p'), dot = root.querySelector('.dhB .dot');
-    if (!p || !dot || !p.getTotalLength) return;
-    var L = p.getTotalLength(), pt = p.getPointAtLength(L * parseFloat(p.getAttribute('data-pos')) / 100);
-    dot.setAttribute('cx', pt.x.toFixed(1)); dot.setAttribute('cy', pt.y.toFixed(1));
+    return '<div class="dhx" data-goplan="1"><div class="dh-row"><span class="k">' + wkTxt + '</span><span class="dh-date">' + date + '</span></div>' +
+      '<b class="dhx-n" aria-hidden="true">' + (no != null ? '0' + no : '✓') + '</b>' +
+      '<span class="dhx-k">' + (no != null ? 'Phase ' + no + ' of 6' : 'After the plan') + '</span><h1>' + esc(name) + '</h1>' +
+      '<p>' + esc(ln[0]) + (end ? ' · until ' + esc(fmtDay(end)) : '') + '</p><i class="dhx-bar"><u style="width:' + pp + '%"></u></i></div>' +
+      '<div class="dh-mini" data-goplan="1"><b>' + esc(name) + '<i>' + (no != null ? ' · ' + no + '/6' : '') + '</i></b><span>' + date + '</span></div>';
   }
   function renderToday() {
     var root = document.getElementById('view');
@@ -7627,7 +7507,6 @@
       items.map(function(it) { return dlRowHtml(t, it, itemState(it, now), !!(sel && sel.it === it)); }).join('') + '</div>';
     h += nextDateHtml(t);
     root.innerHTML = h;
-    placeArcDot(root);
     bindToday(root, t);
   }
   function bindToday(root, t) {
