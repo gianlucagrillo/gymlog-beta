@@ -59,7 +59,8 @@ FRAME = """<!doctype html><html><head><meta charset="utf-8"><title>Gym log - Pix
   document.getElementById('btn2').style.cssText += 'top:' + Math.round(H * .31) + 'px;height:' + Math.round(H * .12) + 'px';
   document.getElementById('info').textContent = 'Pixel 9 Pro · ' + W + ' × ' + H + ' · top ' + TOP;
   function fit() {
-    var s = Math.min(1, (innerHeight - 50) / (H + 18), (innerWidth - 20) / (W + 18));
+    // as big as the window allows (the proportions stay the phone's)
+    var s = Math.min((innerHeight - 50) / (H + 18), (innerWidth - 20) / (W + 18));
     document.getElementById('stage').style.transform = 'translate(-50%, -50%) translateY(-10px) scale(' + s + ')';
   }
   fit(); addEventListener('resize', fit);
