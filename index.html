@@ -91,7 +91,7 @@
         p = document.createElement('div');
         p.id = 'gl-beta-p';
         var copied = localStorage.getItem('gymlog-beta-copied');
-        p.innerHTML = '<b>Test version</b><p>Your real app and data are never touched here. Data copied ' + (copied ? new RD(copied).toLocaleString('en-GB') : 'not yet') + '.</p>' +
+        p.innerHTML = '<b>Test version</b><p>Your real app and data are never touched here. Data copied ' + (copied ? new RD(copied).toLocaleString('en-GB') : 'not yet') + '.<br>Screen ' + innerWidth + ' × ' + innerHeight + ' · ' + Math.round(devicePixelRatio * 1000) / 1000 + 'x · top ' + (getComputedStyle(document.documentElement).getPropertyValue('--app-top').trim() || '0px') + '</p>' +
           '<b>Clock</b><input type="datetime-local" id="gl-beta-t" value="' + local(RD.now() + off) + '">' +
           '<button id="gl-beta-set">Set time</button><button class="g" id="gl-beta-now">Real time</button>' +
           '<b style="margin-top:8px;">Data</b><button id="gl-beta-copy">Copy my real data again</button>' +
