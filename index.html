@@ -7128,14 +7128,16 @@
     if (lg.cw) return { done: lg.cw };
     var miss = dt.steps - (lg.st || 0) - 1500;
     if (!(lg.st > 0) || miss < 1100) return null;
-    return { min: Math.min(25, Math.max(10, Math.round(miss / 110 / 5) * 5)), st: lg.st, target: dt.steps };
+    return { min: Math.min(25, Math.max(10, Math.round(miss / 110 / 5) * 5)), st: lg.st, target: dt.steps, miss: miss };
   }
   function walkHtml(t) {
     var w = walkPlan(t);
     if (!w) return '';
     if (w.done) return '<p style="margin-top:10px;">Incline walk ✓ <b>' + w.done + ' min</b> — counted in today\'s burn.</p>';
     return '<div style="margin-top:12px;padding-top:12px;border-top:.5px solid var(--line);"><b style="font-weight:600;">Steps ' + fmtK(w.st) + ' / ' + fmtK(w.target) + '</b>' +
-      '<p style="margin:4px 0 10px;">Before you leave: <b>' + w.min + ' min incline walk</b> on the treadmill, 10% at 5 km/h. Hands off the rails, so the watch counts the steps.</p>' +
+      '<p style="margin:4px 0 10px;">Before you leave: <b>' + w.min + ' min incline walk</b> on the treadmill, 10% at 5 km/h. Hands off the rails, so the watch counts the steps.' +
+      // 25 minutes is the most it asks for: if that isn't enough, say how much is left for the evening
+      (w.miss > w.min * 110 + 300 ? ' That covers about ' + fmtK(Math.round(w.min * 110 / 50) * 50) + ' of the ' + fmtK(Math.round(w.miss / 50) * 50) + ' missing: walk the rest this evening.' : '') + '</p>' +
       '<button class="cta" data-walk="' + w.min + '">Start ' + w.min + ' min walk ' + ARROW + '</button></div>';
   }
   function logWalk(min) {
