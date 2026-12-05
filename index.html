@@ -1249,7 +1249,7 @@
   #gymlog .now-t { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0 2px; color: var(--t1); }
   #gymlog .now-b { margin-top: 8px; }
   #gymlog .nowc p { font-size: 14px; }
-  #gymlog .ntiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  #gymlog .ntiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   #gymlog .nt { position: relative; overflow: hidden; border-radius: 18px; padding: 10px 10px 11px; cursor: pointer; }
   #gymlog .nt small { display: block; font-size: 9.5px; color: var(--t3); letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
   #gymlog .nt b { display: block; font-size: 22px; font-weight: 300; letter-spacing: -.03em; margin-top: 4px; color: var(--t1); white-space: nowrap; }
@@ -7498,10 +7498,9 @@
     return pc.next ? fracL(pc.next.l) + ' L at ' + m2hm(pc.next.at) : 'of ' + dt.water;
   }
   function numTilesHtml(t, lg, dt) {
-    var tr = trendAt(t), st = lg.st || 0, wa = lg.wa || 0;
+    var st = lg.st || 0, wa = lg.wa || 0;
     return '<div class="ntiles">' +
-      '<div class="nt glass" data-dl-open="morning"><small>Weight</small><b>' + (lg.w > 0 ? lg.w : '—') + '</b><em>' + (lg.w > 0 && tr ? 'trend ' + round1(tr) : hcLinked('weight') ? 'waiting' : 'not yet') + '</em></div>' +
-      '<div class="nt glass" data-dl-open="morning"><small>Sleep</small><b>' + (lg.sl ? round1(lg.sl) + '<i>h</i>' : '—') + '</b><em>' + (lg.wk ? 'up ' + lg.wk : hcLinked('sleep') ? 'waiting' : 'not yet') + '</em></div>' +
+      // weight and sleep live in the weigh-in row and in Progress (Gianluca, 5 Dec 2026): steps and water stay
       '<div class="nt glass' + (st >= dt.steps ? ' ok' : '') + '"' + (hcLinked('steps') ? '' : ' data-steps-in="1"') + '><small>Steps</small><b>' + (st ? fmtK(st) : '—') + '</b><em>of ' + fmtK(dt.steps) + '</em><u style="width:' + Math.min(100, st / dt.steps * 100) + '%"></u></div>' +
       '<div class="nt glass' + (wa >= dt.water ? ' ok' : '') + '" data-water="0.5"><small>Water</small><b>' + wa + '<i>L</i></b><em>' + waterTileNote(t, wa, dt) + '</em><span class="nt-p" aria-hidden="true">+</span>' + (wa ? '<button class="nt-x" data-water-less="1" aria-label="Half a litre less">−</button>' : '') + '</div>' +
       '</div>';
