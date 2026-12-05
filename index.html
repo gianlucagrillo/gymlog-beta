@@ -7542,11 +7542,6 @@
     if (weeklyCheckHtml(t)) rows += '<div class="dl-row later" data-more="check"><span class="dl-t"></span><span class="dl-dot"></span><div class="dl-m"><b>Weekly check-in</b><small>Last week in numbers, this week\'s budget</small></div><span class="dl-chev">' + CHEV_R + '</span></div>';
     return rows ? '<div class="gcard glass dl news">' + rows + '</div>' : '';
   }
-  function nextDateHtml(t) {
-    var u = upcoming(addDays(t, 1))[0];
-    if (!u) return '';
-    return '<div class="gcard glass dl"><div class="dl-row later" data-goplan="1"><span class="dl-t">' + esc(fmtDate(u[0])) + '</span><span class="dl-dot"></span><div class="dl-m"><b>' + esc(u[1]) + '</b><small>' + esc(u[2] || 'Coming up') + '</small></div><span class="dl-chev">' + CHEV_R + '</span></div></div>';
-  }
   function openInfoSheet(title, html, foot) {
     var wrap = document.getElementById('sheet');
     wrap.innerHTML = '<div class="sheet-bg" data-close></div><div class="sheet"><div class="sheet-grab"></div><div class="ex-name">' + esc(title) + '</div>' +
@@ -7763,7 +7758,7 @@
     var planned = dt.phase.id !== 'pre' && dt.phase.id !== 'base' && !dt.sick && !dt.event && !dt.trip;
     h += '<div class="gcard glass dl"><h3>Your day' + (planned ? '<em>' + fmtK(planKcal(t)) + ' / ' + fmtK(dt.kcal) + ' kcal</em>' : '') + '</h3>' +
       items.map(function(it) { return dlRowHtml(t, it, itemState(it, now), !!(sel && sel.it === it)); }).join('') + '</div>';
-    h += nextDateHtml(t);
+    // the next date (Plan starts…) lives in Progress → Plan → Coming up (Gianluca, 6 Dec 2026)
     root.innerHTML = h;
     fitNowHero(root);
     bindToday(root, t);
