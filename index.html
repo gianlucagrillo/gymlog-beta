@@ -1216,6 +1216,14 @@
   #gymlog .tick svg { width: 13px; height: 13px; opacity: 0; }
   #gymlog .tick.on { background: var(--grad); box-shadow: none; } #gymlog .tick.on svg { opacity: 1; }
   #gymlog .tasks li.on > div { color: var(--t3); }
+  /* Morning: waiting for FitDays / Garmin (a slow pulse while the data hasn't arrived) */
+  #gymlog .gcard .wait { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 2px 0 6px; }
+  #gymlog .gcard .wait b { font-size: 21px; font-weight: 400; letter-spacing: -.02em; color: var(--t2); }
+  #gymlog .gcard .wait b::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok, #7FBF7F); margin-right: 10px; vertical-align: 3px; animation: gl-wait 1.8s ease-in-out infinite; }
+  #gymlog .gcard .wait span { font-size: 13px; color: var(--t3); }
+  #gymlog .gcard .wait-s { color: var(--t3); }
+  @keyframes gl-wait { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { #gymlog .gcard .wait b::before { animation: none; } }
   #gymlog .inrow { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
   #gymlog .inrow input { flex: 1; min-width: 0; padding: 11px 12px; font-size: 16px; }
   #gymlog .inrow .u { font-size: 12px; color: var(--t3); margin-left: -4px; }
@@ -6945,13 +6953,26 @@
       return '<li class="' + (on ? 'on' : '') + '"><button class="tick' + (on ? ' on' : '') + '" data-ready="' + r[0] + '" aria-label="Done">' + CHECK + '</button><div>' + esc(r[1]) + '<small>' + esc(r[2]) + '</small></div></li>';
     }).join('') + '</ul></div>';
   }
+  // Weight and sleep arrive on their own (FitDays and Garmin through Health Connect): until they do, the card
+  // waits instead of asking; 'Enter by hand' (or Change) opens the boxes for that day (Gianluca, 5 Dec 2026)
+  var mornHand = {};
+  function hcLinked(k) { return !!(goal.health && goal.health.on && (goal.health.granted || []).indexOf(k) >= 0); }
+  function lastWeighIn(t) {
+    for (var k = 1; k <= 14; k++) { var d = addDays(t, -k), x = gGet(d); if (x.w > 0) return { d: d, w: x.w }; }
+    return null;
+  }
   function morningCardHtml(t, lg, dt) {
+    var hand = mornHand[t] || {};
     var ph = dt.phase, prev = trendAt(addDays(t, -1)), h = '<div class="gcard glass"><h3>Morning<em>' + (lg.sick ? 'sick day' : '') + '</em></h3>';
     if (lg.w > 0) {
       var tr = trendAt(t), wk = slopeKgWeek(14, t);
       h += '<div class="big">' + lg.w + '<small>kg' + (lg.bf ? ' · ' + lg.bf + '% fat' : '') + (lg.auto && lg.auto.w ? ' · ' + esc(lg.wSrc || 'Health Connect') : '') + '</small></div>' +
         '<p>' + (lg.sick ? 'Not counted in the trend while you\'re sick.' : 'Trend <b>' + round1(tr) + ' kg</b>' + (wk != null ? ' · ' + (wk <= 0 ? '−' : '+') + Math.abs(round1(wk)) + ' kg a week' : '') + '.') +
         ' <button class="lnk" data-wedit="1">Change</button></p>';
+    } else if (hcLinked('weight') && !hand.w) {
+      var lw = lastWeighIn(t);
+      h += '<div class="wait"><b>Waiting for FitDays</b>' + (lw ? '<span>Last: ' + lw.w + ' kg ' + (lw.d === addDays(t, -1) ? 'yesterday' : fmtDay(lw.d)) + '</span>' : '') + '</div>' +
+        '<p>' + (ph.id === 'pre' ? 'Weigh in anyway: it gets you into the habit. ' : '') + 'After the bathroom, before eating or drinking, without clothes. <button class="lnk" data-hand="w">Enter by hand</button></p>';
     } else {
       h += '<p style="margin-top:0;">' + (ph.id === 'pre' ? 'Weigh in anyway: it gets you into the habit. ' : '') + 'After the bathroom, before eating or drinking, without clothes.</p>' +
         '<div class="inrow"><input type="number" inputmode="decimal" step="0.05" id="g-w" placeholder="' + (prev ? round1(prev) : 'kg') + '"><span class="u">kg</span>' +
@@ -6960,10 +6981,11 @@
     }
     var sl = lg.sl, slAuto = lg.auto && lg.auto.sl;
     var awk = lg.wn != null ? ' · awake ' + (lg.aw || 0) + ' min, ' + lg.wn + (lg.wn === 1 ? ' time' : ' times') : '';
-    h += '<p style="margin-top:14px;">Slept last night' + (sl ? ': <b>' + round1(sl) + ' h</b>' + (slAuto ? ' · from Garmin' + awk + (sl < 7 ? ' — short night: same wake-up time anyway, it resets the clock' : '') : '') : '') + '</p>' + (slAuto ? '' : '<div class="opts r5">' + [5, 6, 6.5, 7, 7.5, 8, 9].map(function(v) {
+    if (!sl && hcLinked('sleep') && !hand.sl) h += '<p style="margin-top:14px;">Slept last night: <span class="wait-s">waiting for Garmin</span> · <button class="lnk" data-hand="sl">Enter by hand</button></p>';
+    else h += '<p style="margin-top:14px;">Slept last night' + (sl ? ': <b>' + round1(sl) + ' h</b>' + (slAuto ? ' · from Garmin' + awk + (sl < 7 ? ' — short night: same wake-up time anyway, it resets the clock' : '') : '') : '') + '</p>' + (slAuto ? '' : '<div class="opts r5">' + [5, 6, 6.5, 7, 7.5, 8, 9].map(function(v) {
       return '<button class="' + (sl === v ? 'on' : '') + '" data-sleep="' + v + '">' + (v === 5 ? '≤5' : v === 9 ? '9+' : String(v).replace('.5', '½')) + '</button>';
-    }).join('') + '</div>') +
-      '<p style="margin-top:12px;"><button class="lnk" data-sick="1">' + (lg.sick ? 'I\'m better — undo sick day' : 'I\'m sick today') + '</button> · <button class="lnk" data-gobody="1">Upload scale report</button></p></div>';
+    }).join('') + '</div>');
+    h += '<p style="margin-top:12px;"><button class="lnk" data-sick="1">' + (lg.sick ? 'I\'m better — undo sick day' : 'I\'m sick today') + '</button> · <button class="lnk" data-gobody="1">Upload scale report</button></p></div>';
     return h;
   }
   function todaysWorkoutDay(t) {
@@ -7267,7 +7289,14 @@
       if (bf >= 3 && bf <= 60) gSet(t, 'bf', round1(bf));
       vib(10); render();
     });
-    on('[data-wedit]', function() { gSet(t, 'w', null); gSet(t, 'bf', null); render(); setTimeout(function() { var i = document.getElementById('g-w'); if (i) i.focus(); }, 50); });
+    on('[data-hand]', function(b) {
+      var k = b.getAttribute('data-hand');
+      mornHand[t] = mornHand[t] || {};
+      mornHand[t][k] = 1;
+      render();
+      if (k === 'w') setTimeout(function() { var i = document.getElementById('g-w'); if (i) i.focus(); }, 50);
+    });
+    on('[data-wedit]', function() { mornHand[t] = mornHand[t] || {}; mornHand[t].w = 1; gSet(t, 'w', null); gSet(t, 'bf', null); render(); setTimeout(function() { var i = document.getElementById('g-w'); if (i) i.focus(); }, 50); });
     on('[data-sleep]', function(b) { var v = parseFloat(b.getAttribute('data-sleep')); gSet(t, 'sl', gGet(t).sl === v ? null : v); render(); });
     on('[data-sick]', function() { gSet(t, 'sick', gGet(t).sick ? null : true); render(); });
     on('[data-gobody]', function() { view = 'strength'; progTab = 'body'; render(); window.scrollTo(0, 0); });
