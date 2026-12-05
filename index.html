@@ -3374,7 +3374,7 @@
     else if (progTab === 'body') h += bodyHtml();
     root.innerHTML = h + (progTab === 'balance' ? '<div id="balance-slot"></div>' : '');
     if (progTab === 'body') bindBody(root);
-    if (progTab === 'plan') bindPlan(root);
+    if (progTab === 'plan') { bindPlan(root); bindToday(root, todayStr()); }
     root.querySelectorAll('[data-ptab]').forEach(function(b) {
       b.addEventListener('click', function() { progTab = b.getAttribute('data-ptab'); render(); });
     });
@@ -7755,10 +7755,7 @@
     // gym time: the workout card fills the screen, and steps and water wait (Gianluca, 5 Dec 2026)
     var gym = !!(sel && sel.it.hero2);
     h += nowCardHtml(t, sel) + (gym ? '' : numTilesHtml(t, lg, dt)) + newsRowsHtml(t);
-    var planned = dt.phase.id !== 'pre' && dt.phase.id !== 'base' && !dt.sick && !dt.event && !dt.trip;
-    h += '<div class="gcard glass dl"><h3>Your day' + (planned ? '<em>' + fmtK(planKcal(t)) + ' / ' + fmtK(dt.kcal) + ' kcal</em>' : '') + '</h3>' +
-      items.map(function(it) { return dlRowHtml(t, it, itemState(it, now), !!(sel && sel.it === it)); }).join('') + '</div>';
-    // the next date (Plan starts…) lives in Progress → Plan → Coming up (Gianluca, 6 Dec 2026)
+    // the whole day and the next dates live in Progress → Plan (Gianluca, 6 Dec 2026): Today is what's on now
     root.innerHTML = h;
     fitNowHero(root);
     bindToday(root, t);
@@ -7922,10 +7919,17 @@
       after: 'Maintenance, then the next goal.'
     }[p.id] || '';
   }
+  // the day in time order (moved from Today, 6 Dec 2026): every item, ticks and details, nothing hidden
+  function yourDayHtml(t) {
+    var lg = gGet(t), dt = dayTargets(t), d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+    var planned = dt.phase.id !== 'pre' && dt.phase.id !== 'base' && !dt.sick && !dt.event && !dt.trip;
+    return '<div class="gcard glass dl"><h3>Your day' + (planned ? '<em>' + fmtK(planKcal(t)) + ' / ' + fmtK(dt.kcal) + ' kcal</em>' : '') + '</h3>' +
+      dayItems(t, lg, dt).map(function(it) { return dlRowHtml(t, it, itemState(it, now), false); }).join('') + '</div>';
+  }
   function planHtml() {
     var t = todayStr(), dt = dayTargets(t), tg = gTarget(), est = bfEstimate(t), w = trendAt(t);
     var st = trackStatus(t), pr = projection(), i = dayIdx(t);
-    var h = '<div class="gcard glass"><h3>The goal<em>' + fmtDay(gEnd()) + '</em></h3>' +
+    var h = yourDayHtml(t) + upcomingHtml(t) + '<div class="gcard glass"><h3>The goal<em>' + fmtDay(gEnd()) + '</em></h3>' +
       '<div class="big">' + tg.w + '<small>kg</small> · ' + tg.bf + '<small>% body fat</small></div>' +
       '<div class="kvs" style="margin-top:14px;">' +
         '<div>Trend weight<b>' + (w ? round1(w) + ' <small>kg</small>' : '—') + '</b></div>' +
@@ -7962,8 +7966,7 @@
       'If the main lifts are down 5% for two weeks, the plan adds food or takes volume off.</p></div>';
 
     if (review && review.date) h += '<div class="gcard glass"><h3>Latest review<em>Scout · ' + fmtDay(review.date) + '</em></h3><details class="more"><summary>' + esc(review.title || 'Read it') + '</summary><div>' + reviewHtml() + '</div></details></div>';
-    // moved here from Today (5 Dec 2026)
-    h += upcomingHtml(t) + tipHtml(t, dt);
+    h += tipHtml(t, dt);
 
     // today's numbers: this week's (or the first plan week's) weekday and weekend budgets
     var tr = dayTargets(nextOf(t, true)), rs = dayTargets(nextOf(t, false)), td = tdeeNow(t);
