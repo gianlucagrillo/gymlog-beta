@@ -1252,6 +1252,13 @@
   #gymlog .now-t { font-family: 'Barlow Condensed', sans-serif; font-size: 46px; font-weight: 700; letter-spacing: .005em; line-height: .88; text-transform: uppercase; margin: 10px 0 4px; color: #FB5607; }
   /* a confirmation: black on white, the title carries the orange (Gianluca, 5 Dec 2026) */
   #gymlog button.light, #gymlog button.cta { background: #FFFFFF; color: #0E0E0F; box-shadow: none; }
+  /* every main button follows it (Gianluca, 5 Dec 2026): black on white, short text; :where keeps the
+     ghost, danger and the custom controls (toggles, chips, icons) as they are */
+  :where(:root[data-theme="ocean"]) #gymlog button { background: #FFFFFF; color: #0E0E0F; box-shadow: none; }
+  :root[data-theme="ocean"] #gymlog .timer-bar #timer-stop, :root[data-theme="ocean"] #gymlog .timer-bar.done #timer-stop,
+  :root[data-theme="ocean"] #gymlog .tfull-actions button.stop, :root[data-theme="ocean"] #gymlog .tfull.done .tfull-actions button.stop { background: #FFFFFF; color: #0E0E0F; }
+  :root[data-theme="ocean"] #gymlog button.fin { background: #FFFFFF; color: #0E0E0F; border: none; }
+  :root[data-theme="ocean"] #gymlog button.fin .gtext { background: none; color: inherit; }
   #gymlog .now-b { margin-top: 8px; }
   #gymlog .nowc p { font-size: 14px; }
   /* the workout as the Now card: the Workout page's photo card, a bit shorter */
@@ -4327,7 +4334,7 @@
       : 'This is the last week of your training cycle.';
     return '<div class="banner glass"><b>Time for a deload week?</b>' +
       '<p>' + why + ' A lighter week — about 15% less weight, 3+ reps left on every set — usually gets progress moving again.</p>' +
-      '<div class="row2"><button data-deload="start">Start deload week</button><button class="ghost" data-deload="snooze">Not now</button></div></div>';
+      '<div class="row2"><button data-deload="start">Start deload</button><button class="ghost" data-deload="snooze">Not now</button></div></div>';
   }
 
   function sessionHtml(day, models, prog, sp) {
@@ -5620,7 +5627,7 @@
     var h = '<div class="g2">' +
       '<div class="gstat glass"><small>Bodyweight</small><b>' + (bw ? bw.v + '<span> kg</span>' : '—') + '</b><em>' + (bw ? sinceText('weight') || fmtDate(bw.date) : 'not logged yet') + '</em></div>' +
       '<div class="gstat glass"><small>V-taper</small><b>' + (ratio ? ratio.v.toFixed(2) : '—') + '</b><em>' + (ratio ? sinceText('ratio') || 'shoulders / waist, higher = wider V' : 'log shoulders and waist') + '</em></div></div>' +
-      '<button class="wide" data-measure="">Log measurements</button>';
+      '<button class="wide" data-measure="">Log</button>';
 
     var metrics = MEASURES.map(function(m) { return [m[0], m[1], m[2]]; }).concat([['ratio', 'V-taper (shoulders / waist)', '']]);
     var avail = metrics.filter(function(m) { return measureSeries(m[0]).length; });
@@ -5978,8 +5985,8 @@
           : hcOn() ? 'Connected · ' + (goal.health.granted || []).join(', ') + ' · synced ' + hcAgo() + (goal.health.err ? ' · error: ' + esc(goal.health.err) : '')
           : 'Through Health Connect: steps and sleep from Garmin, weight and body fat from FitDays') + '</small></div>' +
           (hcAvail() ? '<span class="v' + (hcOn() ? ' gtext' : '') + '">' + (hcOn() ? 'On' : 'Off') + '</span>' : '') + '</div>' +
-        (APP && !hcAvail() ? '<div class="sbody"><a class="btn-link" href="' + APK_URL + '"><button style="width:100%;pointer-events:none;">Download the update</button></a></div>' : '') +
-        (hcAvail() ? '<div class="sbody"><div style="display:flex;gap:8px;">' + (hcOn() ? '<button id="hc-sync" style="flex:1;">Sync now</button><button class="ghost" id="hc-perm" style="flex:1;">Permissions</button>' : '<button id="hc-perm" style="flex:1;">Connect</button>') + '</div></div>' : '') +
+        (APP && !hcAvail() ? '<div class="sbody"><a class="btn-link" href="' + APK_URL + '"><button style="width:100%;pointer-events:none;">Update</button></a></div>' : '') +
+        (hcAvail() ? '<div class="sbody"><div style="display:flex;gap:8px;">' + (hcOn() ? '<button id="hc-sync" style="flex:1;">Sync</button><button class="ghost" id="hc-perm" style="flex:1;">Permissions</button>' : '<button id="hc-perm" style="flex:1;">Connect</button>') + '</div></div>' : '') +
       '</div>' +
       '<div class="grp">Training · ' + esc(plan.name) + '</div>' +
       '<div class="glist glass">' +
@@ -6004,17 +6011,17 @@
       '<div class="grp">Data</div>' +
       '<div class="glist glass">' +
         (APP ? '<div class="srow">' + tile('down') + '<div class="m">Android app<small>' + (appBuild() ? 'Build ' + appBuild() : 'An older build') + (apkLatest ? ' · latest: build ' + apkLatest.build : '') + '</small></div><span class="v' + (apkOutdated() ? '' : ' gtext') + '">' + (apkOutdated() ? 'Update' : apkLatest ? 'Up to date' : '') + '</span></div>' +
-          (apkOutdated() ? '<div class="sbody"><a class="btn-link" href="' + APK_URL + '"><button style="width:100%;pointer-events:none;">Download the update</button></a><p class="hint" style="margin:8px 0 0;">Open the downloaded file and install it over this one: your data stays.</p></div>' : '') : '') +
+          (apkOutdated() ? '<div class="sbody"><a class="btn-link" href="' + APK_URL + '"><button style="width:100%;pointer-events:none;">Update</button></a><p class="hint" style="margin:8px 0 0;">Open the downloaded file and install it over this one: your data stays.</p></div>' : '') : '') +
         '<div class="srow tap" id="sync-row">' + tile('gh') + '<div class="m">GitHub sync<small>' + (syncOn() ? esc(sync.repo) : 'Off') + '</small></div><span class="v' + (syncOn() ? ' gtext' : '') + '">' + (syncOn() ? 'On' : 'Set up') + '</span>' + (syncOpen ? CHEV_D : CHEV_R) + '</div>' +
         (syncOpen ? '<div class="sbody">' +
           (syncOn()
-            ? '<p class="hint" id="sync-state" style="margin:0 0 10px;"></p><div style="display:flex;gap:8px;"><button id="sync-now" style="flex:1;">Sync now</button><button class="ghost" id="sync-off" style="flex:1;">Disconnect</button></div>' +
+            ? '<p class="hint" id="sync-state" style="margin:0 0 10px;"></p><div style="display:flex;gap:8px;"><button id="sync-now" style="flex:1;">Sync</button><button class="ghost" id="sync-off" style="flex:1;">Disconnect</button></div>' +
               (APP ? '' : '<p class="hint" style="margin:14px 0 8px;">Android app: install it, then open it from here — it receives this connection and loads all your data.</p>' +
                 '<div style="display:flex;gap:8px;"><a class="btn-link" href="' + APK_URL + '" style="flex:1;"><button class="ghost" style="width:100%;">Download app</button></a><a id="to-app" class="btn-link" href="' + appConnectUrl() + '" style="flex:1;"><button class="ghost" style="width:100%;pointer-events:none;">Open in the app</button></a></div>')
             : '<p class="hint" style="margin:0 0 10px;">Saves everything to a private repo after each workout and whenever you leave the app with unsaved changes.</p>' +
               '<input id="sync-repo" placeholder="owner/repo" value="gianlucagrillo/gymlog-data" autocapitalize="off" autocorrect="off" spellcheck="false">' +
               '<input id="sync-token" type="password" placeholder="Fine-grained token (github_pat_…)" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:8px;">' +
-              '<button id="sync-connect" style="width:100%;margin-top:10px;">Connect and sync</button><p class="hint" id="sync-state" style="margin:8px 0 0;"></p>') +
+              '<button id="sync-connect" style="width:100%;margin-top:10px;">Connect</button><p class="hint" id="sync-state" style="margin:8px 0 0;"></p>') +
         '</div>' : '') +
         '<div class="srow tap" id="do-export">' + tile('down') + '<div class="m">Export backup<small>' + backupTxt + '</small></div>' + CHEV_R + '</div>' +
         '<div class="srow tap" id="do-copy">' + tile('copy') + '<div class="m">Copy backup<small>To paste in a note or a message</small></div>' + CHEV_R + '</div>' +
@@ -6874,7 +6881,7 @@
       });
     }
     h += '<div class="nav2">' + (!first || last ? '<button class="ghost" id="wz-back">Back</button>' : '<button class="ghost" data-close>Later</button>') +
-      '<button id="wz-next">' + (last ? 'Save my plan' : nextShown(wzStep, 1) >= SETUP.length ? 'See my plan' : 'Next') + '</button></div></div>';
+      '<button id="wz-next">' + (last ? 'Save' : nextShown(wzStep, 1) >= SETUP.length ? 'See plan' : 'Next') + '</button></div></div>';
     wrap.innerHTML = h;
     wrap.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -8125,18 +8132,18 @@
     // an app that isn't the latest build: one banner, the download goes through the phone's browser
     if (apkOutdated()) return '<div class="banner glass"><b>New version of the app' + (apkLatest ? ' · build ' + apkLatest.build : '') + '</b>' +
       '<p>' + (!hcAvail() ? 'It links Garmin and FitDays. ' : 'Wake-up and bedtime from Garmin, and updates offered right here. ') + 'Tap, open the downloaded file and install it over this one — your data stays.</p>' +
-      '<div class="row2"><a class="btn-link" href="' + APK_URL + '" style="flex:1;"><button style="width:100%;pointer-events:none;">Download the update</button></a></div></div>';
+      '<div class="row2"><a class="btn-link" href="' + APK_URL + '" style="flex:1;"><button style="width:100%;pointer-events:none;">Update</button></a></div></div>';
     // an older Android app without Health Connect: offer the update
     if (APP && !hcAvail()) return '<div class="banner glass"><b>Update the app to link Garmin and FitDays</b>' +
       '<p>This version of the Android app can\'t read Health Connect yet. Install the new one over it — your data stays.</p>' +
-      '<div class="row2"><a class="btn-link" href="' + APK_URL + '" style="flex:1;"><button style="width:100%;pointer-events:none;">Download the update</button></a></div></div>';
+      '<div class="row2"><a class="btn-link" href="' + APK_URL + '" style="flex:1;"><button style="width:100%;pointer-events:none;">Update</button></a></div></div>';
     if (!hcAvail() || hcOn() || (goal.health && goal.health.dismissed)) return '';
     var st = hcStatus();
     if (st === 'none') return '';
     return '<div class="banner glass"><b>Link Garmin and FitDays</b>' +
       '<p>Steps and sleep from your Garmin, weight and body fat from FitDays — filled in every day on their own, through Android\'s Health Connect.</p>' +
       '<p style="margin-top:0;">First, once: in <b>Garmin Connect</b> → profile → Settings → Health Connect, allow steps, sleep and weight; in <b>FitDays</b> → Me → Health Connect (or Google Fit / Health), switch it on. Then:</p>' +
-      '<div class="row2"><button data-hc="connect">' + (st === 'update' ? 'Install Health Connect' : 'Connect') + '</button><button class="ghost" data-hc="later">Not now</button></div></div>';
+      '<div class="row2"><button data-hc="connect">' + (st === 'update' ? 'Install' : 'Connect') + '</button><button class="ghost" data-hc="later">Not now</button></div></div>';
   }
 
   // ---------- Android app updates ----------
