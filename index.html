@@ -714,6 +714,9 @@
   #gymlog .vhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin: 0 4px 0; }
   /* page titles (Progress, Settings, the routine) follow the titles rule: Barlow Condensed caps in orange (6 Dec 2026) */
   #gymlog .vhead .ttl { margin-top: 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 64px; line-height: .88; letter-spacing: .005em; text-transform: uppercase; color: #FB5607; }
+  /* the tabs' titles (Progress, Settings) sit exactly like Today's: same size, same height (6 Dec 2026) */
+  #gymlog .vhead.top .ttl { margin-top: 0; font-size: 84px; line-height: .86; }
+  html.in-app #gymlog .vhead.top { margin-top: calc(10px - max(8px, var(--sat))); }
   #gymlog .sech2 { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 6px 12px; font-size: 13px; color: var(--t2); font-weight: 500; }
   #gymlog .sech2 button { background: none; box-shadow: none; padding: 0; color: var(--t2); font-weight: 500; font-size: 12.5px; }
   #gymlog .ic16 { width: 16px; height: 16px; flex-shrink: 0; }
@@ -3291,7 +3294,7 @@
   var liftSel = null;      // movement key shown in the lifts chart
 
   function progressHead() {
-    return '<div class="vhead"><div><h1 class="ttl">Progress</h1></div></div>' +
+    return '<div class="vhead top"><div><h1 class="ttl">Progress</h1></div></div>' +
       '<div class="seg glass">' + [['plan', 'Plan'], ['overview', 'Training'], ['lifts', 'Lifts'], ['balance', 'Balance'], ['body', 'Body']].map(function(t) {
         return '<button class="' + (progTab === t[0] ? 'on' : '') + '" data-ptab="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>';
@@ -5981,7 +5984,7 @@
     var bd = daysSinceBackup();
     var backupTxt = bd == null ? 'Never exported' : bd === 0 ? 'Last export today' : 'Last export ' + bd + (bd === 1 ? ' day' : ' days') + ' ago';
     var tile = function(k) { return '<div class="tile">' + IC_S[k] + '</div>'; };
-    var h = '<div class="vhead"><div><h1 class="ttl">Settings</h1></div></div>' +
+    var h = '<div class="vhead top"><div><h1 class="ttl">Settings</h1></div></div>' +
       '<div class="grp">Training · ' + esc(plan.name) + '</div>' +
       '<div class="glist glass">' +
         '<div class="srow tap" id="set-routine">' + tile('cycle') + '<div class="m">Routine<small>' + routine.length + ' days · exercises, alternatives, supersets</small></div>' + CHEV_R + '</div>' +
