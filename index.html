@@ -5635,6 +5635,13 @@
         '<div class="chartbox glass">' + (chart || '<p class="hint" style="margin:0;">One more measurement and the trend shows up here. Every 1–2 weeks is plenty.</p>') + '</div>';
     }
 
+    // DEXA results (moved from Settings, 6 Dec 2026)
+    h += '<div class="sech2"><span>DEXA results</span><span>override the scale and tape for 8 weeks</span></div><div class="glist glass">' +
+      goal.dexa.slice().sort(function(a, b) { return b.date.localeCompare(a.date); }).map(function(x) {
+        return '<div class="srow"><div class="m">' + fmtDate(x.date) + '<small>DEXA</small></div><span class="v">' + x.bf + '% body fat</span></div>';
+      }).join('') +
+      '<div class="sbody"' + (goal.dexa.length ? '' : ' style="padding-top:16px;"') + '><div class="inrow" style="margin-top:0;"><input type="date" id="dx-date" value="' + todayStr() + '" style="flex:1.3;"><input type="number" inputmode="decimal" step="0.1" id="dx-bf" placeholder="fat %"><button class="ghost" id="dx-add">Add</button></div></div></div>';
+
     h += '<div class="sech2"><span>Scale reports</span><span>private repo only</span></div>';
     var reps = body.reports.slice().sort(function(a, b) { return String(b.at || b.date).localeCompare(String(a.at || a.date)); });
     if (reps.length) {
@@ -5687,6 +5694,14 @@
     });
     root.querySelectorAll('[data-report]').forEach(function(b) {
       b.addEventListener('click', function() { openReport(b.getAttribute('data-report')); });
+    });
+    var dx = document.getElementById('dx-add');
+    if (dx) dx.addEventListener('click', function() {
+      var d = document.getElementById('dx-date').value, bf = parseFloat(String(document.getElementById('dx-bf').value).replace(',', '.'));
+      if (!d || !(bf >= 3 && bf <= 50)) { alert('Enter the date and the body-fat % from the DEXA report.'); return; }
+      goal.dexa = goal.dexa.filter(function(x) { return x.date !== d; }).concat([{ date: d, bf: round1(bf) }]);
+      saveGoal();
+      render();
     });
     paintPhotos();
   }
@@ -5966,22 +5981,6 @@
     var backupTxt = bd == null ? 'Never exported' : bd === 0 ? 'Last export today' : 'Last export ' + bd + (bd === 1 ? ' day' : ' days') + ' ago';
     var tile = function(k) { return '<div class="tile">' + IC_S[k] + '</div>'; };
     var h = '<div class="vhead"><div><h1 class="ttl">Settings</h1></div></div>' +
-      '<div class="grp">Plan · ' + gTarget().w + ' kg · ' + gTarget().bf + '%</div>' +
-      '<div class="glist glass">' +
-        '<div class="srow tap" id="set-setup">' + tile('leaf') + '<div class="m">Plan setup<small>' + (setupDone() ? 'Your answers — change any of them' : 'Not finished') + '</small></div>' + CHEV_R + '</div>' +
-        '<div class="srow">' + tile('cycle') + '<div class="m">Route to the goal<small>Auto = decided ' + fmtDay(routeDecideDate()) + ' from your numbers</small></div></div>' +
-        '<div class="sbody"><div class="opts" style="margin-top:0;">' + [['auto', 'Auto'], ['original', '9% by spring'], ['balanced', '12%, then build']].map(function(o) {
-          return '<button class="' + ((goal.route || 'auto') === o[0] ? 'on' : '') + '" data-route="' + o[0] + '">' + o[1] + '</button>';
-        }).join('') + '</div></div>' +
-        '<div class="srow">' + tile('drop') + '<div class="m">DEXA results<small>' + (goal.dexa.length ? goal.dexa.map(function(x) { return fmtDate(x.date) + ': ' + x.bf + '%'; }).join(' · ') : 'Overrides the scale and tape for 8 weeks') + '</small></div></div>' +
-        '<div class="sbody"><div class="inrow" style="margin-top:0;"><input type="date" id="dx-date" value="' + todayStr() + '" style="flex:1.3;"><input type="number" inputmode="decimal" step="0.1" id="dx-bf" placeholder="fat %"><button class="ghost" id="dx-add">Add</button></div></div>' +
-        '<div class="srow">' + tile('cycle') + '<div class="m">Garmin &amp; FitDays<small>' + (APP && !hcAvail() ? 'Needs the new version of the Android app' : !hcAvail() ? 'In the Android app: steps, sleep, weight and body fat filled in on their own'
-          : hcOn() ? 'Connected · ' + (goal.health.granted || []).join(', ') + ' · synced ' + hcAgo() + (goal.health.err ? ' · error: ' + esc(goal.health.err) : '')
-          : 'Through Health Connect: steps and sleep from Garmin, weight and body fat from FitDays') + '</small></div>' +
-          (hcAvail() ? '<span class="v' + (hcOn() ? ' gtext' : '') + '">' + (hcOn() ? 'On' : 'Off') + '</span>' : '') + '</div>' +
-        (APP && !hcAvail() ? '<div class="sbody"><a class="btn-link" href="' + APK_URL + '"><button style="width:100%;pointer-events:none;">Update</button></a></div>' : '') +
-        (hcAvail() ? '<div class="sbody"><div style="display:flex;gap:8px;">' + (hcOn() ? '<button id="hc-sync" style="flex:1;">Sync</button><button class="ghost" id="hc-perm" style="flex:1;">Permissions</button>' : '<button id="hc-perm" style="flex:1;">Connect</button>') + '</div></div>' : '') +
-      '</div>' +
       '<div class="grp">Training · ' + esc(plan.name) + '</div>' +
       '<div class="glist glass">' +
         '<div class="srow tap" id="set-routine">' + tile('cycle') + '<div class="m">Routine<small>' + routine.length + ' days · exercises, alternatives, supersets</small></div>' + CHEV_R + '</div>' +
@@ -6006,6 +6005,12 @@
       '<div class="glist glass">' +
         (APP ? '<div class="srow">' + tile('down') + '<div class="m">Android app<small>' + (appBuild() ? 'Build ' + appBuild() : 'An older build') + (apkLatest ? ' · latest: build ' + apkLatest.build : '') + '</small></div><span class="v' + (apkOutdated() ? '' : ' gtext') + '">' + (apkOutdated() ? 'Update' : apkLatest ? 'Up to date' : '') + '</span></div>' +
           (apkOutdated() ? '<div class="sbody"><a class="btn-link" href="' + APK_URL + '"><button style="width:100%;pointer-events:none;">Update</button></a><p class="hint" style="margin:8px 0 0;">Open the downloaded file and install it over this one: your data stays.</p></div>' : '') : '') +
+        '<div class="srow">' + tile('cycle') + '<div class="m">Garmin &amp; FitDays<small>' + (APP && !hcAvail() ? 'Needs the new version of the Android app' : !hcAvail() ? 'In the Android app: steps, sleep, weight and body fat filled in on their own'
+          : hcOn() ? 'Connected · ' + (goal.health.granted || []).join(', ') + ' · synced ' + hcAgo() + (goal.health.err ? ' · error: ' + esc(goal.health.err) : '')
+          : 'Through Health Connect: steps and sleep from Garmin, weight and body fat from FitDays') + '</small></div>' +
+          (hcAvail() ? '<span class="v' + (hcOn() ? ' gtext' : '') + '">' + (hcOn() ? 'On' : 'Off') + '</span>' : '') + '</div>' +
+        (APP && !hcAvail() ? '<div class="sbody"><a class="btn-link" href="' + APK_URL + '"><button style="width:100%;pointer-events:none;">Update</button></a></div>' : '') +
+        (hcAvail() ? '<div class="sbody"><div style="display:flex;gap:8px;">' + (hcOn() ? '<button id="hc-sync" style="flex:1;">Sync</button><button class="ghost" id="hc-perm" style="flex:1;">Permissions</button>' : '<button id="hc-perm" style="flex:1;">Connect</button>') + '</div></div>' : '') +
         '<div class="srow tap" id="sync-row">' + tile('gh') + '<div class="m">GitHub sync<small>' + (syncOn() ? esc(sync.repo) : 'Off') + '</small></div><span class="v' + (syncOn() ? ' gtext' : '') + '">' + (syncOn() ? 'On' : 'Set up') + '</span>' + (syncOpen ? CHEV_D : CHEV_R) + '</div>' +
         (syncOpen ? '<div class="sbody">' +
           (syncOn()
@@ -6041,26 +6046,10 @@
     }
     document.getElementById('cycle-start').addEventListener('change', saveCycle);
     document.getElementById('cycle-weeks').addEventListener('change', saveCycle);
-    document.getElementById('set-setup').addEventListener('click', function() { openSetup(0); });
     var hcs = document.getElementById('hc-sync'), hcp = document.getElementById('hc-perm');
     if (hcs) hcs.addEventListener('click', function() { healthSync(true); setTimeout(renderData, 2500); });
     if (hcp) hcp.addEventListener('click', healthConnect);
     document.getElementById('set-routine').addEventListener('click', function() { view = 'edit'; render(); window.scrollTo(0, 0); });
-    root.querySelectorAll('[data-route]').forEach(function(b) {
-      b.addEventListener('click', function() {
-        var r = b.getAttribute('data-route');
-        if (r === 'auto') delete goal.route; else goal.route = r;
-        saveGoal();
-        renderData();
-      });
-    });
-    document.getElementById('dx-add').addEventListener('click', function() {
-      var d = document.getElementById('dx-date').value, bf = parseFloat(String(document.getElementById('dx-bf').value).replace(',', '.'));
-      if (!d || !(bf >= 3 && bf <= 50)) { alert('Enter the date and the body-fat % from the DEXA report.'); return; }
-      goal.dexa = goal.dexa.filter(function(x) { return x.date !== d; }).concat([{ date: d, bf: round1(bf) }]);
-      saveGoal();
-      renderData();
-    });
     root.querySelectorAll('[data-rd]').forEach(function(b) {
       b.addEventListener('click', function() {
         var d = parseInt(b.getAttribute('data-rd'), 10), cur = restDaysOf(plan).slice(), at = cur.indexOf(d);
@@ -7004,7 +6993,7 @@
         }).join('') +
         '<tr><td>Flex days planned</td><td>' + evList().filter(function(e) { return e.big; }).length + '</td></tr>' +
         '<tr><td>Route decision</td><td>' + fmtDay(routeDecideDate()) + '</td></tr>' +
-      '</table><p class="why" style="margin-top:12px;">Change any answer later in Settings → Plan setup.</p>';
+      '</table><p class="why" style="margin-top:12px;">Change any answer later in Progress → Plan → Plan setup.</p>';
   }
 
   // ---------- Today ----------
@@ -7954,8 +7943,12 @@
         '<div>Status<b>' + (st ? '<span class="status' + (st.cls === 'behind' ? ' warn' : '') + '">' + (st.cls === 'ok' ? 'On track' : st.cls === 'ahead' ? 'Ahead' : 'Behind') + '</span>' : '<span class="status mute">' + (i < 7 ? 'From week 2' : 'Needs weigh-ins') + '</span>') + '</b></div>' +
       '</div>' +
       '<p>Route: <b>' + (gRoute() === 'original' ? '9% by spring, then build toward ' + tg.w + ' kg' : gRoute() === 'balanced' ? '~12% by spring, then a slow build' : 'decided ' + fmtDay(routeDecideDate())) + '</b>' +
-      (!goal.route && routeMemo && gRoute() !== 'auto' ? ' — chosen on ' + fmtDate(routeDecideDate()) + ' from an estimated ' + round1(routeMemo.bf) + '% (change it in Settings)' : '') + '. ' +
-      (gRoute() === 'auto' ? 'If your numbers by then say you started around 15% or lower, the plan goes for 9% directly; otherwise it stops at ~12% and builds muscle first.' : '') + '</p></div>';
+      (!goal.route && routeMemo && gRoute() !== 'auto' ? ' — chosen on ' + fmtDate(routeDecideDate()) + ' from an estimated ' + round1(routeMemo.bf) + '%' : '') + '. ' +
+      (gRoute() === 'auto' ? 'If your numbers by then say you started around 15% or lower, the plan goes for 9% directly; otherwise it stops at ~12% and builds muscle first.' : '') + '</p>' +
+      // the route is chosen here (moved from Settings, 6 Dec 2026)
+      '<div class="opts">' + [['auto', 'Auto'], ['original', '9% by spring'], ['balanced', '12%, then build']].map(function(o) {
+        return '<button class="' + ((goal.route || 'auto') === o[0] ? 'on' : '') + '" data-route="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div></div>';
 
     // timeline
     var total = G_WEEKS * 7 + 7, segs = phases().filter(function(p) { return p.id !== 'pre' && p.id !== 'after'; });
@@ -8028,6 +8021,8 @@
     h += '<div class="gcard glass"><h3>Dates<em>' + evs.length + ' planned</em></h3>' + (evs.length ? '<ul class="tasks">' + evs.map(function(e) {
       return '<li><div><b style="font-weight:600;">' + esc(e.label) + '</b> <span style="color:var(--t3);font-size:12px;">· ' + evDate(e) + '</span><small>' + (e.kind === 'trip' ? 'Maintenance days: no deficit, keep walking, protein at every meal.' : e.big ? 'Flex day: maintenance +400 kcal; the rest of the week gives back a little.' : '') + '</small></div></li>';
     }).join('') + '</ul>' : '<p style="margin-top:0;">No dates yet.</p>') + '<p><button class="lnk" data-setup-step="8">Add or change dates</button></p></div>';
+    // your setup answers (moved from Settings, 6 Dec 2026)
+    h += '<div class="glist glass" style="margin-top:12px;"><div class="srow tap" data-setup-step="0"><div class="tile">' + IC_S.leaf + '</div><div class="m">Plan setup<small>' + (setupDone() ? 'Your answers — change any of them' : 'Not finished') + '</small></div>' + CHEV_R + '</div></div>';
     return h;
   }
   // next training day / rest day from d (for "your numbers")
@@ -8038,6 +8033,14 @@
   }
   function bindPlan(root) {
     root.querySelectorAll('[data-setup-step]').forEach(function(b) { b.addEventListener('click', function() { openSetup(parseInt(b.getAttribute('data-setup-step'), 10)); }); });
+    root.querySelectorAll('[data-route]').forEach(function(b) {
+      b.addEventListener('click', function() {
+        var r = b.getAttribute('data-route');
+        if (r === 'auto') delete goal.route; else goal.route = r;
+        saveGoal();
+        render();
+      });
+    });
   }
 
   // ---------- Health Connect (Android app): steps and sleep from Garmin, weight and body fat from FitDays ----------
