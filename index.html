@@ -3294,7 +3294,8 @@
   var liftSel = null;      // movement key shown in the lifts chart
 
   function progressHead() {
-    return '<div class="vhead top"><div><h1 class="ttl">Progress</h1></div></div>' +
+    // two short lines like Today's, so the first stops before the camera hole (6 Dec 2026)
+    return '<div class="vhead top"><div><h1 class="ttl">So<br>far</h1></div></div>' +
       '<div class="seg glass">' + [['plan', 'Plan'], ['overview', 'Training'], ['lifts', 'Lifts'], ['balance', 'Balance'], ['body', 'Body']].map(function(t) {
         return '<button class="' + (progTab === t[0] ? 'on' : '') + '" data-ptab="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>';
@@ -5984,7 +5985,7 @@
     var bd = daysSinceBackup();
     var backupTxt = bd == null ? 'Never exported' : bd === 0 ? 'Last export today' : 'Last export ' + bd + (bd === 1 ? ' day' : ' days') + ' ago';
     var tile = function(k) { return '<div class="tile">' + IC_S[k] + '</div>'; };
-    var h = '<div class="vhead top"><div><h1 class="ttl">Settings</h1></div></div>' +
+    var h = '<div class="vhead top"><div><h1 class="ttl">The<br>setup</h1></div></div>' +
       '<div class="grp">Training · ' + esc(plan.name) + '</div>' +
       '<div class="glist glass">' +
         '<div class="srow tap" id="set-routine">' + tile('cycle') + '<div class="m">Routine<small>' + routine.length + ' days · exercises, alternatives, supersets</small></div>' + CHEV_R + '</div>' +
