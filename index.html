@@ -1281,16 +1281,21 @@
     color: #FB5607; white-space: nowrap; }
   #gymlog .hero2.nowhero .cta { margin-top: auto; }
   #gymlog .ntiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-  #gymlog .nt { position: relative; overflow: hidden; border-radius: 18px; padding: 10px 10px 11px; cursor: pointer; }
-  #gymlog .nt small { display: block; font-size: 9.5px; color: var(--t3); letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
-  #gymlog .nt b { display: block; font-size: 22px; font-weight: 300; letter-spacing: -.03em; margin-top: 4px; color: var(--t1); white-space: nowrap; }
-  #gymlog .nt b i { font-style: normal; font-size: 12px; color: var(--t3); margin-left: 2px; letter-spacing: 0; }
-  #gymlog .nt em { display: block; font-style: normal; font-size: 11px; color: var(--t3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #gymlog .nt.ok b { color: var(--ok, #7FBF7F); }
-  #gymlog .nt > u { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--ok, #7FBF7F); border-radius: 0 2px 2px 0; }
-  #gymlog .nt-p, #gymlog .nt-x { position: absolute; right: 7px; width: 22px; height: 22px; padding: 0; border-radius: 50%; font-size: 15px; line-height: 22px; text-align: center; box-shadow: none; font-weight: 500; }
-  #gymlog .nt-p { top: 7px; background: rgba(var(--acc-rgb), .18); color: var(--acc); }
-  #gymlog .nt-x { bottom: 9px; background: var(--field); color: var(--t2); }
+  /* steps and water (6 Dec 2026): labels like the cards', the numbers in the display type, a plain bar each,
+     the + in the buttons rule (white, black sign); the bar turns orange when the day's target is reached */
+  #gymlog .nt { position: relative; overflow: hidden; border-radius: 18px; padding: 14px 14px 13px; cursor: pointer; }
+  #gymlog .nt small { display: block; font-size: 10.5px; color: var(--t3); letter-spacing: .12em; text-transform: uppercase; font-weight: 500; }
+  #gymlog .nt b { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 40px; font-weight: 700; line-height: .9; letter-spacing: .005em; margin-top: 8px; color: var(--t1); white-space: nowrap; }
+  #gymlog .nt b i { font-family: var(--f); font-style: normal; font-size: 13px; font-weight: 500; color: var(--t3); margin-left: 4px; letter-spacing: 0; }
+  #gymlog .nt .nt-bar { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); margin-top: 11px; overflow: hidden; }
+  #gymlog .nt .nt-bar u { display: block; height: 100%; background: #FFFFFF; border-radius: 3px; }
+  #gymlog .nt.ok .nt-bar u { background: #FB5607; }
+  #gymlog .nt em { display: block; font-style: normal; font-size: 12px; color: var(--t3); margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gymlog .nt b.sm { font-size: 34px; }
+  #gymlog .nt-btns { position: absolute; right: 12px; top: 28px; display: flex; gap: 8px; }
+  #gymlog .nt-p, #gymlog .nt-x { display: block; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 24px; line-height: 44px; text-align: center; box-shadow: none; font-weight: 500; }
+  #gymlog .nt-p { background: #FFFFFF; color: #0E0E0F; }
+  #gymlog button.nt-x { background: var(--field); color: var(--t1); }
   #gymlog .nt em .wbh { color: var(--acc); font-style: normal; }
   #gymlog .dl { padding: 4px 16px; }
   #gymlog .dl > h3 { margin: 12px 0 0; }
@@ -7527,12 +7532,14 @@
     if (pc.behind >= .5) return '<span class="wbh">' + fracL(Math.round(pc.behind * 4) / 4) + ' L behind</span>';
     return pc.next ? fracL(pc.next.l) + ' L at ' + m2hm(pc.next.at) : 'of ' + dt.water;
   }
+  function ntBar(f) { return '<span class="nt-bar"><u style="width:' + Math.max(0, Math.min(100, (f || 0) * 100)) + '%"></u></span>'; }
   function numTilesHtml(t, lg, dt) {
     var st = lg.st || 0, wa = lg.wa || 0;
     return '<div class="ntiles">' +
       // weight and sleep live in the weigh-in row and in Progress (Gianluca, 5 Dec 2026): steps and water stay
-      '<div class="nt glass' + (st >= dt.steps ? ' ok' : '') + '"' + (hcLinked('steps') ? '' : ' data-steps-in="1"') + '><small>Steps</small><b>' + (st ? fmtK(st) : '—') + '</b><em>of ' + fmtK(dt.steps) + '</em><u style="width:' + Math.min(100, st / dt.steps * 100) + '%"></u></div>' +
-      '<div class="nt glass' + (wa >= dt.water ? ' ok' : '') + '" data-water="0.5"><small>Water</small><b>' + wa + '<i>L</i></b><em>' + waterTileNote(t, wa, dt) + '</em><span class="nt-p" aria-hidden="true">+</span>' + (wa ? '<button class="nt-x" data-water-less="1" aria-label="Half a litre less">−</button>' : '') + '</div>' +
+      '<div class="nt glass' + (st >= dt.steps ? ' ok' : '') + '"' + (hcLinked('steps') ? '' : ' data-steps-in="1"') + '><small>Steps</small><b>' + (st ? fmtK(st) : '—') + '</b>' + ntBar(st / dt.steps) + '<em>of ' + fmtK(dt.steps) + '</em></div>' +
+      '<div class="nt glass' + (wa >= dt.water ? ' ok' : '') + '" data-water="0.5"><small>Water</small><b' + (String(wa).length > 3 ? ' class="sm"' : '') + '>' + wa + '<i>L</i></b>' + ntBar(wa / dt.water) + '<em>' + waterTileNote(t, wa, dt) + '</em>' +
+        '<span class="nt-btns">' + (wa ? '<button class="nt-x" data-water-less="1" aria-label="Half a litre less">−</button>' : '') + '<span class="nt-p" aria-hidden="true">+</span></span></div>' +
       '</div>';
   }
   function dlRowHtml(t, it, st, isHero) {
