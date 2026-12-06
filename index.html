@@ -936,7 +936,7 @@
   #gymlog .tfull-close { background: none; box-shadow: none; color: var(--t2); }
 
   /* floating tab bar */
-  #gymlog .bottom-nav { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); width: 244px; padding: 5px; border-radius: 30px;
+  #gymlog .bottom-nav { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); width: 186px; padding: 5px; border-radius: 30px;
     background: var(--glass2); backdrop-filter: blur(30px) saturate(170%); -webkit-backdrop-filter: blur(30px) saturate(170%); border: .5px solid var(--edge); box-shadow: inset 0 .5px 0 var(--hi), 0 18px 36px -12px rgba(0,0,0,.7); }
   #gymlog .bottom-nav-inner { gap: 2px; }
   #gymlog .nav-btn { height: 48px; padding: 0; border-radius: 24px; background: transparent; color: var(--t3); box-shadow: none; font-size: 0; gap: 0; justify-content: center; }
@@ -1481,9 +1481,6 @@
     <div class="bottom-nav-inner">
       <button class="nav-btn" id="nav-today" aria-label="Today">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
-      </button>
-      <button class="nav-btn" id="nav-log" aria-label="Workout">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
       </button>
       <button class="nav-btn" id="nav-strength" aria-label="Progress">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
@@ -3678,8 +3675,9 @@
 
   // ---------- render ----------
   function render() {
-    document.getElementById('nav-today').classList.toggle('active', view === 'today');
-    document.getElementById('nav-log').classList.toggle('active', view === 'log');
+    // no Workout tab (Gianluca, 6 Dec 2026): the plan picks the workout, Today's card opens it, and leaving it goes back to Today
+    if (view === 'log' && !inSession) view = 'today';
+    document.getElementById('nav-today').classList.toggle('active', view === 'today' || view === 'log');
     document.getElementById('nav-strength').classList.toggle('active', view === 'strength');
     document.getElementById('nav-data').classList.toggle('active', view === 'data' || view === 'edit');
     var app = document.getElementById('gymlog');
@@ -7129,9 +7127,8 @@
       var mk = !trained && makeUpDay(t);
       if (mk) return h + '<div class="pt" style="font-size:19px;font-weight:700;">Make-up day: ' + esc(mk.label) + '</div>' +
         '<p>You missed it this week and the training days left can\'t fit it. If you can, do it today' + (mk.id === 'ua' || mk.id === 'ub' ? ': upper days are the ones that keep the muscle you want.' : '; otherwise it simply drops this week.') + '</p>' +
-        '<button class="cta" data-gotrain="1">Do it today</button></div>';
-      return h + '<div class="pt" style="font-size:19px;font-weight:700;">Rest day</div><p>Recovery is where the muscle is kept. Walk instead: <b>' + fmtK(dt.steps) + ' steps</b> — a 30–45 minute walk covers most of it. 10 minutes of stretching if you feel stiff.</p>' +
-        '<p><button class="lnk" data-gotrain="1">Train anyway</button></p></div>';
+        '<button class="cta" data-train-start="' + esc(mk.id) + '">Do it today</button></div>';
+      return h + '<div class="pt" style="font-size:19px;font-weight:700;">Rest day</div><p>Recovery is where the muscle is kept. Walk instead: <b>' + fmtK(dt.steps) + ' steps</b> — a 30–45 minute walk covers most of it. 10 minutes of stretching if you feel stiff.</p></div>';
     }
     var prog = dayProgress(day), sp = setProgress(day), done = prog.total && prog.done >= prog.total;
     var note = dt.phase.id === 'pre' || dt.phase.id === 'base' ? 'First session after being sick: stop 2–3 reps short of the coach\'s targets.'
@@ -7140,7 +7137,7 @@
     h += '<div class="pt" style="font-size:22px;font-weight:700;">' + esc(day.label) + (done ? ' ✓' : '') + '</div>' +
       '<p style="margin-top:2px;">' + day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (trainTime() ? ' · ' + esc(trainTime()) : '') + '</p>' +
       '<p>' + esc(note) + '</p>' +
-      '<button class="cta" data-gotrain="1">' + (done ? 'View' : trained || prog.started ? 'Continue' : 'Open') + '</button>' +
+      (done ? '<button class="cta" data-train-sum="' + esc(day.id) + '">View</button>' : '<button class="cta" data-train-start="' + esc(day.id) + '">' + (trained || prog.started ? 'Continue' : 'Start') + '</button>') +
       (done ? walkHtml(t) : '') + '</div>';
     return h;
   }
@@ -7880,7 +7877,7 @@
       if (next) { listScroll = 0; inSession = true; focusKey = next.id; }
       render(); window.scrollTo(0, 0);
     });
-    on('[data-gotrain]', function() { view = 'log'; activeDay = pickStartDay(); render(); window.scrollTo(0, 0); });
+    on('[data-train-sum]', function(b) { var d = routine.find(function(x) { return x.id === b.getAttribute('data-train-sum'); }); if (d) showSummary(effDay(d)); });
     on('[data-walk]', function(b) { startWalk(parseInt(b.getAttribute('data-walk'), 10)); });
     on('[data-review-seen]', function() { prefs.reviewSeen = review && review.date; savePrefs(); render(); });
     on('[data-water]', function(b) { var v = Math.max(0, Math.round(((gGet(t).wa || 0) + parseFloat(b.getAttribute('data-water'))) * 4) / 4); gSet(t, 'wa', v || null); render(); });
@@ -8361,7 +8358,6 @@
   })();
 
   document.getElementById('nav-today').addEventListener('click', function() { view = 'today'; render(); window.scrollTo(0, 0); });
-  document.getElementById('nav-log').addEventListener('click', function() { view = 'log'; render(); window.scrollTo(0, 0); });
   document.getElementById('nav-strength').addEventListener('click', function() { view = 'strength'; render(); window.scrollTo(0, 0); });
   document.getElementById('nav-data').addEventListener('click', function() { view = 'data'; render(); window.scrollTo(0, 0); });
   document.getElementById('backup-note').addEventListener('click', function() { view = 'data'; render(); });
