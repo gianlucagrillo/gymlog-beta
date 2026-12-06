@@ -6042,7 +6042,8 @@
         (APP ? '<div class="srow">' + tile('down') + '<div class="m">Android app<small>' + (appBuild() ? 'Build ' + appBuild() : 'An older build') + (apkLatest ? ' · latest: build ' + apkLatest.build : '') + '</small></div><span class="v' + (apkOutdated() ? '' : ' gtext') + '">' + (apkOutdated() ? 'Update' : apkLatest ? 'Up to date' : '') + '</span></div>' +
           (apkOutdated() ? '<div class="sbody"><a class="btn-link" href="' + APK_URL + '"><button style="width:100%;pointer-events:none;">Update</button></a><p class="hint" style="margin:8px 0 0;">Open the downloaded file and install it over this one: your data stays.</p></div>' : '') : '') +
         '<div class="srow">' + tile('cycle') + '<div class="m">Garmin &amp; FitDays<small>' + (APP && !hcAvail() ? 'Needs the new version of the Android app' : !hcAvail() ? 'In the Android app: steps, sleep, weight and body fat filled in on their own'
-          : hcOn() ? 'Connected · ' + (goal.health.granted || []).join(', ') + ' · synced ' + hcAgo() + (goal.health.err ? ' · error: ' + esc(goal.health.err) : '')
+          : hcOn() ? 'Connected · ' + (goal.health.granted || []).join(', ') + ' · synced ' + hcAgo() + (goal.health.err ? ' · error: ' + esc(goal.health.err) : '') +
+            (goal.health.stBy ? '<br>Steps today: ' + Object.keys(goal.health.stBy).map(function(k) { return esc(stepSrcName(k)) + ' ' + fmtK(goal.health.stBy[k]); }).join(' · ') : '')
           : 'Through Health Connect: steps and sleep from Garmin, weight and body fat from FitDays') + '</small></div>' +
           (hcAvail() ? '<span class="v' + (hcOn() ? ' gtext' : '') + '">' + (hcOn() ? 'On' : 'Off') + '</span>' : '') + '</div>' +
         (APP && !hcAvail() ? '<div class="sbody"><a class="btn-link" href="' + APK_URL + '"><button style="width:100%;pointer-events:none;">Update</button></a></div>' : '') +
@@ -8088,7 +8089,12 @@
   function hcStatus() { try { return APP.healthStatus(); } catch (e) { return 'none'; } }
   function hcOn() { return hcAvail() && !!(goal.health && goal.health.on); }
   function hcHas(k) { return hcOn() && (goal.health.granted || []).indexOf(k) >= 0; }
-  function srcName(pkg) { pkg = String(pkg || ''); return /garmin/i.test(pkg) ? 'Garmin' : /fitdays|icomon/i.test(pkg) ? 'FitDays' : pkg ? 'Health Connect' : ''; }
+  function srcName(pkg) { pkg = String(pkg || ''); return /garmin/i.test(pkg) ? 'Garmin' : /fitdays|icomon/i.test(pkg) ? 'FitDays' : !pkg ? '' : stepSrcName(pkg); }
+  // where steps came from (APK build 17): the phone itself, Fitbit, Google Fit…
+  function stepSrcName(pkg) {
+    return /garmin/i.test(pkg) ? 'Garmin' : /fitbit/i.test(pkg) ? 'Fitbit' : /apps\.fitness/i.test(pkg) ? 'Google Fit' : /samsung/i.test(pkg) ? 'Samsung Health' :
+      /healthdata|healthconnect|^android$/i.test(pkg) ? 'Phone' : pkg.split('.').pop();
+  }
   var hcLastRead = 0, hcLastWide = 0, HC_FULL = 2;   // 2: bedtime and wake-up times
   // the APK build is part of it: a new build may read fields the old one couldn't
   function hcFullKey() { return HC_FULL + '.' + (appBuild() || 0); }
@@ -8144,6 +8150,7 @@
         auto[k] = 1;
       });
       if (h.wSrc && auto.w) x.wSrc = srcName(h.wSrc);
+      if (d === todayStr()) goal.health.stBy = h.stBy || null;
       // bedtime and wake-up of the main sleep (HH:mm), for the sleep targets
       ['bd', 'wk'].forEach(function(k) { if (h[k] && /^\d\d:\d\d$/.test(h[k])) { if (x[k] !== h[k]) changed++; x[k] = h[k]; auto[k] = 1; } });
       // night awakenings (APK build 7): minutes awake inside the main sleep and how many times
