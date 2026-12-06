@@ -8064,14 +8064,21 @@
   function hcOn() { return hcAvail() && !!(goal.health && goal.health.on); }
   function hcHas(k) { return hcOn() && (goal.health.granted || []).indexOf(k) >= 0; }
   function srcName(pkg) { pkg = String(pkg || ''); return /garmin/i.test(pkg) ? 'Garmin' : /fitdays|icomon/i.test(pkg) ? 'FitDays' : pkg ? 'Health Connect' : ''; }
-  var hcLastRead = 0, HC_FULL = 2;   // 2: bedtime and wake-up times
+  var hcLastRead = 0, hcLastWide = 0, HC_FULL = 2;   // 2: bedtime and wake-up times
   // the APK build is part of it: a new build may read fields the old one couldn't
   function hcFullKey() { return HC_FULL + '.' + (appBuild() || 0); }
+  // Steps change all day (6 Dec 2026): today alone is read whenever the app comes back and every minute while it's
+  // open. The last days (Garmin's late syncs, last night's sleep, the weigh-in) are read every 15 minutes and
+  // at the first read of a new day.
   function healthSync(force) {
     if (!hcOn()) return;
-    if (!force && Date.now() - hcLastRead < 5 * 60000) return;
-    hcLastRead = Date.now();
-    var to = todayStr(), min = addDays(to, -29);
+    var to = todayStr(), now = Date.now();
+    var wide = force || goal.health.last !== to || now - hcLastWide >= 15 * 60000;
+    if (!wide && now - hcLastRead < 50000) return;
+    hcLastRead = now;
+    if (!wide) { appCall('healthRead', to, to); return; }
+    hcLastWide = now;
+    var min = addDays(to, -29);
     // a full 30-day read the first time, and again when the app learns to read something new (HC_FULL)
     var from = goal.health.last && goal.health.full === hcFullKey() ? addDays(goal.health.last, -3) : min;
     if (from < min) from = min;
@@ -8098,6 +8105,7 @@
     try { r = JSON.parse(json); } catch (e) { return; }
     goal.health = goal.health || {};
     if (r.error) { goal.health.err = r.error; saveGoal(); return; }
+    var meta = function() { return JSON.stringify([goal.health.granted, goal.health.on, goal.health.avgSteps, goal.health.full, goal.health.last, goal.health.err]); }, before = meta();
     if (r.granted) { goal.health.granted = r.granted; goal.health.on = r.granted.length > 0; }
     var days = r.days || {}, changed = 0;
     Object.keys(days).forEach(function(d) {
@@ -8125,7 +8133,9 @@
     goal.health.last = todayStr();
     goal.health.at = new Date().toISOString();
     goal.health.err = '';
-    saveGoal();
+    // a read that brought nothing new stays on the phone: no GitHub save for it
+    if (changed || meta() !== before) saveGoal();
+    else try { localStorage.setItem(GOAL_KEY, JSON.stringify(goal)); } catch (e) {}
     var a = document.activeElement, sheetOpen = !!document.getElementById('sheet').innerHTML;
     if (changed && !sheetOpen && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && (view === 'today' || view === 'strength')) render();
   };
@@ -8376,7 +8386,7 @@
   window.addEventListener('scroll', paintSticky, { passive: true });
   setInterval(paintSessClock, 15000);
   setInterval(refreshTodayClock, 30000);
-  // while the app stays open, Health Connect is read again (healthSync waits 5 minutes between reads)
+  // while the app stays open, Health Connect is read again: today's steps every minute, the last days every 15
   setInterval(function() { if (document.visibilityState === 'visible') healthSync(); }, 60000);
   window.addEventListener('online', function() { if (sync.dirty) pushSync(); });
   // warm-up ticks (rows are re-drawn when the set 1 weight changes, so the listener lives on the document)
