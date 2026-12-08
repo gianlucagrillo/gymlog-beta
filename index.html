@@ -1362,7 +1362,6 @@
   :root[data-theme="ocean"] #gymlog button.fin { background: #FFFFFF; color: #0E0E0F; border: none; }
   :root[data-theme="ocean"] #gymlog button.fin .gtext { background: none; color: inherit; }
   #gymlog .now-b { margin-top: 8px; }
-  #gymlog .nowc p { font-size: 14px; }
   /* the workout as the Now card: the Workout page's photo card, a bit shorter */
   /* a bit bigger (Gianluca, 5 Dec 2026): closer to the week line above, down to just above the tab bar */
   #gymlog .hero2.nowhero { margin-top: -4px; min-height: 420px; display: flex; flex-direction: column; }
@@ -1508,6 +1507,24 @@
   #gymlog .dl-body { padding: 0 0 14px 69px; }
   #gymlog .dl-body > :first-child { margin-top: 0; }
   #gymlog .mitems { list-style: none; margin: 6px 0 0; padding: 0; font-size: 13px; color: var(--t2); line-height: 1.65; }
+  /* the cards' content, easier on the eyes (8 Dec 2026): a lead line, short lines with a label or an amount, bigger brighter text */
+  #gymlog .now-b { margin-top: 12px; }
+  #gymlog .nowc .now-b p, #gymlog .dl-body p { font-size: 15px; line-height: 1.45; color: rgba(var(--t-rgb), .82); }
+  #gymlog .nowc .now-b p.nlead, #gymlog .dl-body p.nlead { margin-top: 0; font-size: 16.5px; line-height: 1.4; color: var(--t1); }
+  #gymlog .nowc .now-b > .pt:first-child { font-size: 17px !important; font-weight: 600 !important; line-height: 1.3; color: var(--t1); }
+  #gymlog .mlead b { display: block; font-size: 19px; font-weight: 600; line-height: 1.25; color: var(--t1); }
+  #gymlog .mlead small { display: block; margin-top: 4px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--t2); }
+  #gymlog .nowc .mitems, #gymlog .dl-body .mitems { margin: 10px 0 0; font-size: 15px; line-height: 1.35; color: rgba(var(--t-rgb), .86); }
+  #gymlog .nowc .mitems li, #gymlog .dl-body .mitems li { display: grid; grid-template-columns: 72px 1fr; gap: 10px; padding: 5px 0; border-top: .5px solid var(--line); }
+  #gymlog .nowc .mitems li.w, #gymlog .dl-body .mitems li.w { grid-template-columns: 1fr; }
+  #gymlog .mitems li em { font-style: normal; font-weight: 600; color: var(--t1); white-space: nowrap; }
+  #gymlog .nfacts { list-style: none; margin: 10px 0 0; padding: 0; }
+  #gymlog .nfacts li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: baseline; padding: 9px 0; border-top: .5px solid var(--line); }
+  #gymlog .nfacts li span { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--t2); }
+  #gymlog .nfacts li b { font-size: 16px; font-weight: 500; line-height: 1.35; color: var(--t1); }
+  #gymlog .nowc p.qlab, #gymlog .dl-body p.qlab { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--t2); margin-top: 14px; }
+  #gymlog .nowc p.qnote, #gymlog .dl-body p.qnote { font-size: 13px; color: var(--t2); margin-top: 10px; }
+  #gymlog button.now-done { display: block; width: 100%; height: 50px; margin-top: 16px; border-radius: 99px; font-size: 16px; font-weight: 600; }
   #gymlog .sheet-card { background: none !important; padding: 0; margin: 8px 0 14px; box-shadow: none !important; border: 0 !important; }
   @media (prefers-reduced-motion: reduce) { #gymlog .now-k i, #gymlog .dl-row.cur .dl-dot { animation: none; } }
   /* ---- Today's header: giant outlined phase number, the phase name in condensed capitals (5 Dec 2026) ---- */
@@ -7362,7 +7379,7 @@
       if (mk) return h + '<div class="pt" style="font-size:19px;font-weight:700;">Make-up day: ' + esc(mk.label) + '</div>' +
         '<p>You missed it this week and the training days left can\'t fit it. If you can, do it today' + (mk.id === 'ua' || mk.id === 'ub' ? ': upper days are the ones that keep the muscle you want.' : '; otherwise it simply drops this week.') + '</p>' +
         '<button class="cta" data-train-start="' + esc(mk.id) + '">Do it today</button></div>';
-      return h + '<div class="pt" style="font-size:19px;font-weight:700;">Rest day</div><p>Recovery is where the muscle is kept. Walk instead: <b>' + fmtK(dt.steps) + ' steps</b> — a 30–45 minute walk covers most of it. 10 minutes of stretching if you feel stiff.</p></div>';
+      return h + '<div class="pt" style="font-size:19px;font-weight:700;">Rest day</div><p class="nlead">Recovery is where the muscle is kept.</p>' + factsHtml([['Walk', fmtK(dt.steps) + ' steps · 30–45 min'], ['Stretch', '10 min if you feel stiff']]) + '</div>';
     }
     var prog = dayProgress(day), sp = setProgress(day), done = prog.total && prog.done >= prog.total;
     var note = dt.phase.id === 'pre' || dt.phase.id === 'base' ? 'First session after being sick: stop 2–3 reps short of the coach\'s targets.'
@@ -7506,15 +7523,15 @@
     var ph = dt.phase;
     var h = '<div class="gcard glass"><h3>Close the day<em>' + (new Date().getHours() < 17 ? 'this evening' : '') + '</em></h3>';
     if (ph.id !== 'pre' && ph.id !== 'base' && !lg.sick) {
-      h += '<p style="margin-top:0;">How did eating go?</p><div class="opts">' + [['plan', 'As planned'], ['over', 'A bit over'], ['off', 'Off plan']].map(function(o) {
+      h += '<p class="qlab" style="margin-top:0;">How did eating go?</p><div class="opts">' + [['plan', 'As planned'], ['over', 'A bit over'], ['off', 'Off plan']].map(function(o) {
         return '<button class="' + (lg.eat === o[0] ? 'on' : '') + '" data-eat="' + o[0] + '">' + o[1] + '</button>';
       }).join('') + '</div>';
       if (lg.eat === 'off') h += '<div class="inrow"><input type="number" inputmode="numeric" id="g-kc" placeholder="about how many kcal in total?" value="' + (lg.kc || '') + '"><span class="u">kcal</span></div>' +
         '<p>A guess is fine (a pizza ≈ 900–1,100, a beer ≈ 200, a dessert ≈ 400). It only corrects the maintenance estimate — no compensating tomorrow.</p>';
     }
-    h += '<p>Energy today</p><div class="opts r5">' + [1, 2, 3, 4, 5].map(function(v) { return '<button class="' + (lg.en === v ? 'on' : '') + '" data-en="' + v + '">' + v + '</button>'; }).join('') + '</div>' +
-      '<p>Hunger today</p><div class="opts r5">' + [1, 2, 3, 4, 5].map(function(v) { return '<button class="' + (lg.hu === v ? 'on' : '') + '" data-hu="' + v + '">' + v + '</button>'; }).join('') + '</div>' +
-      '<p style="font-size:11.5px;color:var(--t3);">1 = very low · 5 = very high. Two weeks of low energy or high hunger and the plan eases off.</p></div>';
+    h += '<p class="qlab">Energy today</p><div class="opts r5">' + [1, 2, 3, 4, 5].map(function(v) { return '<button class="' + (lg.en === v ? 'on' : '') + '" data-en="' + v + '">' + v + '</button>'; }).join('') + '</div>' +
+      '<p class="qlab">Hunger today</p><div class="opts r5">' + [1, 2, 3, 4, 5].map(function(v) { return '<button class="' + (lg.hu === v ? 'on' : '') + '" data-hu="' + v + '">' + v + '</button>'; }).join('') + '</div>' +
+      '<p class="qnote">1 = very low · 5 = very high. Two weeks of low energy or high hunger and the plan eases off.</p></div>';
     return h;
   }
   // ---------- weekly check-in (Monday and Tuesday) ----------
@@ -7634,8 +7651,12 @@
   }
   function mealBodyHtml(t, m, dt, lg) {
     var meal = m.meal, x = lg.ml || {}, photos = lg.ph || [], planned = planKcal(t);
-    var h = '<p style="margin-top:0;"><b>' + esc(meal.name) + '</b> · ' + fmtK(meal.kcal) + ' kcal' + (meal.p ? ' · ' + meal.p + ' g protein' : '') + '</p>';
-    if (meal.items && meal.items.length) h += '<ul class="mitems">' + meal.items.map(function(z) { return '<li>' + esc(z) + '</li>'; }).join('') + '</ul>';
+    var h = '<div class="mlead"><b>' + esc(meal.name) + '</b><small>' + fmtK(meal.kcal) + ' kcal' + (meal.p ? ' · ' + meal.p + ' g protein' : '') + '</small></div>';
+    if (meal.items && meal.items.length) h += '<ul class="mitems">' + meal.items.map(function(z) {
+      // "200 g Greek yogurt 0%": the amount in its own column
+      var q = String(z).match(/^((?:about\s+)?[\d½¼¾][\d.,½¼¾\/–-]*\s*(?:g|kg|ml|l|cans?|tbsp|tsp|slices?)?)\s+(.+)$/i);
+      return q ? '<li><em>' + esc(q[1]) + '</em><span>' + esc(q[2]) + '</span></li>' : '<li class="w"><span>' + esc(z) + '</span></li>';
+    }).join('') + '</ul>';
     if (m.flex) {
       var opts = [['light', 'Light'], ['normal', 'Normal'], ['big', 'Big']];
       if (m.k === 'd' && !m.out) opts.push(['sushi', 'Sushi']);
@@ -7653,7 +7674,7 @@
   function hasCreatine() { var p = gp(); return p.creatine === 'have' || !!goal.ready.creatine; }
   function bkDoneHtml(lg, creat) {
     return lg.bk ? '<p>Done' + (creat ? ', creatine included' : '') + ' · <button class="lnk" data-bk="0">Undo</button></p>'
-      : '<div class="row2" style="margin-top:4px;"><button class="light" data-bk="1">Done</button></div>';
+      : '<button class="light now-done" data-bk="1">Done</button>';
   }
   // the day as items: { id, at, until (minutes), time (shown, default at), title, sub, done, passive (no tick:
   // grey once its time has passed), hero (false: never the Now card), tick (a direct toggle), body() }
@@ -7695,7 +7716,7 @@
         var at = mAt(m.k, def[m.k] || 780);
         if (m.k === 'b') {
           out.push({ id: 'meal-b', at: at, until: mAt('l', 780), title: m.label, sub: m.meal.name + ' · ' + fmtK(m.meal.kcal) + ' kcal' + (creat ? ' · creatine' : ''), done: !!lg.bk, tick: bTick,
-            body: function() { return bkDoneHtml(lg, creat) + mealBodyHtml(t, m, dt, lg); } });
+            body: function() { return mealBodyHtml(t, m, dt, lg) + bkDoneHtml(lg, creat); } });
           return;
         }
         var mi = { id: 'meal-' + m.k, at: at, until: at + (m.k === 'ds' ? 60 : 75), title: m.label, sub: m.meal.name + ' · ' + fmtK(m.meal.kcal) + ' kcal',
@@ -7721,14 +7742,14 @@
       if (wp) out.push({ id: 'walk', at: tAt + mins, until: tAt + mins + 90, title: 'Incline walk', sub: wp.done ? wp.done + ' min' : wp.min + ' min · 10% at 5 km/h', done: !!wp.done, body: function() { return walkHtml(t); } });
     }
     if (sp.melatonin) out.push(dnIt({ id: 'melatonin', at: hm2m(sp.melatonin), until: hm2m(sp.melatonin) + 45, title: 'Melatonin', sub: 'Then the mental dump: tomorrow\'s worries on paper', passive: true,
-      body: function() { return '<p style="margin-top:0;">It tells the body the night is coming. Then write down what\'s on your mind for tomorrow, and leave it on the paper.</p>'; } }));
+      body: function() { return '<p class="nlead">It tells the body the night is coming.</p>' + factsHtml([['Then', 'Tomorrow\'s worries on paper, and leave them there']]); } }));
     var needEat = ph.id !== 'pre' && ph.id !== 'base' && !lg.sick;
     out.push({ id: 'close', at: 1260, until: 1560, title: 'Close the day', sub: needEat ? 'How eating went, energy, hunger' : 'Energy and hunger', done: !!(lg.en && lg.hu && (!needEat || lg.eat)),
       body: function() { return cardInner(closeDayHtml(t, lg, dt)); } });
     if (sp.winddown) {
       var ab = autoBed();
       out.push(dnIt({ id: 'winddown', at: hm2m(sp.winddown), until: 1560, title: 'Lights low', sub: 'Bed when sleepy (~' + (sp.bed || '23:00') + ') · up at ' + (sp.wake || '07:30'), passive: true,
-        body: function() { return '<p style="margin-top:0;">Screens dimmer, lights low, nothing stimulating. Bed only when you feel sleepy (around ' + esc(sp.bed || '23:00') + '); awake after 20 minutes, get up and come back when sleepy. Up at ' + esc(sp.wake || '07:30') + ', weekends too.' + (ab ? ' Lately you fall asleep around <b>' + ab + '</b>.' : '') + '</p>'; } }));
+        body: function() { return '<p class="nlead">Screens dimmer, lights low, nothing stimulating.</p>' + factsHtml([['Bed', 'When sleepy, around ' + esc(sp.bed || '23:00')], ['Awake', 'Over 20 min? Get up, back when sleepy'], ['Up', esc(sp.wake || '07:30') + ', weekends too']].concat(ab ? [['Lately', 'Asleep around ' + ab]] : [])); } }));
     }
     return out.sort(function(a, b) { return (a.time != null ? a.time : a.at) - (b.time != null ? b.time : b.at); });
   }
@@ -7748,12 +7769,22 @@
     if (!sel) return '';
     if (sel.it.hero2) return sel.it.hero2();
     var it = sel.it, tm = it.time != null ? it.time : it.at;
-    return '<div class="gcard glass nowc"><div class="now-k"><i></i>' + (sel.when === 'now' ? 'Now' : 'Next' + (it.untimed ? '' : ' · ' + m2hm(tm))) + '</div>' +
-      (it.ownTitle ? '' : '<div class="now-t">' + esc(it.title) + '</div>') + (it.dnBtn && !it.ownTitle ? dnBtnHtml(it) : '') +
-      '<div class="now-b">' + it.body() + '</div>' + (it.dnBtn && it.ownTitle ? dnBtnHtml(it) : '') + '</div>';
+    // easier on the eyes (8 Dec 2026): the title, what matters in short lines, Done at the bottom like the workout's Start
+    return '<div class="gcard glass nowc' + (it.ownTitle ? ' own' : '') + '"><div class="now-k"><i></i>' + (sel.when === 'now' ? 'Now' : 'Next' + (it.untimed ? '' : ' · ' + m2hm(tm))) + '</div>' +
+      '<div class="now-t">' + esc(it.title) + '</div>' +
+      '<div class="now-b">' + nowBody(it) + '</div>' + (it.dnBtn ? dnBtnHtml(it) : '') + '</div>';
+  }
+  // a body that starts with its own copy of the title (the training card): that line goes, the Now card has the title
+  function nowBody(it) {
+    var b = it.body(), lead = '<div class="pt" style="font-size:19px;font-weight:700;">' + esc(it.title) + '</div>';
+    return it.ownTitle && b.indexOf(lead) === 0 ? b.slice(lead.length) : b;
   }
   function dnBtnHtml(it) {
-    return '<div class="row2" style="margin-top:4px;"><button class="light" ' + it.tick + '>Done</button></div>';
+    return '<button class="light now-done" ' + it.tick + '>Done</button>';
+  }
+  // short facts, one per line: a small label and what to do
+  function factsHtml(rows) {
+    return '<ul class="nfacts">' + rows.map(function(r) { return '<li><span>' + r[0] + '</span><b>' + r[1] + '</b></li>'; }).join('') + '</ul>';
   }
   function waterTileNote(t, wa, dt) {
     var d = new Date(), now = d.getHours() * 60 + d.getMinutes(), pc = waterPace(t, wa, now);
