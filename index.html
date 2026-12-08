@@ -7649,10 +7649,21 @@
     else if (room < -150) h += '<p>The menu is about <b>' + fmtK(-room) + ' kcal</b> over today\'s budget: skip the dessert' + (-room > 200 ? ' and halve the potatoes or the pasta' : '') + '.</p>';
     return h;
   }
+  // breakfast, the lunch box and the weekday dinners are prepared with Rhythm (its breakfast and lunch prep cards, DINNER)
+  function inRhythm(m) {
+    if (!m || m.flex || m.out) return false;
+    if (m.k === 'b') return true;
+    if (m.k === 'l') return m.meal !== (food.lunch || {}).out;
+    if (m.k === 'd') return m.meal !== (food.dinners || {}).pizza;
+    return false;
+  }
   function mealBodyHtml(t, m, dt, lg) {
     var meal = m.meal, x = lg.ml || {}, photos = lg.ph || [], planned = planKcal(t);
-    var h = '<div class="mlead"><b>' + esc(meal.name) + '</b><small>' + fmtK(meal.kcal) + ' kcal' + (meal.p ? ' · ' + meal.p + ' g protein' : '') + '</small></div>';
-    if (meal.items && meal.items.length) h += '<ul class="mitems">' + meal.items.map(function(z) {
+    // the recipes of what's cooked at home live in Rhythm, on the cards where it's prepared (Gianluca, 8 Dec 2026):
+    // here just the dish and its numbers; what to order out, the snack and the dessert keep their short list
+    var rh = inRhythm(m);
+    var h = '<div class="mlead"><b>' + esc(meal.name) + '</b><small>' + fmtK(meal.kcal) + ' kcal' + (meal.p ? ' · ' + meal.p + ' g protein' : '') + (rh ? ' · recipe in Rhythm' : '') + '</small></div>';
+    if (!rh && meal.items && meal.items.length) h += '<ul class="mitems">' + meal.items.map(function(z) {
       // "200 g Greek yogurt 0%": the amount in its own column
       var q = String(z).match(/^((?:about\s+)?[\d½¼¾][\d.,½¼¾\/–-]*\s*(?:g|kg|ml|l|cans?|tbsp|tsp|slices?)?)\s+(.+)$/i);
       return q ? '<li><em>' + esc(q[1]) + '</em><span>' + esc(q[2]) + '</span></li>' : '<li class="w"><span>' + esc(z) + '</span></li>';
