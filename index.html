@@ -1396,7 +1396,58 @@
   #gymlog .exc .set-row .tgt { font-size: 12px; color: var(--t2); }
   #gymlog .exc .set-head small { font-size: 11px; }
   #gymlog .exc .set-row:not(.done):not(.next) .set-check { border-color: var(--t3); }
+  /* the sets, redesigned (8 Dec 2026): one focused block for the set to do now, compact lines for the others */
+  #gymlog .exc .sx { padding: 2px 0 4px; }
+  #gymlog .exc .sx .set-row.sx-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 30px; gap: 10px; align-items: center; height: 44px; padding: 0 8px; margin: 0; border-radius: 12px; }
+  #gymlog .exc .sx .sx-n { font-size: 14px; font-weight: 600; color: var(--t2); text-align: center; }
+  #gymlog .exc .sx .sx-v { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+  #gymlog .exc .sx .sx-v input { height: 34px; padding: 0; border: none; border-radius: 6px; background: transparent; font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: .01em; color: var(--t2); box-shadow: none; }
+  #gymlog .exc .sx .sx-v input.sx-w { width: 52px; text-align: right; }
+  #gymlog .exc .sx .sx-v input.sx-r { width: 40px; text-align: left; }
+  #gymlog .exc .sx input[type=number] { -webkit-appearance: textfield; -moz-appearance: textfield; appearance: textfield; }
+  #gymlog .exc .sx input[type=number]::-webkit-inner-spin-button, #gymlog .exc .sx input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  #gymlog .exc .sx .sx-v input:focus { background: var(--field); outline: none; }
+  #gymlog .exc .sx .sx-v i { font-style: normal; font-size: 13px; font-weight: 500; color: var(--t2); }
+  #gymlog .exc .sx .sx-v b { font-size: 15px; font-weight: 500; color: var(--t2); margin: 0 2px; }
+  #gymlog .exc .sx .set-row.done .sx-v input { color: var(--t1); }
+  #gymlog .exc .sx .set-row.done .sx-n { color: var(--t1); }
+  #gymlog .exc .sx .sx-x .tgt { position: static; transform: none; font-size: 12.5px; font-weight: 600; color: var(--t2); }
+  #gymlog .exc .sx .sx-x .tgt.up, #gymlog .exc .sx .sx-x .tgt.rirb { color: #FB5607; }
+  #gymlog .exc .sx .sx-x .tgt.down { color: var(--bad); }
+  #gymlog .exc .sx .set-row.sx-row .set-check { margin: 0; }
+  /* the set to do now */
+  #gymlog .exc .sx .set-row.sx-focus { display: block; height: auto; margin: 6px 0 8px; padding: 14px 14px 14px; border-radius: 20px; background: rgba(255,255,255,.05); }
+  #gymlog .exc .sx .set-row.sx-focus::after { border-radius: 20px; }
+  #gymlog .exc .sx .sx-fh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  #gymlog .exc .sx .sx-fh b { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--t1); }
+  #gymlog .exc .sx .sx-fh span { font-size: 13.5px; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gymlog .exc .sx .sx-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  #gymlog .exc .sx .sx-f small { display: flex; align-items: baseline; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--t2); white-space: nowrap; }
+  #gymlog .exc .sx .sx-f small em { font-style: normal; letter-spacing: .04em; color: var(--t2); }
+  #gymlog .exc .sx .sx-f .tgt { position: static; transform: none; margin-left: auto; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--t1); }
+  #gymlog .exc .sx .sx-ctl { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px; align-items: center; margin-top: 7px; height: 58px; padding: 0 6px; border-radius: 16px; background: var(--field); }
+  #gymlog .exc .sx .sx-ctl input.sx-in { width: 100%; height: 52px; padding: 0; border: none; background: transparent; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 700; letter-spacing: .01em; color: var(--t1); box-shadow: none; }
+  #gymlog .exc .sx .sx-ctl input.sx-in:focus { outline: none; }
+  #gymlog .exc .sx .sx-ctl button.step { width: 38px; height: 38px; padding: 0; border-radius: 50%; border: none; background: rgba(255,255,255,.09); color: var(--t1); font-size: 0; box-shadow: none; display: flex; align-items: center; justify-content: center; }
+  #gymlog .exc .sx .sx-ctl button.step::before { font-size: 22px; font-weight: 500; line-height: 1; }
+  #gymlog .exc .sx .sx-ctl button.step:first-child::before { content: '−'; }
+  #gymlog .exc .sx .sx-ctl button.step:last-child::before { content: '+'; }
+  #gymlog .exc .sx .sx-ctl button.step:active { background: rgba(255,255,255,.18); }
+  #gymlog .exc .sx button.sx-done { display: block; width: 100%; height: 52px; margin-top: 12px; border-radius: 99px; font-size: 16px; font-weight: 600; }
+  /* reps left after a set */
+  #gymlog .exc .sx .rir-row { display: flex; align-items: center; gap: 6px; padding: 2px 8px 10px 42px; }
+  #gymlog .exc .sx .rir-row span { font-size: 13px; color: var(--t1); }
+  #gymlog .exc .sx .rir-row span small { font-size: 11.5px; color: var(--t2); }
+  #gymlog .exc .sx .rir-row button { width: 44px; height: 36px; font-size: 14px; font-weight: 600; }
+  /* warm-ups: chips */
+  #gymlog .exc .sx .sx-wu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 4px 12px; margin-bottom: 6px; border-bottom: .5px solid var(--line); }
+  #gymlog .exc .sx .sx-wu:empty { display: none; }
+  #gymlog .exc .sx .sx-wu-k { width: 100%; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--t2); margin-bottom: 2px; }
+  #gymlog .exc .sx button.wu-chip { height: 36px; padding: 0 13px; border-radius: 99px; background: var(--tile); border: .5px solid var(--edge); color: var(--t1); font-size: 14px; font-weight: 600; box-shadow: none; }
+  #gymlog .exc .sx button.wu-chip.done { background: rgba(251,86,7,.14); border-color: rgba(251,86,7,.55); color: #FB5607; }
+  #gymlog .exc .sx button.wu-chip.done::before { content: '✓ '; }
   #gymlog .xnav button.light { padding: 11px 22px; font-size: 14px; font-weight: 600; }
+  #gymlog .xnav button.light .chev { color: #0E0E0F; }
   #gymlog #timer-ring-prg { stroke: #FFFFFF; }
   #gymlog .timer-bar.done #timer-ring-prg { stroke: #FB5607; }
   #gymlog .timer-bar .timer-clock { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: .01em; }
@@ -2148,17 +2199,12 @@
     if (!ws) return '';
     var done = wuTicks().done[key] || [];
     var wl = function(w) { return w === 0 && barOf(ex.name) ? 'bar' : w + ' kg'; };
-    return ws.map(function(s, j) {
+    // one chip per warm-up set (8 Dec 2026): tap it when done, the short rest starts
+    return '<span class="sx-wu-k">Warm-up</span>' + ws.map(function(s, j) {
       var on = done.indexOf(j) >= 0, last = j === ws.length - 1, nx = ws[j + 1];
-      return '<div class="set-row wu-row' + (on ? ' done' : '') + '">' +
-        '<div class="set-label">W' + (j + 1) + '</div>' +
-        '<div class="prevc">rest ' + fmtClock(wuRest(last)) + '</div>' +
-        '<div class="wu-v">' + (s.weight === 0 && barOf(ex.name) ? 'bar' : s.weight) + '</div>' +
-        '<div class="wu-v">' + s.reps + '</div>' +
-        '<button class="set-check" data-wu="' + key + '" data-j="' + j + '" data-rest="' + wuRest(last) + '"' +
-          (nx ? ' data-next="W' + (j + 2) + ' · ' + wl(nx.weight) + ' × ' + nx.reps + '"' : '') +
-          ' aria-label="Warm-up set ' + (j + 1) + ' done">' + CHECK + '</button>' +
-      '</div>';
+      return '<button class="wu-chip' + (on ? ' done' : '') + '" data-wu="' + key + '" data-j="' + j + '" data-rest="' + wuRest(last) + '"' +
+        (nx ? ' data-next="W' + (j + 2) + ' · ' + wl(nx.weight) + ' × ' + nx.reps + '"' : '') +
+        ' aria-label="Warm-up set ' + (j + 1) + ' done">' + wl(s.weight) + ' × ' + s.reps + '</button>';
     }).join('');
   }
   // short rests between the light ramp-up sets, a full one before the first working set
@@ -4532,7 +4578,7 @@
           (ex.note ? '<div class="xnote">' + NOTE_ICO + '<span>' + esc(ex.note) + '</span></div>' : '') +
           (eqOf(ex.name) === 'bb' && !m.exComplete ? '<div class="plates" id="plates-' + m.key + '">' + plates + '</div>' : '') +
           '<div id="hist-' + m.key + '">' + m.setInputs + '</div>' +
-          '<div class="draft-note" id="draft-' + m.key + '"' + (m.draft && !m.todaySess ? '' : ' hidden') + '>Not saved yet — tap ✓ to save the set</div>' +
+          '<div class="draft-note" id="draft-' + m.key + '"' + (m.draft && !m.todaySess ? '' : ' hidden') + '>Not saved yet: tap Done to save the set</div>' +
           '</div>' +
           '<div class="xnav">' +
             (prevM ? '<button class="ghost" data-jump="' + prevM.key + '">' + CHEV_L + '<span>' + esc(prevM.ex.name) + '</span></button>' : '<i></i>') +
@@ -4726,13 +4772,16 @@
       var exComplete = exDone(ex);
       var strengths = isAssisted(ex.name) ? null : setStrength(mvMap[movementKey(ex.name)], ex.sets);
       var plan = coach(ex);
-      var setInputs = '';
-      if (!nDone) setInputs += '<div class="set-hint">Tap ✓ after each set — the rest timer starts on its own.' + (strengths ? ' ≈ = reps your recent sessions predict at that weight.' : '') + '</div>';
-      setInputs += '<div class="set-head"><span>Set</span><span>Previous</span><span>kg' + (bar ? ' <small style="opacity:.7;">plates</small>' : assisted ? ' <small style="opacity:.7;">assist</small>' : '') + '</span><span>Reps <small style="opacity:.7;">' + ex.repMin + '–' + ex.repMax + '</small></span><span></span></div>';
-      // warm-up sets sit in the table above set 1, until the first working set is logged
+      // The sets (redesigned 8 Dec 2026, readability): the set to do now is a block of its own with big −/+ controls
+      // and a white Done button; the sets done and the ones still to come are single compact lines (26 kg × 10).
+      // Every set keeps its two inputs (w-…, r-…), so drafts, saving and fixing a logged set work as before.
+      var setInputs = '<div class="sx">';
+      var unitK = 'kg' + (bar ? ' · plates' : assisted ? ' · assist' : '');
+      var wph = bar ? '0 = bar' : assisted ? '0 = none' : '0 = BW';
+      // warm-up sets: a row of chips above set 1, until the first working set is logged
       if (!nDone && warmupEligible(day, ex)) {
         var w1 = draft && draft.w[0] !== undefined ? parseFloat(draft.w[0]) : (plan.weight != null ? plan.weight : prevSess && prevSess.sets[0] ? prevSess.sets[0].weight : NaN);
-        setInputs += '<div class="wu-rows" id="wu-' + key + '">' + wuRowsHtml(day, ex, w1, key) + '</div>';
+        setInputs += '<div class="sx-wu" id="wu-' + key + '">' + wuRowsHtml(day, ex, w1, key) + '</div>';
       }
       for (var i = 1; i <= ex.sets; i++) {
         var isDone = i <= nDone;
@@ -4742,46 +4791,58 @@
         var pr = src && src.reps != null ? src.reps : '';
         // sets still to do start from the coach's weight and rep target
         if (!isDone && plan.weight != null) pw = plan.weight;
+        // once a set is logged, the next ones start from the weight actually used today (8 Dec 2026)
+        if (!isDone && nDone && todaySess.sets[nDone - 1] && todaySess.sets[nDone - 1].weight > 0) pw = todaySess.sets[nDone - 1].weight;
         if (!isDone && plan.reps && plan.reps[i - 1] != null) pr = plan.reps[i - 1];
         if (!isDone && draft && draft.w[i - 1] !== undefined) pw = draft.w[i - 1];
         if (!isDone && draft && draft.r[i - 1] !== undefined) pr = draft.r[i - 1];
         var pop = justChecked && justChecked.key === key && justChecked.i === i;
         var doneAttr = isDone ? ' data-done="' + i + '"' : '';
         var E = strengths ? strengths[i - 1] : null;
-        var tgt = '';
-        if (E && isDone && src && src.reps && src.weight > 0) {
+        var ps = prevSess && prevSess.sets[i - 1];
+        var wIn = function(cls) {
+          return '<input class="' + cls + '" type="number" inputmode="decimal" step="0.5" min="0" placeholder="' + wph + '" value="' + esc(pw) + '" id="w-' + key + '-' + i + '" data-was="' + esc(pw) + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + ' aria-label="Set ' + i + ' kg">';
+        };
+        var rIn = function(cls) {
+          return '<input class="' + cls + '" type="number" inputmode="numeric" step="1" min="0" placeholder="—" value="' + esc(pr) + '" id="r-' + key + '-' + i + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + ' aria-label="Set ' + i + ' reps">';
+        };
+        if (isNext && !exComplete) {
+          var ws = weightStep(ex);
+          var tgtNow = E ? '<span class="tgt" data-e="' + E.toFixed(2) + '" data-bar="' + bar + '">' + fmtTarget(predReps(E, parseFloat(pw) + bar)) + '</span>' : '';
+          setInputs +=
+            '<div class="set-row next sx-focus' + (pop ? ' pop' : '') + '">' +
+              '<div class="sx-fh"><b>Set ' + i + ' of ' + ex.sets + '</b><span>' + (ps ? 'Last time ' + esc(fmtW(ps.weight).replace('kg', '') + (ps.reps ? ' × ' + ps.reps : '')) : 'First time') + '</span></div>' +
+              '<div class="sx-fields">' +
+                '<div class="sx-f"><small>' + unitK + '</small><div class="sx-ctl">' + stepBtn(key, i, 'w', -ws) + wIn('sx-in') + stepBtn(key, i, 'w', ws) + '</div></div>' +
+                '<div class="sx-f"><small>Reps <em>' + ex.repMin + '–' + ex.repMax + '</em>' + tgtNow + '</small><div class="sx-ctl">' + stepBtn(key, i, 'r', -1) + rIn('sx-in') + stepBtn(key, i, 'r', 1) + '</div></div>' +
+              '</div>' +
+              '<button class="light sx-done" data-check="' + key + '" data-i="' + i + '">Done</button>' +
+            '</div>';
+          continue;
+        }
+        var extra = '';
+        if (isDone && src && src.rir != null) extra = '<span class="tgt rirb">' + (src.rir >= 3 ? '3+' : src.rir) + ' left</span>';
+        else if (E && isDone && src && src.reps && src.weight > 0) {
           var want = predReps(E, src.weight + bar);
           if (want != null && want >= 1 && want <= 30) {
             var diffR = src.reps - Math.round(want);
-            tgt = '<span class="tgt ' + (diffR > 0 ? 'up' : diffR < 0 ? 'down' : '') + '" title="Target ≈' + Math.round(want) + '">' + (diffR > 0 ? '+' + diffR : diffR < 0 ? '−' + (-diffR) : '=') + '</span>';
+            extra = '<span class="tgt ' + (diffR > 0 ? 'up' : diffR < 0 ? 'down' : '') + '" title="Target ≈' + Math.round(want) + '">' + (diffR > 0 ? '+' + diffR : diffR < 0 ? '−' + (-diffR) : '=') + '</span>';
           }
-        } else if (E && !isDone) {
-          tgt = '<span class="tgt" data-e="' + E.toFixed(2) + '" data-bar="' + bar + '">' + fmtTarget(predReps(E, parseFloat(pw) + bar)) + '</span>';
         }
-        var ps = prevSess && prevSess.sets[i - 1];
-        if (isDone && src && src.rir != null) tgt = '<span class="tgt rirb" title="Reps left">' + (src.rir >= 3 ? '3+' : src.rir) + ' left</span>';
         setInputs +=
-          '<div class="set-row' + (isDone ? ' done' : '') + (isNext ? ' next' : '') + (pop ? ' pop' : '') + '">' +
-            '<div class="set-label">' + i + '</div>' +
-            '<div class="prevc">' + (ps ? esc(fmtW(ps.weight).replace('kg', '') + (ps.reps ? ' × ' + ps.reps : '')) : '—') + '</div>' +
-            '<input type="number" inputmode="decimal" step="0.5" min="0" placeholder="' + (bar ? '0 = bar' : assisted ? '0 = none' : '0 = BW') + '" value="' + esc(pw) + '" id="w-' + key + '-' + i + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + '>' +
-            '<div class="rep-cell"><input type="number" inputmode="numeric" step="1" min="0" placeholder="—" value="' + esc(pr) + '" id="r-' + key + '-' + i + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + '>' + tgt + '</div>' +
-            '<button class="set-check' + (isNext ? ' next' : '') + '" data-check="' + key + '" data-i="' + i + '" aria-label="Set ' + i + ' done"' +
-              ((isDone && i !== nDone) || (!isDone && !isNext) ? ' disabled' : '') + '>' + CHECK + '</button>' +
+          '<div class="set-row sx-row' + (isDone ? ' done' : '') + (pop ? ' pop' : '') + '">' +
+            '<span class="sx-n">' + i + '</span>' +
+            '<span class="sx-v">' + wIn('sx-w') + '<i>kg</i><b>×</b>' + rIn('sx-r') + '</span>' +
+            '<span class="sx-x">' + extra + '</span>' +
+            (isDone ? '<button class="set-check" data-check="' + key + '" data-i="' + i + '" aria-label="Set ' + i + ' done"' + (i !== nDone ? ' disabled' : '') + '>' + CHECK + '</button>' : '<span></span>') +
           '</div>';
         // just-finished set: how many more reps were in the tank?
         if (isDone && i === nDone && src && src.rir == null && prefs.rir !== false) {
           setInputs += '<div class="rir-row"><span>Reps left? <small>aim ' + rirAim(ex) + '</small></span>' +
             [0, 1, 2, 3].map(function(v) { return '<button data-rir="' + key + '" data-i="' + i + '" data-v="' + v + '">' + (v === 3 ? '3+' : v) + '</button>'; }).join('') + '</div>';
         }
-        // −/+ buttons under the next set: hidden for now (Gianluca, 4 Nov 2026) until a better control is designed
-        if (SHOW_STEP_BUTTONS && isNext && !exComplete) {
-          var ws = weightStep(ex);
-          setInputs += '<div class="step-row"><span></span><span></span>' +
-            '<div class="step-pair">' + (bwOnly ? '' : stepBtn(key, i, 'w', -ws) + stepBtn(key, i, 'w', ws)) + '</div>' +
-            '<div class="step-pair">' + stepBtn(key, i, 'r', -1) + stepBtn(key, i, 'r', 1) + '</div><span></span></div>';
-        }
       }
+      setInputs += '</div>';
 
       var statsHtml = '';
       if (hist.length) {
@@ -5054,6 +5115,15 @@
       var ev = inp.type === 'checkbox' ? 'change' : 'input';
       inp.addEventListener(ev, function() {
         var key = inp.getAttribute('data-draft');
+        // a new weight on the set to do now carries on to the next sets that had the same one (8 Dec 2026)
+        if (inp.id.indexOf('w-') === 0 && inp.closest('.set-row.next')) {
+          var n0 = parseInt(inp.id.slice(inp.id.lastIndexOf('-') + 1), 10), was = inp.getAttribute('data-was'), cnt = parseInt(inp.getAttribute('data-setcount'), 10);
+          for (var j = n0 + 1; j <= cnt; j++) {
+            var o = document.getElementById('w-' + key + '-' + j);
+            if (o && !o.hasAttribute('data-done') && o.value === was) { o.value = inp.value; o.setAttribute('data-was', inp.value); }
+          }
+          inp.setAttribute('data-was', inp.value);
+        }
         captureDraft(key, parseInt(inp.getAttribute('data-setcount'), 10));
         // weight changed on an open row: refresh its rep target
         if (inp.id.indexOf('w-') === 0) {
@@ -8565,7 +8635,7 @@
     if (at >= 0) list.splice(at, 1); else list.push(j);
     t.done[key] = list;
     try { localStorage.setItem(WU_KEY, JSON.stringify(t)); } catch (err) {}
-    b.closest('.wu-row').classList.toggle('done', at < 0);
+    (b.closest('.wu-row') || b).classList.toggle('done', at < 0);
     if (at < 0) {
       vib(10);
       var f = findEx(key);
