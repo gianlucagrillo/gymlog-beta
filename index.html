@@ -1387,6 +1387,15 @@
   #gymlog .xhero em { color: var(--t2); font-size: 12.5px; margin-top: 6px; }
   #gymlog .exc .set-head { font-size: 11px; font-weight: 600; color: var(--t2); letter-spacing: .12em; }
   #gymlog .exc .set-row input, #gymlog .exc .set-row input::placeholder { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: .01em; }
+  /* easier to read (8 Dec 2026): the sets still to do, the previous session and the hints one step brighter and bigger */
+  #gymlog .exc .set-row:not(.done):not(.next) input { color: var(--t2); }
+  #gymlog .exc .set-row .set-label { font-size: 14px; color: var(--t2); }
+  #gymlog .exc .set-row.next .set-label { color: var(--t1); }
+  #gymlog .exc .set-row .prevc { font-size: 14px; font-style: normal; color: var(--t2); }
+  #gymlog .exc .set-row .wu-v { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: .01em; color: var(--t2); }
+  #gymlog .exc .set-row .tgt { font-size: 12px; color: var(--t2); }
+  #gymlog .exc .set-head small { font-size: 11px; }
+  #gymlog .exc .set-row:not(.done):not(.next) .set-check { border-color: var(--t3); }
   #gymlog .xnav button.light { padding: 11px 22px; font-size: 14px; font-weight: 600; }
   #gymlog #timer-ring-prg { stroke: #FFFFFF; }
   #gymlog .timer-bar.done #timer-ring-prg { stroke: #FB5607; }
