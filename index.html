@@ -132,6 +132,91 @@
   })();
 </script>
 <script>
+  // One-off (8 Dec 2026): for a few days the Android app kept reopening the test version, which never saves to GitHub.
+  // The first time the real app opens with this version, what was logged there comes across: a day, workout or
+  // measurement only the test copy has is added, and where both have something different, the test copy's wins
+  // (it's the one that was in use). The real data as it was is kept in 'gymlog-premerge-1208'.
+  (function() {
+    if (/\/gymlog-beta\//.test(location.pathname)) return;
+    var ls = localStorage, DONE = 'gymlog-beta-merged-1208';
+    try { if (ls.getItem(DONE) || !ls.getItem('beta:gymlog-beta-copied')) return; } catch (e) { return; }
+    var get = function(k) { try { return JSON.parse(ls.getItem(k) || 'null'); } catch (e) { return null; } };
+    var obj = function(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : null; };
+    var same = function(a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+    var KEYS = ['gymlog-entries-v4', 'gymlog-goal-v1', 'gymlog-body-v1', 'gymlog-prepost-v1', 'gymlog-routines-v1', 'gymlog-prefs-v1'];
+    try {
+      var keep = {};
+      KEYS.forEach(function(k) { keep[k] = ls.getItem(k); });
+      ls.setItem('gymlog-premerge-1208', JSON.stringify({ at: new Date().toISOString(), data: keep }));
+      var n = 0;
+      // workouts: one session per exercise and date
+      var re = obj(get('gymlog-entries-v4')) || {}, be = obj(get('beta:gymlog-entries-v4'));
+      if (be) {
+        Object.keys(be).forEach(function(id) {
+          if (!Array.isArray(be[id])) return;
+          var by = {};
+          (Array.isArray(re[id]) ? re[id] : []).forEach(function(x) { if (x && x.date) by[x.date] = x; });
+          be[id].forEach(function(x) { if (x && x.date && !same(by[x.date], x)) { by[x.date] = x; n++; } });
+          re[id] = Object.keys(by).sort().map(function(d) { return by[d]; });
+        });
+        ls.setItem('gymlog-entries-v4', JSON.stringify(re));
+      }
+      // the plan's daily log field by field; the rest of the plan (setup answers, dates, readiness…) as the test copy has it
+      var rg = obj(get('gymlog-goal-v1')) || {}, bg = obj(get('beta:gymlog-goal-v1'));
+      if (bg) {
+        var days = obj(rg.days) || {};
+        Object.keys(obj(bg.days) || {}).forEach(function(d) {
+          var b = obj(bg.days[d]), r = obj(days[d]) || {};
+          if (!b) return;
+          var m = {}, auto = {};
+          Object.keys(r).forEach(function(k) { if (k !== 'auto') m[k] = r[k]; });
+          Object.keys(obj(r.auto) || {}).forEach(function(k) { auto[k] = r.auto[k]; });
+          Object.keys(b).forEach(function(k) {
+            if (k === 'auto') return;
+            if (!same(m[k], b[k])) n++;
+            m[k] = b[k];
+            if (b.auto && b.auto[k]) auto[k] = 1; else delete auto[k];
+          });
+          if (Object.keys(auto).length) m.auto = auto; else delete m.auto;
+          days[d] = m;
+        });
+        Object.keys(bg).forEach(function(k) { if (k !== 'days') rg[k] = bg[k]; });
+        rg.days = days;
+        ls.setItem('gymlog-goal-v1', JSON.stringify(rg));
+      }
+      // measurements by date, scale reports by file, protein by date
+      var rb = obj(get('gymlog-body-v1')) || {}, bb = obj(get('beta:gymlog-body-v1'));
+      if (bb) {
+        var mm = {};
+        (Array.isArray(rb.measures) ? rb.measures : []).forEach(function(x) { if (x && x.date) mm[x.date] = x; });
+        (Array.isArray(bb.measures) ? bb.measures : []).forEach(function(x) { if (x && x.date && !same(mm[x.date], x)) { mm[x.date] = x; n++; } });
+        rb.measures = Object.keys(mm).sort().map(function(d) { return mm[d]; });
+        var rp = {};
+        (Array.isArray(rb.reports) ? rb.reports : []).concat(Array.isArray(bb.reports) ? bb.reports : []).forEach(function(x) { if (x && x.path) rp[x.path] = x; });
+        rb.reports = Object.keys(rp).map(function(k) { return rp[k]; });
+        rb.protein = obj(rb.protein) || {};
+        Object.keys(obj(bb.protein) || {}).forEach(function(d) { rb.protein[d] = bb.protein[d]; });
+        ls.setItem('gymlog-body-v1', JSON.stringify(rb));
+      }
+      // warm-up and cool-down ticks by date
+      var rq = obj(get('gymlog-prepost-v1')) || {}, bq = obj(get('beta:gymlog-prepost-v1'));
+      if (bq) { Object.keys(bq).forEach(function(d) { rq[d] = bq[d]; }); ls.setItem('gymlog-prepost-v1', JSON.stringify(rq)); }
+      // the routines and the app's preferences as they were in use
+      var br = get('beta:gymlog-routines-v1');
+      if (br && Array.isArray(br.list) && br.list.length) ls.setItem('gymlog-routines-v1', JSON.stringify(br));
+      var rf = obj(get('gymlog-prefs-v1')) || {}, bf = obj(get('beta:gymlog-prefs-v1'));
+      if (bf) { Object.keys(bf).forEach(function(k) { rf[k] = bf[k]; }); ls.setItem('gymlog-prefs-v1', JSON.stringify(rf)); }
+      var alt = obj(get('beta:gymlog-altsel-v1'));
+      if (alt) ls.setItem('gymlog-altsel-v1', JSON.stringify(alt));
+      // saved to GitHub as soon as the app starts
+      var sy = obj(get('gymlog-sync-v1'));
+      if (sy && sy.token) { sy.dirty = true; ls.setItem('gymlog-sync-v1', JSON.stringify(sy)); }
+      ls.setItem(DONE, new Date().toISOString());
+      window.GL_MERGED = n;
+    } catch (e) {}
+  })();
+</script>
+<script>
   // an app, not a web page: every opening starts at the top (a reload used to come back a few pixels down,
   // so Today's title sat higher than after scrolling back up)
   try { history.scrollRestoration = 'manual'; } catch (e) {}
@@ -8562,6 +8647,7 @@
   render();
   takeWidgetWater();
   takeNotifDone();
+  if (window.GL_MERGED != null) setTimeout(function() { alert('Brought over what you logged in the test version (' + window.GL_MERGED + (window.GL_MERGED === 1 ? ' change' : ' changes') + ')' + (syncOn() ? ' and saved it to GitHub.' : '.')); }, 1200);
   loadPrivatePhotos();
   loadFoodPlan();
   healthSync(true);
