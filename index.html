@@ -2392,7 +2392,8 @@
   // Training days left this week from `date` (rest days don't count). While every session not done
   // yet still fits, they go in routine order; once one has to drop, today gets the most important
   // one: the two upper days first, then legs and Delts & Arms, with legs ahead if they were skipped
-  // last week (never two weeks in a row). A missed session can be made up on a rest day.
+  // last week (never two weeks in a row). A missed session can be made up on a rest day. Two upper days are never
+  // back to back when a legs or arms session fits between them (9 Dec 2026).
   function slotsFrom(date) {
     var rest = restDaysOf(activePlan()), end = addDays(mondayOf(date), 6), n = 0;
     for (var d = date; d <= end; d = addDays(d, 1)) if (rest.indexOf(new Date(d + 'T00:00:00').getDay()) < 0) n++;
@@ -2414,8 +2415,19 @@
       return (x < 0 ? 99 : x) - (y < 0 ? 99 : y);
     });
   }
-  function pickOpen(open, date) {
-    return open.length > slotsFrom(date) ? byPriority(open)[0] : open[0];
+  // Upper days not back to back (Gianluca, 9 Dec 2026): when the week is reordered, the sessions that still fit
+  // keep their priority, but after an upper day a session that isn't one goes first, if one of them fits too.
+  // Nothing more gets dropped: only the order of what fits changes. prevUpper: whether the day before was an
+  // upper day (worked out from the log when not given).
+  function isUpperId(id) { return id === 'ua' || id === 'ub'; }
+  function upperOn(d) { return routine.some(function(x) { return isUpperId(x.id) && trainedBetween(x, d, d); }); }
+  function pickOpen(open, date, prevUpper) {
+    var slots = slotsFrom(date);
+    if (open.length <= slots) return open[0];
+    var fit = byPriority(open).slice(0, Math.max(1, slots));
+    var up = prevUpper != null ? prevUpper : upperOn(addDays(date, -1));
+    if (up && isUpperId(fit[0].id)) { var other = fit.find(function(x) { return !isUpperId(x.id); }); if (other) return other; }
+    return fit[0];
   }
   // a session to make up today: a rest day, and more sessions left than training days this week
   function makeUpDay(date) {
@@ -4108,7 +4120,8 @@
       } else if (isRest) {
         c.cls = 'rest'; c.sub = 'rest';
       } else if (n) {
-        if (queue.length) { var q = pickOpen(queue, date); queue.splice(queue.indexOf(q), 1); cursor = routine.indexOf(q); }
+        var yest = addDays(date, -1), pu = yest < today ? upperOn(yest) : !!(cells[i - 1] && isUpperId(cells[i - 1].day));
+        if (queue.length) { var q = pickOpen(queue, date, pu); queue.splice(queue.indexOf(q), 1); cursor = routine.indexOf(q); }
         else cursor = (cursor + 1 + n) % n;
         c.sub = abbr(routine[cursor].label); c.day = routine[cursor].id;
       }
