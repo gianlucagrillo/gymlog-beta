@@ -7758,11 +7758,12 @@
         hero2: function() { return trainHeroHtml(t, effDay(mk)); } });
       else out.push(dnIt({ id: 'train', at: tAt, until: tAt + 90, ownTitle: true, title: 'Rest day', sub: 'No gym: walk ' + fmtK(dt.steps) + ' steps instead', passive: true, body: tBody }));
     } else {
-      var pr = dayProgress(day), spg = setProgress(day), dn = !!(pr.total && pr.done >= pr.total), mins = estimateMin(day);
+      // trDone, not dn: dn holds today's Done ticks, which the evening items (melatonin, lights low) read after this
+      var pr = dayProgress(day), spg = setProgress(day), trDone = !!(pr.total && pr.done >= pr.total), mins = estimateMin(day);
       out.push({ id: 'train', at: tAt, until: tAt + mins + 45, title: day.label, ownTitle: true,
-        sub: day.exercises.length + ' exercises · ≈' + mins + ' min' + (spg.done && !dn ? ' · ' + spg.done + '/' + spg.total + ' sets' : ''), done: dn, body: tBody,
+        sub: day.exercises.length + ' exercises · ≈' + mins + ' min' + (spg.done && !trDone ? ' · ' + spg.done + '/' + spg.total + ' sets' : ''), done: trDone, body: tBody,
         hero2: function() { return trainHeroHtml(t, day, false); } });
-      var wp = dn && walkPlan(t);
+      var wp = trDone && walkPlan(t);
       if (wp) out.push({ id: 'walk', at: tAt + mins, until: tAt + mins + 90, title: 'Incline walk', sub: wp.done ? wp.done + ' min' : wp.min + ' min · 10% at 5 km/h', done: !!wp.done, body: function() { return walkHtml(t); } });
     }
     if (sp.melatonin) out.push(dnIt({ id: 'melatonin', at: hm2m(sp.melatonin), until: hm2m(sp.melatonin) + 45, title: 'Melatonin', sub: 'Then the mental dump: tomorrow\'s worries on paper', passive: true,
