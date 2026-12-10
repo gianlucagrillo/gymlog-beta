@@ -1541,23 +1541,16 @@
   /* the set's numbers like the warm-up (11 Dec 2026, option B) */
   html.is-session #gymlog .exc .sx .sx-setbig { margin-top: 20px; font-size: 96px; }
   html.is-session #gymlog .exc .sx .sx-setbig.long { font-size: 80px; }
-  html.is-session #gymlog .exc .sx button.sx-nv { display: inline-flex; align-items: baseline; gap: 8px; height: auto; min-height: 0; padding: 0; margin: 0; border: none; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; line-height: inherit; }
-  html.is-session #gymlog .exc .sx button.sx-nv:active { transform: none; }
+  html.is-session #gymlog .exc .sx .sx-nv { position: relative; display: inline-flex; align-items: baseline; gap: 8px; touch-action: none; cursor: ns-resize; }
+  html.is-session #gymlog .exc .sx .sx-nv input.sx-in { position: absolute; left: -6px; right: -6px; top: -8px; bottom: -12px; width: auto; height: auto; margin: 0; padding: 0; opacity: 0; border: none; border-radius: 12px; background: transparent; box-shadow: none; outline: none;
+    font-family: 'Barlow Condensed', sans-serif; font-size: inherit; font-weight: 700; line-height: 1; letter-spacing: .005em; text-align: center; color: #FB5607; caret-color: #FB5607; touch-action: none; cursor: ns-resize; }
+  html.is-session #gymlog .exc .sx .sx-nv input.sx-in:focus { opacity: 1; cursor: text; }
+  html.is-session #gymlog .exc .sx .sx-nv input.sx-in::selection { background: rgba(251,86,7,.28); color: #FB5607; }
+  html.is-session #gymlog .exc .sx .sx-nv:focus-within b, html.is-session #gymlog .exc .sx .sx-nv:focus-within em { visibility: hidden; }
   html.is-session #gymlog .exc .sx .sx-nv em[hidden] { display: none; }
   html.is-session #gymlog .exc .sx .sx-nv b { text-decoration: underline dashed rgba(var(--t-rgb),.3); text-decoration-thickness: 2px; text-underline-offset: 10px; }
-  html.is-session #gymlog .exc .sx .set-row[data-edit="w"] .sx-nv[data-ed="w"] b, html.is-session #gymlog .exc .sx .set-row[data-edit="r"] .sx-nv[data-ed="r"] b { color: #FB5607; text-decoration-color: #FB5607; }
   html.is-session #gymlog .exc .sx .sx-left { text-align: center; margin-top: 12px; font-size: 14px; color: var(--t2); }
   html.is-session #gymlog .exc .sx .sx-tap { margin: 16px 0 0; text-align: center; font-size: 14px; color: var(--t3); }
-  html.is-session #gymlog .exc .sx .sx-ins { display: none; }
-  html.is-session #gymlog .exc .sx .sx-eds { margin-top: 20px; }
-  html.is-session #gymlog .exc .sx .sx-ed { display: none; align-items: center; justify-content: space-between; height: 64px; padding: 0 8px; border-radius: 32px; background: var(--field); }
-  html.is-session #gymlog .exc .sx .set-row[data-edit="w"] .sx-ed.fw, html.is-session #gymlog .exc .sx .set-row[data-edit="r"] .sx-ed.fr { display: flex; }
-  html.is-session #gymlog .exc .sx .sx-ed span { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--t2); }
-  html.is-session #gymlog .exc .sx .sx-ed button.step { flex: none; width: 50px; height: 50px; min-width: 0; max-width: 50px; padding: 0; border-radius: 50%; border: none; background: rgba(255,255,255,.09); color: var(--t1); font-size: 0; box-shadow: none; display: flex; align-items: center; justify-content: center; }
-  html.is-session #gymlog .exc .sx .sx-ed button.step::before { font-size: 26px; font-weight: 500; line-height: 1; }
-  html.is-session #gymlog .exc .sx .sx-ed button.step:first-child::before { content: '−'; }
-  html.is-session #gymlog .exc .sx .sx-ed button.step:last-child::before { content: '+'; }
-  html.is-session #gymlog .exc .sx .sx-ed button.step:active { background: rgba(255,255,255,.18); }
   html.is-session #gymlog .exc .sx .sx-fields { grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
   html.is-session #gymlog .exc .sx .sx-f { position: relative; }
   html.is-session #gymlog .exc .sx .sx-f small { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 1; justify-content: center; pointer-events: none; font-size: 11px; }
@@ -3531,6 +3524,46 @@
     if (f === 'w' && parseFloat(v) === 0) return u === 'bar' ? 'Bar' : u === 'assist' ? '0' : 'BW';
     return v;
   }
+  // swipe a number up or down to change it a step at a time; a tap types it (Gianluca, 11 Dec 2026)
+  var lastTouch = 0;
+  function numHintSeen() {
+    if (prefs.numHint) return;
+    prefs.numHint = true; savePrefs();
+    document.querySelectorAll('#gymlog .sx-tap').forEach(function(x) { x.remove(); });
+  }
+  function numGesture(inp) {
+    var m = /^(w|r)-(.+)-(\d+)$/.exec(inp.id);
+    if (!m) return;
+    var f = m[1], key = m[2], i = parseInt(m[3], 10), st = parseFloat(inp.parentNode.getAttribute('data-st')) || 1, PX = 24;
+    var y0 = 0, drag = false, done = 0;
+    var move = function(y) {
+      var dy = y0 - y;
+      if (!drag) {
+        if (Math.abs(dy) < 10) return false;
+        drag = true; y0 = y; dy = 0;
+        if (document.activeElement === inp) inp.blur();
+        numHintSeen();
+      }
+      var n = Math.trunc(dy / PX);
+      while (done < n) { stepValue(key, i, f, st); done++; vib(6); }
+      while (done > n) { stepValue(key, i, f, -st); done--; vib(6); }
+      return true;
+    };
+    inp.addEventListener('touchstart', function(e) { lastTouch = Date.now(); if (e.touches.length !== 1) return; y0 = e.touches[0].clientY; drag = false; done = 0; }, { passive: true });
+    inp.addEventListener('touchmove', function(e) { if (e.touches.length === 1 && move(e.touches[0].clientY)) e.preventDefault(); }, { passive: false });
+    inp.addEventListener('touchend', function(e) { lastTouch = Date.now(); if (drag) e.preventDefault(); });
+    // the mouse (PC): drag the same way, a click types
+    inp.addEventListener('mousedown', function(e) {
+      if (Date.now() - lastTouch < 800 || document.activeElement === inp) return;
+      e.preventDefault(); y0 = e.clientY; drag = false; done = 0;
+      var mm = function(ev) { move(ev.clientY); };
+      var mu = function() { document.removeEventListener('mousemove', mm); document.removeEventListener('mouseup', mu); if (!drag) inp.focus(); };
+      document.addEventListener('mousemove', mm); document.addEventListener('mouseup', mu);
+    });
+    inp.addEventListener('focus', function() { numHintSeen(); try { inp.select(); } catch (e) {} });
+    inp.addEventListener('keydown', function(e) { if (e.key === 'Enter') inp.blur(); });
+    inp.addEventListener('blur', function() { syncNums(key, parseInt(inp.getAttribute('data-setcount'), 10)); });
+  }
   function syncNums(key, cnt) {
     for (var i = 1; i <= cnt; i++) ['w', 'r'].forEach(function(f) {
       var inp = document.getElementById(f + '-' + key + '-' + i), b = document.getElementById(f + 'v-' + key + '-' + i);
@@ -5077,19 +5110,14 @@
         setInputs +=
           '<div class="set-row sx-focus' + (isDone ? ' done' : '') + (isNext ? ' next' : '') + (focusOn(i) ? '' : ' sx-hide') + (pop ? ' pop' : '') + '">' +
             '<div class="sx-fh"><b>Set ' + i + '</b><span>' + (isDone ? 'Done · ' : '') + (ps ? (isDone ? 'last' : 'Last') + ' time ' + esc(fmtW(ps.weight).replace('kg', '') + (ps.reps ? ' × ' + ps.reps : '')) : (isDone ? 'first' : 'First') + ' time') + '</span></div>' +
-            // the numbers big, like the warm-up; tap one and its − + appear under them (11 Dec 2026)
+            // the numbers big, like the warm-up: swipe one up or down to change it, tap it to type (11 Dec 2026)
             '<div class="sx-wbig sx-setbig' + (wTxt.length > 3 ? ' long' : '') + '">' +
-              '<button class="sx-nv" data-ed="w" aria-label="Change the weight"><b id="wv-' + key + '-' + i + '" data-u="' + (bar ? 'bar' : assisted ? 'assist' : '') + '">' + esc(wTxt) + '</b><em' + (isFinite(parseFloat(wTxt)) ? '' : ' hidden') + '>kg</em></button>' +
+              '<span class="sx-nv" data-st="' + ws + '"><b id="wv-' + key + '-' + i + '" data-u="' + (bar ? 'bar' : assisted ? 'assist' : '') + '">' + esc(wTxt) + '</b><em' + (isFinite(parseFloat(wTxt)) ? '' : ' hidden') + '>kg</em>' + wIn + '</span>' +
               '<i>×</i>' +
-              '<button class="sx-nv" data-ed="r" aria-label="Change the reps"><b id="rv-' + key + '-' + i + '">' + esc(numTxt('r', pr)) + '</b></button>' +
+              '<span class="sx-nv" data-st="1"><b id="rv-' + key + '-' + i + '">' + esc(numTxt('r', pr)) + '</b>' + rIn + '</span>' +
             '</div>' +
             (isDone && src && src.rir != null ? '<div class="sx-left">' + (src.rir >= 3 ? '3+' : src.rir) + ' left in the tank</div>' : '') +
-            (prefs.tapEdit ? '' : '<p class="sx-tap">Tap a number to change it</p>') +
-            '<div class="sx-eds">' +
-              '<div class="sx-ed fw">' + stepBtn(key, i, 'w', -ws) + '<span>' + unitK + '</span>' + stepBtn(key, i, 'w', ws) + '</div>' +
-              '<div class="sx-ed fr">' + stepBtn(key, i, 'r', -1) + '<span>Reps</span>' + stepBtn(key, i, 'r', 1) + '</div>' +
-            '</div>' +
-            '<div class="sx-ins">' + wIn + rIn + '</div>' +
+            (prefs.numHint ? '' : '<p class="sx-tap">Swipe a number up or down, or tap it to type</p>') +
           '</div>';
         if (isDone) sumRows += '<button class="sx-sumrow" data-sxv="' + key + '" data-i="' + i + '"><span class="sx-n">' + i + '</span><span class="sx-v2"><b>' + esc(fmtW(src.weight).replace('kg', '')) + '</b> kg' + (src.reps ? ' × <b>' + src.reps + '</b>' : '') + '</span>' + extra + '</button>';
       }
@@ -5453,12 +5481,7 @@
     });
 
     on2('[data-rest-skip]', function() { stopTimer(); render(); });
-    // tap a number of the set: its − + open under it; the same number again closes them
-    on2('[data-ed]', function(b) {
-      var row = b.closest('.set-row'), f = b.getAttribute('data-ed');
-      row.setAttribute('data-edit', row.getAttribute('data-edit') === f ? '' : f);
-      if (!prefs.tapEdit) { prefs.tapEdit = true; savePrefs(); root.querySelectorAll('.sx-tap').forEach(function(x) { x.remove(); }); }
-    });
+    root.querySelectorAll('.sx-nv input.sx-in').forEach(numGesture);
     on2('[data-rest-plus]', function() { extendTimer(30); });
     on2('[data-rest-peek]', function(b) { restPeek[b.getAttribute('data-rest-peek')] = true; render(); });
     function on2(sel, fn) { root.querySelectorAll(sel).forEach(function(b) { b.addEventListener('click', function(e) { e.stopPropagation(); fn(b); }); }); }
