@@ -1488,6 +1488,59 @@
   #gymlog .exc .sx .rir-row span { flex: 1 1 100%; margin-bottom: 8px; }
   #gymlog .exc .sx .rir-row button { flex: 1; }
   #gymlog .xnav button.light { padding: 11px 22px; font-size: 14px; font-weight: 600; }
+  /* stories (Gianluca, 10 Dec 2026, option B): the photo fills the top of the screen behind the header, the steps
+     of the exercise run as story segments under it, and the step to do now is the big thing on screen */
+  html.is-session #gymlog .wtop, html.is-session #gymlog .stb, html.is-session #gymlog .xstage { position: relative; z-index: 1; }
+  html.is-session #gymlog .wtop .wmid b, html.is-session #gymlog .wtop .wmid small, #gymlog .stb b, #gymlog .exc.xfull > .xhero { text-shadow: 0 1px 10px rgba(0,0,0,.45); }
+  #gymlog .sbg { position: fixed; left: 0; right: 0; top: 0; height: 54vh; height: 54dvh; z-index: 0; pointer-events: none; }
+  #gymlog .sbg .pglow { display: none; }
+  #gymlog .sbg .pbg { position: absolute; inset: 0; z-index: 0; border-radius: 0;
+    --ov: linear-gradient(180deg, rgba(var(--bg-rgb),.62) 0%, rgba(var(--bg-rgb),.10) 30%, rgba(var(--bg-rgb),.30) 60%, rgba(var(--bg-rgb),.80) 85%, rgba(var(--bg-rgb),.95) 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 100%); mask-image: linear-gradient(180deg, #000 68%, transparent 100%); }
+  #gymlog .sbg.done .pbg { filter: grayscale(.85) brightness(.6); }
+  #gymlog .sbg.in { animation: gl-sbg .45s ease both; }
+  @keyframes gl-sbg { from { opacity: 0; } }
+  #gymlog .stb { display: flex; gap: 5px; margin: 12px 2px 0; }
+  #gymlog .stb .sg { flex: 1 1 0; min-width: 0; height: 30px; padding: 0; margin: 0; border: none; border-radius: 0; background: none; box-shadow: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+  #gymlog .stb .sg i { display: block; height: 4px; border-radius: 2px; background: rgba(255,255,255,.26); }
+  #gymlog .stb .sg b { font-size: 11px; font-weight: 600; line-height: 1; color: rgba(var(--t-rgb),.75); text-align: center; }
+  #gymlog .stb .sg.done i { background: var(--t1); }
+  #gymlog .stb .sg.cur i { background: #FB5607; }
+  #gymlog .stb .sg.cur b { color: #FB5607; font-weight: 700; }
+  #gymlog .stb .sg.skip b { color: var(--t3); text-decoration: line-through; }
+  #gymlog .stb .sg.skip i { background: rgba(255,255,255,.12); }
+  #gymlog .stb button.sg:disabled { opacity: 1; }
+  #gymlog .stb button.sg:active { transform: none; }
+  #gymlog .stb .sg-gap { flex: none; width: 8px; }
+  html.is-session #gymlog .exc.xfull, html.is-session #gymlog .exc.xph.open { background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 6px 12px; }
+  html.is-session #gymlog .exc.xfull > .xhero { flex: 1 1 auto; min-height: 92px; padding: 14px 2px 16px; justify-content: flex-end; }
+  html.is-session #gymlog .exc.xfull > .xhero .xbtns { top: 10px; right: 0; }
+  html.is-session #gymlog .xhero .pk { color: var(--t1); letter-spacing: .12em; }
+  html.is-session #gymlog .xhero h2.xname, html.is-session #gymlog .xhero h2.xname.long { font-size: 32px; line-height: .95; color: var(--t1); max-width: 100%; margin-top: 6px; }
+  html.is-session #gymlog .exc.xfull.done > .xhero h2.xname { color: var(--t2); }
+  html.is-session #gymlog .exc.xfull > .xbody { flex: 0 1 auto; padding-top: 0; }
+  html.is-session #gymlog .exc .sx .sx-fh { align-items: baseline; }
+  html.is-session #gymlog .exc .sx .sx-fh b { flex: none; font-family: 'Barlow Condensed', sans-serif; font-size: 64px; font-weight: 700; line-height: .86; letter-spacing: .005em; text-transform: uppercase; color: #FB5607; }
+  html.is-session #gymlog .exc .sx .sx-fh b.out { color: transparent; -webkit-text-stroke: 1.5px #FB5607; }
+  html.is-session #gymlog .exc .sx .sx-fh span { font-size: 15px; }
+  html.is-session #gymlog .exc .sx .sx-wbig { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 22px; font-size: 112px; line-height: .8; }
+  html.is-session #gymlog .exc .sx .sx-wbig.long { font-size: 92px; }
+  html.is-session #gymlog .exc .sx .sx-wbig b, html.is-session #gymlog .exc .sx .sx-wbig i { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-style: normal; }
+  html.is-session #gymlog .exc .sx .sx-wbig em { font-family: var(--f); font-style: normal; font-size: 28px; font-weight: 500; color: var(--t2); text-transform: uppercase; }
+  html.is-session #gymlog .exc .sx .sx-wbig i { font-size: 36px; color: var(--t3); margin: 0 4px; }
+  html.is-session #gymlog .exc .sx .sx-wnote { margin-top: 18px; font-size: 15px; }
+  html.is-session #gymlog .exc .sx .sx-fields { grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
+  html.is-session #gymlog .exc .sx .sx-f { position: relative; }
+  html.is-session #gymlog .exc .sx .sx-f small { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 1; justify-content: center; pointer-events: none; font-size: 11px; }
+  html.is-session #gymlog .exc .sx .sx-f .tgt { margin-left: 4px; }
+  html.is-session #gymlog .exc .sx .sx-ctl { grid-template-columns: 54px minmax(0, 1fr) 54px; height: 92px; margin-top: 0; padding: 0 14px; border-radius: 26px; }
+  html.is-session #gymlog .exc .sx .sx-ctl input.sx-in { height: 72px; margin-top: -14px; font-size: 66px; }
+  html.is-session #gymlog .exc .sx .sx-ctl button.step { width: 54px; height: 54px; }
+  html.is-session #gymlog .exc .sx .sx-ctl button.step::before { font-size: 26px; }
+  html.is-session #gymlog .exc .sx .sx-rclock { font-size: 120px; line-height: .9; margin-top: 16px; }
+  html.is-session #gymlog .xnav.act button { height: 60px; font-size: 18px; }
+  html.is-session #gymlog .xsub { text-align: center; }
+  html.is-session #gymlog .xsub button.sx-skip { margin: 8px auto 0; padding: 6px 12px; font-size: 15px; background: none; box-shadow: none; }
   #gymlog .xnav button.light .chev { color: #0E0E0F; }
   #gymlog #timer-ring-prg { stroke: #FFFFFF; }
   #gymlog .timer-bar.done #timer-ring-prg { stroke: #FB5607; }
@@ -2269,11 +2322,11 @@
     if (!w || w.cur < 0) return '';
     var ws = w.sets, j = w.cur, s = ws[j], last = j === ws.length - 1, nx = ws[j + 1];
     var wl = function(x) { return x === 0 && barOf(ex.name) ? 'Bar' : x + ' kg'; };
+    var wv = s.weight === 0 && barOf(ex.name) ? 'Bar' : String(s.weight);
     return '<div class="sx-focus sx-wustep">' +
-      '<div class="sx-fh"><b>Warm-up ' + (j + 1) + ' of ' + ws.length + '</b><span>Ramping up to ' + work + ' kg</span></div>' +
-      '<div class="sx-wbig">' + wl(s.weight) + '<i>×</i>' + s.reps + '</div>' +
-      '<p class="sx-wnote">Easy reps, not logged. Then ' + fmtClock(wuRest(last)) + ' rest' + (last ? ', and set 1.' : '.') + '</p>' +
-      '<button class="lnk sx-skip" data-wu-skip="' + key + '">Skip the warm-up</button>' +
+      '<div class="sx-fh"><b class="out">Warm-up ' + (j + 1) + '</b><span>of ' + ws.length + '</span></div>' +
+      '<div class="sx-wbig' + (wv.length > 3 ? ' long' : '') + '"><b>' + esc(wv) + '</b>' + (wv === 'Bar' ? '' : '<em>kg</em>') + '<i>×</i><b>' + s.reps + '</b></div>' +
+      '<p class="sx-wnote">Easy reps, not logged · then ' + fmtClock(wuRest(last)) + ' rest</p>' +
     '</div>';
   }
   // the warm-up's Done, at the bottom of the card like every step's main button
@@ -4631,48 +4684,38 @@
   }
 
   function sessionHtml(day, models, prog, sp) {
-    var vol = 0;
-    models.forEach(function(m) { if (m.todaySess) vol += volumeOf(m.todaySess, loadAdj(m.ex.name)) || 0; });
-    var fi = Math.max(0, models.findIndex(function(m) { return m.key === focusKey; }));
+    var fi = Math.max(0, models.findIndex(function(m) { return m.key === focusKey; })), fm = models[fi];
+    // stories (Gianluca, 10 Dec 2026): the exercise's photo fills the top of the screen behind the header, and the
+    // bar under the header holds this exercise's steps (warm-ups, then sets) like stories; tap a set to open it
     var h = '<div class="wtop">' +
         '<button class="ib" data-back="1" aria-label="Back to today">' + CHEV_D.replace('class="chev"', '') + '</button>' +
         '<div class="wmid"><b>' + esc(day.label) + '</b><small>' + (sessStart ? 'In progress · <span id="sess-clock"></span>' : 'Ready when you are') + '</small></div>' +
         '<button class="fin" data-finish="1"><span class="gtext">Finish</span></button>' +
       '</div>' +
-      // one segment per exercise: filled = done, partly filled = started; tap to jump
-      '<div class="xstrip">' + models.map(function(m, i) {
-        var f = m.exComplete ? 100 : Math.round(m.nDone / Math.max(1, m.ex.sets) * 100);
-        return '<button class="xseg' + (i === fi ? ' cur' : '') + (m.exComplete ? ' done' : '') + '" data-jump="' + m.key + '" aria-label="' + esc(m.ex.name) + '"><i style="width:' + f + '%"></i></button>';
-      }).join('') + '</div>' +
-      '<div class="xmeta"><span>Exercise ' + (fi + 1) + ' of ' + models.length + '</span><span>' + sp.done + ' / ' + sp.total + ' sets · ' + Math.round(vol).toLocaleString('en-GB') + ' kg</span></div>';
+      '<div class="stb">' + (fm ? fm.strip : '') + '</div>';
     // same photos as the Today list, in the same order
     var withPh = photosOn(), usedPh = {}, phOf = {};
     if (withPh && day.exercises.length) usedPh[dayPhoto(day)[0]] = true;
     if (withPh) models.forEach(function(m) { phOf[m.key] = pickPhoto(m.ex, usedPh); });
+    if (withPh && fm) h = '<div class="sbg' + (fm.exComplete ? ' done' : '') + '">' + photoBg(phOf[fm.key], 40) + '</div>' + h;
     var heroOf = function(m, peek) {
       var ex = m.ex;
       return '<div class="xhero">' +
         (peek ? '' : '<div class="xbtns">' +
           (m.vars.length > 1 && !m.todaySess ? '<button class="sm" data-pick="' + m.mainId + '" aria-label="Substitute">' + SWAP_ICO + '</button>' : '') +
           '<button class="sm" data-more="' + m.key + '" aria-label="Details">' + MORE + '</button></div>') +
-        '<div class="pk">' + (m.exComplete ? '<span class="xok">' + CHECK + '</span>' : '') + (m.ssLabel ? '<span class="ss-tag">' + m.ssLabel + '</span>' : '') + esc(ex.muscle || 'Other') + '</div>' +
+        '<div class="pk">' + (m.exComplete ? '<span class="xok">' + CHECK + '</span>' : '') + (m.ssLabel ? '<span class="ss-tag">' + m.ssLabel + '</span>' : '') + esc(ex.muscle || 'Other') + (peek ? '' : ' · Exercise ' + (models.indexOf(m) + 1) + ' of ' + models.length) + '</div>' +
         '<h2 class="xname' + (ex.name.length > 24 ? ' long' : '') + '">' + esc(ex.name) + (peek ? '' : m.prHtml) + '</h2>' +
         (ex.main ? '<em>Alternative to ' + esc(ex.main.name) + '</em>' : '') +
         (!peek && setupOf(ex) ? '<small class="xsetup">' + esc(setupOf(ex)) + '</small>' : '') +
       '</div>';
     };
     var prevM = models[fi - 1], nextM = models[fi + 1];
-    var peekOf = function(m, side) {
-      if (!m) return '';
-      return '<div class="xpeek ' + side + (withPh ? ' xph' : '') + (m.exComplete ? ' done' : '') + '" aria-hidden="true">' + (withPh ? photoBg(phOf[m.key], 40) : '') + heroOf(m, true) + '</div>';
-    };
     h += '<div class="xstage">';
     models.forEach(function(m) {
       var ex = m.ex, open = m.key === focusKey;
       if (!open) return;
-      var ph = withPh ? photoBg(phOf[m.key], 40) : '';
-      h += '<div class="exc xfull glass open' + (ph ? ' xph' : '') + (m.exComplete ? ' done' : '') + '" data-card="' + m.key + '">' + ph +
-        peekOf(prevM, 'prev') + peekOf(nextM, 'next') + heroOf(m, false);
+      h += '<div class="exc xfull glass open' + (withPh ? ' xph' : '') + (m.exComplete ? ' done' : '') + '" data-card="' + m.key + '">' + heroOf(m, false);
       if (open) {
         var c = m.coach || {};
         var cIco = c.act === 'up' ? ARR_UP : (c.act === 'down' || c.act === 'back') ? ARR_DOWN : SPARK;
@@ -4688,7 +4731,7 @@
           '</div>' +
           // one set at a time (10 Dec 2026): the step's main button sits at the bottom, under the thumb; between
           // exercises the strip at the top and a swipe move around
-          (m.mainBtn ? '<div class="xnav act">' + m.mainBtn + '</div>'
+          (m.mainBtn ? '<div class="xnav act">' + m.mainBtn + '</div>' + (m.subBtn ? '<div class="xsub">' + m.subBtn + '</div>' : '')
             : m.exComplete && nextM ? '<div class="xnav"><i></i><button class="light" data-jump="' + nextM.key + '"><span>Next</span>' + CHEV_R + '</button></div>' : '');
       }
       h += '</div>';
@@ -4892,15 +4935,16 @@
       var tEx = timer && timer.key !== 'walk' ? findEx(timer.key) : null;
       var restHere = !!(tEx && timerRemaining() > 0 && !view && !restPeek[key] && (timer.key === key || exDone(tEx.ex)));
       var focusOn = function(i) { return !restHere && (view ? i === view : (!(wu && wu.cur >= 0) && i === cur)); };
+      // the warm-ups stay in the bar after set 1 too, as done or skipped
+      var wuBar = wu || (nDone && warmupEligible(day, ex) ? wuState(day, ex, w1, key) : null);
       var strip = '';
-      if (wu) strip += wu.sets.map(function(x, j) {
-        return '<i class="sx-p w' + (wu.done.indexOf(j) >= 0 ? ' done' : wu.skip ? ' skip' : '') + (j === wu.cur && !view ? ' cur' : '') + '">W' + (j + 1) + '</i>';
-      }).join('') + '<i class="sx-sep"></i>';
+      if (wuBar) strip += wuBar.sets.map(function(x, j) {
+        return '<span class="sg w' + (wuBar.done.indexOf(j) >= 0 ? ' done' : wuBar.skip || nDone ? ' skip' : '') + (wu && j === wu.cur && !view && !restHere ? ' cur' : '') + '"><i></i><b>W' + (j + 1) + '</b></span>';
+      }).join('') + '<span class="sg-gap"></span>';
       for (var si = 1; si <= ex.sets; si++) {
         var open = si <= nDone || si === cur;
-        strip += '<button class="sx-p' + (si <= nDone ? ' done' : '') + (focusOn(si) ? ' cur' : '') + '"' + (open ? ' data-sxv="' + key + '" data-i="' + (si === cur ? 0 : si) + '"' : ' disabled') + ' aria-label="Set ' + si + '">' + si + '</button>';
+        strip += '<button class="sg' + (si <= nDone ? ' done' : '') + (focusOn(si) ? ' cur' : '') + '"' + (open ? ' data-sxv="' + key + '" data-i="' + (si === cur ? 0 : si) + '"' : ' disabled') + ' aria-label="Set ' + si + '"><i></i><b>' + si + '</b></button>';
       }
-      setInputs += '<div class="sx-strip">' + strip + '</div>';
       // the set just done: how many more reps were in the tank?
       var lastSet = nDone ? todaySess.sets[nDone - 1] : null;
       var rirHtml = '';
@@ -4947,7 +4991,7 @@
             '<button class="light" data-sxv="' + key + '" data-i="0">' + (cur ? 'Back to set ' + cur : 'Close') + '</button></div>';
         setInputs +=
           '<div class="set-row sx-focus' + (isDone ? ' done' : '') + (isNext ? ' next' : '') + (focusOn(i) ? '' : ' sx-hide') + (pop ? ' pop' : '') + '">' +
-            '<div class="sx-fh"><b>Set ' + i + ' of ' + ex.sets + (isDone ? ' · done' : '') + '</b><span>' + (ps ? 'Last time ' + esc(fmtW(ps.weight).replace('kg', '') + (ps.reps ? ' × ' + ps.reps : '')) : 'First time') + '</span></div>' +
+            '<div class="sx-fh"><b>Set ' + i + '</b><span>of ' + ex.sets + (isDone ? ' · done' : '') + ' · ' + (ps ? 'last time ' + esc(fmtW(ps.weight).replace('kg', '') + (ps.reps ? ' × ' + ps.reps : '')) : 'first time') + '</span></div>' +
             '<div class="sx-fields">' +
               '<div class="sx-f"><small>' + unitK + '</small><div class="sx-ctl">' + stepBtn(key, i, 'w', -ws) + wIn + stepBtn(key, i, 'w', ws) + '</div></div>' +
               '<div class="sx-f"><small>Reps <em>' + ex.repMin + '–' + ex.repMax + '</em>' + extra + '</small><div class="sx-ctl">' + stepBtn(key, i, 'r', -1) + rIn + stepBtn(key, i, 'r', 1) + '</div></div>' +
@@ -4958,13 +5002,13 @@
       // every set done: a short list of them, each opens to fix it
       if (exComplete && !view && !restHere) setInputs += '<div class="sx-sum">' + sumRows + '</div>';
       // the rest: a big countdown, the reps-left question, and what comes next
-      var mainBtn = null;
+      var mainBtn = null, subBtn = '';
       if (restHere) {
         var wuNext = timer.key === key && timer.wu && timer.wu.next;
         if (wuNext) nextTxt = 'Warm-up ' + esc(timer.wu.next.replace(/^W(\d+) · /, '$1 · '));
         else if (wu && wu.cur >= 0) { var wsx = wu.sets[wu.cur]; nextTxt = 'Warm-up ' + (wu.cur + 1) + ' · ' + (wsx.weight === 0 && bar ? 'Bar' : wsx.weight + ' kg') + ' × ' + wsx.reps; }
         else if (!cur) { var nxE = day.exercises.find(function(x) { return !exDone(x); }); nextTxt = nxE ? esc(nxE.name) : 'Workout complete'; }
-        var after = timer.key !== key ? 'Before ' + esc(ex.name) : timer.wu ? 'After the warm-up set' : 'After set ' + nDone;
+        var after = timer.key !== key ? 'before ' + esc(ex.name) : timer.wu ? 'after the warm-up set' : 'after set ' + nDone;
         setInputs += '<div class="sx-rest"><div class="sx-fh"><b>Rest</b><span>' + after + '</span></div>' +
           '<div class="sx-rclock" id="sx-rest-clock">' + fmtClock(timerRemaining()) + '</div>' +
           '<div class="sx-rbar"><u id="sx-rest-bar"></u></div>' +
@@ -4973,7 +5017,7 @@
             (cur && !(wu && wu.cur >= 0) && timer.key === key ? '<button class="lnk" data-rest-peek="' + key + '">Change it</button>' : '') + '</div></div>';
         mainBtn = '<button class="ghost sx-plus" data-rest-plus="1">+30 s</button><button class="light" data-rest-skip="1">Skip rest</button>';
       } else if (view) mainBtn = '';
-      else if (wu && wu.cur >= 0) mainBtn = wuDoneBtn(day, ex, w1, key);
+      else if (wu && wu.cur >= 0) { mainBtn = wuDoneBtn(day, ex, w1, key); subBtn = '<button class="lnk sx-skip" data-wu-skip="' + key + '">Skip the warm-up</button>'; }
       else if (cur) mainBtn = '<button class="light" data-check="' + key + '" data-i="' + cur + '">Done</button>';
       setInputs += '</div>';
 
@@ -5013,7 +5057,7 @@
       var ssLabel = inRun ? esc(ex.ss) + (day.exercises.slice(0, exIdx).filter(function(e) { return e.ss === ex.ss; }).length + 1) : '';
       models.push({ ex: ex, key: key, idx: exIdx, vars: vars, mainId: mainId, hist: hist, last: last, lastLabel: lastLabel,
         deltaHtml: deltaHtml, hint: hint, coach: plan, prHtml: prHtml, isPr: isPr, best: best, setInputs: setInputs, statsHtml: statsHtml,
-        sessionsHtml: sessionsHtml, exComplete: exComplete, nDone: nDone, draft: draft, todaySess: todaySess, mainBtn: mainBtn,
+        sessionsHtml: sessionsHtml, exComplete: exComplete, nDone: nDone, draft: draft, todaySess: todaySess, mainBtn: mainBtn, subBtn: subBtn, strip: strip,
         run: runs[exIdx] || '', ssLabel: ssLabel, metaExtra: metaExtra });
     });
     justChecked = null;
@@ -5041,6 +5085,8 @@
         dir = a0 < 0 ? null : fi > a0 ? 'l' : 'r';
       }
       if (card0 && dir) card0.classList.add(dir === 'peek' ? 'x-peeked' : dir === 'l' ? 'x-in-l' : 'x-in-r');
+      var sbg0 = root.querySelector('.sbg');
+      if (sbg0 && dir) sbg0.classList.add('in');
     }
     lastFocus = inSession ? focusKey : null;
     swipeDir = null;
