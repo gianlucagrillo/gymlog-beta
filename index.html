@@ -1510,7 +1510,7 @@
   @keyframes gl-sbg { from { opacity: 0; } }
   /* the steps as dots (Gianluca, 10 Dec 2026, option A): small rings for the warm-ups, dots for the sets, an
      orange dash for the step to do now; a done set's dot opens it */
-  #gymlog .stb { display: flex; align-items: center; gap: 0; height: 34px; margin: 12px 0 0; }
+  #gymlog .stb { display: flex; align-items: center; gap: 0; height: 28px; margin: 12px 0 0; }
   #gymlog .stb .sg { flex: none; display: flex; align-items: center; justify-content: center; min-width: 0; height: 28px; padding: 0 6px; margin: 0; border: none; border-radius: 0; background: none; box-shadow: none; }
   #gymlog .stb .sg:first-child { padding-left: 0; }
   #gymlog .stb .sg i { display: block; width: 12px; height: 12px; border-radius: 6px; background: rgba(255,255,255,.22); transition: width .25s ease, background-color .25s; }
@@ -1524,8 +1524,7 @@
   #gymlog .stb .sg-gap { flex: none; width: 6px; }
   html.is-session #gymlog .exc.xfull, html.is-session #gymlog .exc.xph.open { background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 6px 12px; }
   html.is-session #gymlog .exc.xfull > .xhero { flex: 1 1 auto; min-height: 92px; padding: 14px 2px 16px; justify-content: flex-end; }
-  #gymlog .stb .stb-act { margin-left: auto; display: flex; gap: 8px; }
-  #gymlog .stb .stb-act button.sm { width: 34px; height: 34px; background: rgba(255,255,255,.07); border: none; color: var(--t1); }
+  html.is-session #gymlog .exc.xfull > .xhero .xbtns { top: 10px; right: 0; }
   html.is-session #gymlog .xhero .pk { color: var(--t1); letter-spacing: .12em; }
   html.is-session #gymlog .xhero h2.xname, html.is-session #gymlog .xhero h2.xname.long { font-size: 32px; line-height: .95; color: var(--t1); max-width: 100%; margin-top: 6px; }
   html.is-session #gymlog .exc.xfull.done > .xhero h2.xname { color: var(--t2); }
@@ -1552,9 +1551,14 @@
   html.is-session #gymlog .xnav.act button.sx-wskip { flex: 0 0 auto; padding: 0 20px; font-size: 16px; }
   /* the exercise's name stays where it is whatever the step below it: the photo part has a fixed height and the
      steps fit in the space under it, the rest a little more compact (Gianluca, 10 Dec 2026) */
-  html.is-session #gymlog .exc.xfull > .xhero { flex: 0 0 auto; height: clamp(140px, calc(100vh - 736px), 340px); height: clamp(140px, calc(100dvh - 736px), 340px); min-height: 0; overflow: hidden; }
-  html.is-session #gymlog .exc.xfull > .xbody { flex: 1 1 auto; }
-  html.is-session #gymlog .xhero .tip { margin: 0 0 12px; padding: 9px 11px; font-size: 12.5px; color: var(--t1); text-shadow: none; background: rgba(var(--bg-rgb),.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  html.is-session #gymlog .exc.xfull > .xhero { flex: 1 1 0; height: auto; min-height: 96px; overflow: hidden; }
+  html.is-session #gymlog .exc.xfull > .xbody { flex: 0 1 auto; }
+  html.is-session #gymlog .xbody .xsteps { height: 366px; }
+  /* the coach's tip, easier to read on the photo (10 Dec 2026): bigger, full-colour text on a dark glass */
+  html.is-session #gymlog .xbody .tip { margin: 0 0 4px; padding: 11px 13px; gap: 9px; border-radius: 16px; font-size: 14px; line-height: 1.45; color: var(--t1);
+    background: rgba(var(--bg-rgb),.66); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  html.is-session #gymlog .xbody .tip b { color: #FFFFFF; font-weight: 700; }
+  html.is-session #gymlog .xbody .tip svg { width: 16px; height: 16px; margin-top: 2px; }
   html.is-session #gymlog .xbody .stb { margin: 2px 0 10px 2px; }
   html.is-session #gymlog .exc .sx .sx-ctl { height: 86px; }
   html.is-session #gymlog .exc .sx .sx-rclock { font-size: 100px; margin-top: 8px; }
@@ -4722,12 +4726,12 @@
     if (withPh && day.exercises.length) usedPh[dayPhoto(day)[0]] = true;
     if (withPh) models.forEach(function(m) { phOf[m.key] = pickPhoto(m.ex, usedPh); });
     if (withPh && fm) h = '<div class="sbg' + (fm.exComplete ? ' done' : '') + '">' + photoBg(phOf[fm.key], 40) + '</div>' + h;
-    // the coach's tip sits over the photo, above the name: the name is anchored to the bottom of the photo part, so
-    // neither it nor the steps below move when the tip goes away after set 1 (Gianluca, 10 Dec 2026)
-    var heroOf = function(m, tipHtml) {
+    var heroOf = function(m) {
       var ex = m.ex;
       return '<div class="xhero">' +
-        (tipHtml || '') +
+        '<div class="xbtns">' +
+          (m.vars.length > 1 && !m.todaySess ? '<button class="sm" data-pick="' + m.mainId + '" aria-label="Substitute">' + SWAP_ICO + '</button>' : '') +
+          '<button class="sm" data-more="' + m.key + '" aria-label="Details">' + MORE + '</button></div>' +
         '<div class="pk">' + (m.exComplete ? '<span class="xok">' + CHECK + '</span>' : '') + (m.ssLabel ? '<span class="ss-tag">' + m.ssLabel + '</span>' : '') + esc(ex.muscle || 'Other') + ' · Exercise ' + (models.indexOf(m) + 1) + ' of ' + models.length + '</div>' +
         '<h2 class="xname' + (ex.name.length > 24 ? ' long' : '') + '">' + esc(ex.name) + m.prHtml + '</h2>' +
         (ex.main ? '<em>Alternative to ' + esc(ex.main.name) + '</em>' : '') +
@@ -4739,24 +4743,23 @@
     models.forEach(function(m) {
       var ex = m.ex, open = m.key === focusKey;
       if (!open) return;
-      var c = m.coach || {};
-      var cIco = c.act === 'up' ? ARR_UP : (c.act === 'down' || c.act === 'back') ? ARR_DOWN : SPARK;
-      var tip = c.msg || '';
-      h += '<div class="exc xfull glass open' + (withPh ? ' xph' : '') + (m.exComplete ? ' done' : '') + '" data-card="' + m.key + '">' +
-        heroOf(m, tip && !m.exComplete && !m.todaySess ? '<div class="tip coach-' + (c.act || 'hold') + '">' + cIco + '<span>' + tip + '</span></div>' : '');
+      h += '<div class="exc xfull glass open' + (withPh ? ' xph' : '') + (m.exComplete ? ' done' : '') + '" data-card="' + m.key + '">' + heroOf(m);
       if (open) {
+        var c = m.coach || {};
+        var cIco = c.act === 'up' ? ARR_UP : (c.act === 'down' || c.act === 'back') ? ARR_DOWN : SPARK;
+        var tip = c.msg || '';
         var nextW = m.coach && m.coach.weight;
         if (m.draft && m.draft.w[m.nDone] !== undefined && m.draft.w[m.nDone] !== '') nextW = parseFloat(m.draft.w[m.nDone]);
         var plates = eqOf(ex.name) === 'bb' && !m.exComplete ? platesText(ex, nextW) : '';
-        h += '<div class="xbody">' +
+        // the coach's tip under the name for the whole exercise (it's worked out from the past sessions only, so it
+        // doesn't change during today's sets): nothing below it moves when the rest starts (Gianluca, 10 Dec 2026)
+        h += '<div class="xbody">' + (tip && !m.exComplete ? '<div class="tip coach-' + (c.act || 'hold') + '">' + cIco + '<span>' + tip + '</span></div>' : '') +
           (ex.note ? '<div class="xnote">' + NOTE_ICO + '<span>' + esc(ex.note) + '</span></div>' : '') +
           (eqOf(ex.name) === 'bb' && !m.exComplete ? '<div class="plates" id="plates-' + m.key + '">' + plates + '</div>' : '') +
-          // the steps, and on the same line the exercise's buttons (swap, details), clear of the tip on the photo
-          '<div class="stb">' + m.strip + '<span class="stb-act">' +
-            (m.vars.length > 1 && !m.todaySess ? '<button class="sm" data-pick="' + m.mainId + '" aria-label="Substitute">' + SWAP_ICO + '</button>' : '') +
-            '<button class="sm" data-more="' + m.key + '" aria-label="Details">' + MORE + '</button></span></div>' +
-          '<div id="hist-' + m.key + '">' + m.setInputs + '</div>' +
-          '<div class="draft-note" id="draft-' + m.key + '"' + (m.draft && !m.todaySess ? '' : ' hidden') + '>Not saved yet: tap Done to save the set</div>' +
+          '<div class="stb">' + m.strip + '</div>' +
+          // the step to do now, in a space of its own fixed height: warm-up, set and rest all fit in it
+          '<div class="xsteps"><div id="hist-' + m.key + '">' + m.setInputs + '</div>' +
+          '<div class="draft-note" id="draft-' + m.key + '"' + (m.draft && !m.todaySess ? '' : ' hidden') + '>Not saved yet: tap Done to save the set</div></div>' +
           '</div>' +
           // one set at a time (10 Dec 2026): the step's main button sits at the bottom, under the thumb; between
           // exercises the strip at the top and a swipe move around
