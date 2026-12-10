@@ -1530,8 +1530,7 @@
   html.is-session #gymlog .exc.xfull.done > .xhero h2.xname { color: var(--t2); }
   html.is-session #gymlog .exc.xfull > .xbody { flex: 0 1 auto; padding-top: 0; }
   html.is-session #gymlog .exc .sx .sx-fh { align-items: baseline; }
-  html.is-session #gymlog .exc .sx .sx-fh b { flex: none; font-family: 'Barlow Condensed', sans-serif; font-size: 64px; font-weight: 700; line-height: .86; letter-spacing: .005em; text-transform: uppercase; color: #FB5607; }
-  html.is-session #gymlog .exc .sx .sx-fh b.out { color: transparent; -webkit-text-stroke: 1.5px #FB5607; }
+  html.is-session #gymlog .exc .sx .sx-fh b { flex: none; font-family: 'Barlow Condensed', sans-serif; font-size: 46px; font-weight: 700; line-height: .86; letter-spacing: .005em; text-transform: uppercase; color: #FB5607; }
   html.is-session #gymlog .exc .sx .sx-fh span { font-size: 15px; }
   html.is-session #gymlog .exc .sx .sx-wbig { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 22px; font-size: 112px; line-height: .8; }
   html.is-session #gymlog .exc .sx .sx-wbig.long { font-size: 92px; }
@@ -2348,7 +2347,8 @@
     var wl = function(x) { return x === 0 && barOf(ex.name) ? 'Bar' : x + ' kg'; };
     var wv = s.weight === 0 && barOf(ex.name) ? 'Bar' : String(s.weight);
     return '<div class="sx-focus sx-wustep">' +
-      '<div class="sx-fh"><b class="out">Warm-up ' + (j + 1) + '</b><span>of ' + ws.length + '</span></div>' +
+      // just "Warm-up", filled: which one and how many are left are in the dots above (10 Dec 2026)
+      '<div class="sx-fh"><b>Warm-up</b></div>' +
       '<div class="sx-wbig' + (wv.length > 3 ? ' long' : '') + '"><b>' + esc(wv) + '</b>' + (wv === 'Bar' ? '' : '<em>kg</em>') + '<i>×</i><b>' + s.reps + '</b></div>' +
       '<p class="sx-wnote">Easy reps, not logged · then ' + fmtClock(wuRest(last)) + ' rest</p>' +
     '</div>';
@@ -5013,7 +5013,7 @@
             '<button class="light" data-sxv="' + key + '" data-i="0">' + (cur ? 'Back to set ' + cur : 'Close') + '</button></div>';
         setInputs +=
           '<div class="set-row sx-focus' + (isDone ? ' done' : '') + (isNext ? ' next' : '') + (focusOn(i) ? '' : ' sx-hide') + (pop ? ' pop' : '') + '">' +
-            '<div class="sx-fh"><b>Set ' + i + '</b><span>of ' + ex.sets + (isDone ? ' · done' : '') + ' · ' + (ps ? 'last time ' + esc(fmtW(ps.weight).replace('kg', '') + (ps.reps ? ' × ' + ps.reps : '')) : 'first time') + '</span></div>' +
+            '<div class="sx-fh"><b>Set ' + i + '</b><span>' + (isDone ? 'Done · ' : '') + (ps ? (isDone ? 'last' : 'Last') + ' time ' + esc(fmtW(ps.weight).replace('kg', '') + (ps.reps ? ' × ' + ps.reps : '')) : (isDone ? 'first' : 'First') + ' time') + '</span></div>' +
             '<div class="sx-fields">' +
               '<div class="sx-f"><small>' + unitK + '</small><div class="sx-ctl">' + stepBtn(key, i, 'w', -ws) + wIn + stepBtn(key, i, 'w', ws) + '</div></div>' +
               '<div class="sx-f"><small>Reps <em>' + ex.repMin + '–' + ex.repMax + '</em>' + extra + '</small><div class="sx-ctl">' + stepBtn(key, i, 'r', -1) + rIn + stepBtn(key, i, 'r', 1) + '</div></div>' +
