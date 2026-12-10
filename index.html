@@ -1510,8 +1510,9 @@
   @keyframes gl-sbg { from { opacity: 0; } }
   /* the steps as dots (Gianluca, 10 Dec 2026, option A): small rings for the warm-ups, dots for the sets, an
      orange dash for the step to do now; a done set's dot opens it */
-  #gymlog .stb { display: flex; align-items: center; gap: 4px; height: 28px; margin: 12px 0 0 -6px; }
-  #gymlog .stb .sg { flex: none; display: flex; align-items: center; justify-content: center; min-width: 24px; height: 28px; padding: 0 3px; margin: 0; border: none; border-radius: 0; background: none; box-shadow: none; }
+  #gymlog .stb { display: flex; align-items: center; gap: 0; height: 28px; margin: 12px 0 0; }
+  #gymlog .stb .sg { flex: none; display: flex; align-items: center; justify-content: center; min-width: 0; height: 28px; padding: 0 6px; margin: 0; border: none; border-radius: 0; background: none; box-shadow: none; }
+  #gymlog .stb .sg:first-child { padding-left: 0; }
   #gymlog .stb .sg i { display: block; width: 12px; height: 12px; border-radius: 6px; background: rgba(255,255,255,.22); transition: width .25s ease, background-color .25s; }
   #gymlog .stb .sg.done i { background: var(--t1); }
   #gymlog .stb .sg.w i { width: 9px; height: 9px; background: none; box-shadow: inset 0 0 0 1.5px rgba(var(--t-rgb),.5); }
@@ -1520,7 +1521,7 @@
   #gymlog .stb .sg.cur i, #gymlog .stb .sg.w.cur i { width: 30px; height: 12px; background: #FB5607; box-shadow: none; }
   #gymlog .stb button.sg:disabled { opacity: 1; }
   #gymlog .stb button.sg:active { transform: none; }
-  #gymlog .stb .sg-gap { flex: none; width: 8px; }
+  #gymlog .stb .sg-gap { flex: none; width: 6px; }
   html.is-session #gymlog .exc.xfull, html.is-session #gymlog .exc.xph.open { background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 6px 12px; }
   html.is-session #gymlog .exc.xfull > .xhero { flex: 1 1 auto; min-height: 92px; padding: 14px 2px 16px; justify-content: flex-end; }
   html.is-session #gymlog .exc.xfull > .xhero .xbtns { top: 10px; right: 0; }
@@ -1553,7 +1554,7 @@
      steps fit in the space under it, the rest a little more compact (Gianluca, 10 Dec 2026) */
   html.is-session #gymlog .exc.xfull > .xhero { flex: 0 0 auto; height: clamp(140px, calc(100vh - 736px), 340px); height: clamp(140px, calc(100dvh - 736px), 340px); min-height: 0; overflow: hidden; }
   html.is-session #gymlog .exc.xfull > .xbody { flex: 1 1 auto; }
-  html.is-session #gymlog .xbody .stb { margin: 2px 0 10px -6px; }
+  html.is-session #gymlog .xbody .stb { margin: 2px 0 10px 2px; }
   html.is-session #gymlog .exc .sx .sx-ctl { height: 86px; }
   html.is-session #gymlog .exc .sx .sx-rclock { font-size: 100px; margin-top: 8px; }
   html.is-session #gymlog .exc .sx .sx-rbar { margin-top: 10px; }
