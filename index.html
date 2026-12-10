@@ -1501,7 +1501,6 @@
   html.is-session #gymlog .wtop > :last-child { justify-self: end; }
   html.is-session #gymlog .wtop .wmid { flex: none; max-width: 230px; }
   html.is-session #gymlog .wtop .wmid b { font-size: 32px; line-height: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  html.is-session #gymlog .wtop .wmid small { margin-top: 4px; }
   html.is-session #gymlog .wtop .wmid b, html.is-session #gymlog .wtop .wmid small, #gymlog .stb b, #gymlog .exc.xfull > .xhero { text-shadow: 0 1px 10px rgba(0,0,0,.45); }
   #gymlog .sbg { position: fixed; left: 0; right: 0; top: 0; height: 54vh; height: 54dvh; z-index: 0; pointer-events: none; }
   #gymlog .sbg .pglow { display: none; }
@@ -4128,14 +4127,6 @@
     return { done: done, total: total,
       start: ats.length ? Math.min.apply(null, ats) : null, end: ats.length ? Math.max.apply(null, ats) : null };
   }
-  function fmtMins(mins) {
-    return mins < 60 ? mins + ' min' : Math.floor(mins / 60) + 'h ' + String(mins % 60).padStart(2, '0');
-  }
-  var sessStart = null;
-  function paintSessClock() {
-    var el = document.getElementById('sess-clock');
-    if (el && sessStart) el.textContent = fmtMins(Math.max(0, Math.floor((Date.now() - sessStart) / 60000)));
-  }
   function paintSticky() {
     var hx = document.querySelector('#view .dhx'), mn = document.querySelector('#view .dh-mini');
     if (hx && mn) mn.classList.toggle('on', hx.getBoundingClientRect().bottom < 60);
@@ -4701,7 +4692,8 @@
     // story segments over the step to do now
     var h = '<div class="wtop">' +
         '<button class="ib" data-back="1" aria-label="Back to today">' + CHEV_D.replace('class="chev"', '') + '</button>' +
-        '<div class="wmid"><b>' + esc(day.label) + '</b><small>' + (sessStart ? 'In progress · <span id="sess-clock"></span>' : 'Ready when you are') + '</small></div>' +
+        // just the workout's name (Gianluca, 10 Dec 2026: the status line under it added nothing)
+        '<div class="wmid"><b>' + esc(day.label) + '</b></div>' +
         '<button class="fin" data-finish="1"><span class="gtext">Finish</span></button>' +
       '</div>' +
       // one segment per exercise: filled = done, partly filled = started; tap to jump
@@ -4861,7 +4853,6 @@
     var prog = dayProgress(day);
     var sp = setProgress(day);
     var complete = !!prog.total && prog.done >= prog.total;
-    sessStart = prog.started && !complete ? sp.start : null;
     // the exercise on screen was swapped for an alternative (or removed): follow it, or go back to the list
     if (focusKey && !day.exercises.some(function(e) { return e.id === focusKey; })) {
       var fx = day.exercises.find(function(e) { return variants(e).some(function(v) { return v.id === focusKey; }); });
@@ -5089,7 +5080,6 @@
     document.getElementById('gymlog').classList.toggle('in-session', inSession);
     root.innerHTML = html;
     if (!inSession) fitDayTitle(root);
-    paintSessClock();
     paintSticky();
     var fi = models.findIndex(function(m) { return m.key === focusKey; });
     // arriving at another exercise: after a swipe the neighbour's preview has already slid into place,
@@ -8877,11 +8867,9 @@
     if (document.visibilityState !== 'visible') return;
     if (timer && timerRemaining() > 0) { acquireWakeLock(); ensureTicker(); }
     paintTimers();
-    paintSessClock();
     refreshTodayClock();
   });
   window.addEventListener('scroll', paintSticky, { passive: true });
-  setInterval(paintSessClock, 15000);
   setInterval(refreshTodayClock, 30000);
   // while the app stays open, Health Connect is read again: today's steps every minute, the last days every 15
   setInterval(function() { if (document.visibilityState === 'visible') healthSync(); }, 60000);
@@ -9022,7 +9010,6 @@
     loadFoodPlan();
     if (timer && timerRemaining() > 0) { acquireWakeLock(); ensureTicker(); }
     paintTimers();
-    paintSessClock();
     if (sync.dirty) pushSync();
     readSwVersion().then(function(v) {
       if (!v) return;
