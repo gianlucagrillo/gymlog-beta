@@ -1474,7 +1474,6 @@
   #gymlog .exc .sx .sx-wbig { margin-top: 12px; font-family: 'Barlow Condensed', sans-serif; font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: .01em; color: var(--t1); text-align: center; }
   #gymlog .exc .sx .sx-wbig i { font-style: normal; font-size: 28px; font-weight: 500; color: var(--t2); margin: 0 10px; }
   #gymlog .exc .sx .sx-wnote { margin: 10px 0 0; font-size: 14px; line-height: 1.4; color: var(--t2); text-align: center; }
-  #gymlog .exc .sx button.sx-skip { display: block; margin: 10px auto 0; padding: 6px 10px; font-size: 13.5px; background: none; box-shadow: none; }
   #gymlog .exc .sx .sx-row2 { display: flex; gap: 8px; margin-top: 12px; }
   #gymlog .exc .sx .sx-row2 button { flex: 1; height: 50px; border-radius: 99px; font-size: 15px; font-weight: 600; }
   #gymlog .exc .sx .sx-sum { margin-top: 6px; }
@@ -1549,8 +1548,22 @@
   html.is-session #gymlog .exc .sx .sx-ctl button.step::before { font-size: 26px; }
   html.is-session #gymlog .exc .sx .sx-rclock { font-size: 120px; line-height: .9; margin-top: 16px; }
   html.is-session #gymlog .xnav.act button { height: 60px; font-size: 18px; }
-  html.is-session #gymlog .xsub { text-align: center; }
-  html.is-session #gymlog .xsub button.sx-skip { margin: 8px auto 0; padding: 6px 12px; font-size: 15px; background: none; box-shadow: none; }
+  html.is-session #gymlog .xnav.act button.sx-wskip { flex: 0 0 auto; padding: 0 20px; font-size: 16px; }
+  /* the exercise's name stays where it is whatever the step below it: the photo part has a fixed height and the
+     steps fit in the space under it, the rest a little more compact (Gianluca, 10 Dec 2026) */
+  html.is-session #gymlog .exc.xfull > .xhero { flex: 0 0 auto; height: clamp(140px, calc(100vh - 736px), 340px); height: clamp(140px, calc(100dvh - 736px), 340px); min-height: 0; overflow: hidden; }
+  html.is-session #gymlog .exc.xfull > .xbody { flex: 1 1 auto; }
+  html.is-session #gymlog .xbody .stb { margin: 4px 0 12px; }
+  html.is-session #gymlog .exc .sx .sx-ctl { height: 86px; }
+  html.is-session #gymlog .exc .sx .sx-rclock { font-size: 100px; margin-top: 8px; }
+  html.is-session #gymlog .exc .sx .sx-rbar { margin-top: 10px; }
+  html.is-session #gymlog .exc .sx .rir-row { padding: 9px 10px 10px; margin: 10px 0 0; }
+  html.is-session #gymlog .exc .sx .rir-row span { margin-bottom: 7px; }
+  html.is-session #gymlog .exc .sx .rir-row span small { display: inline; margin-left: 4px; }
+  html.is-session #gymlog .exc .sx .rir-row button { height: 38px; }
+  html.is-session #gymlog .exc .sx .sx-rnext { display: grid; grid-template-columns: 1fr auto; align-items: baseline; margin-top: 12px; padding-top: 10px; }
+  html.is-session #gymlog .exc .sx .sx-rnext b { grid-column: 1 / -1; grid-row: 2; }
+  html.is-session #gymlog .exc .sx .sx-rnext button.lnk { grid-column: 2; grid-row: 1; margin: 0; }
   #gymlog .xnav button.light .chev { color: #0E0E0F; }
   #gymlog #timer-ring-prg { stroke: #FFFFFF; }
   #gymlog .timer-bar.done #timer-ring-prg { stroke: #FB5607; }
@@ -4740,7 +4753,7 @@
           '</div>' +
           // one set at a time (10 Dec 2026): the step's main button sits at the bottom, under the thumb; between
           // exercises the strip at the top and a swipe move around
-          (m.mainBtn ? '<div class="xnav act">' + m.mainBtn + '</div>' + (m.subBtn ? '<div class="xsub">' + m.subBtn + '</div>' : '')
+          (m.mainBtn ? '<div class="xnav act">' + m.mainBtn + '</div>'
             : m.exComplete && nextM ? '<div class="xnav"><i></i><button class="light" data-jump="' + nextM.key + '"><span>Next</span>' + CHEV_R + '</button></div>' : '');
       }
       h += '</div>';
@@ -5010,7 +5023,7 @@
       // every set done: a short list of them, each opens to fix it
       if (exComplete && !view && !restHere) setInputs += '<div class="sx-sum">' + sumRows + '</div>';
       // the rest: a big countdown, the reps-left question, and what comes next
-      var mainBtn = null, subBtn = '';
+      var mainBtn = null;
       if (restHere) {
         var wuNext = timer.key === key && timer.wu && timer.wu.next;
         if (wuNext) nextTxt = 'Warm-up ' + esc(timer.wu.next.replace(/^W(\d+) · /, '$1 · '));
@@ -5025,7 +5038,8 @@
             (cur && !(wu && wu.cur >= 0) && timer.key === key ? '<button class="lnk" data-rest-peek="' + key + '">Change it</button>' : '') + '</div></div>';
         mainBtn = '<button class="ghost sx-plus" data-rest-plus="1">+30 s</button><button class="light" data-rest-skip="1">Skip rest</button>';
       } else if (view) mainBtn = '';
-      else if (wu && wu.cur >= 0) { mainBtn = wuDoneBtn(day, ex, w1, key); subBtn = '<button class="lnk sx-skip" data-wu-skip="' + key + '">Skip the warm-up</button>'; }
+      // skipping the warm-up sits beside Done, like +30 s beside Skip rest: Done never moves (10 Dec 2026)
+      else if (wu && wu.cur >= 0) mainBtn = '<button class="ghost sx-plus sx-wskip" data-wu-skip="' + key + '">Skip warm-up</button>' + wuDoneBtn(day, ex, w1, key);
       else if (cur) mainBtn = '<button class="light" data-check="' + key + '" data-i="' + cur + '">Done</button>';
       setInputs += '</div>';
 
@@ -5065,7 +5079,7 @@
       var ssLabel = inRun ? esc(ex.ss) + (day.exercises.slice(0, exIdx).filter(function(e) { return e.ss === ex.ss; }).length + 1) : '';
       models.push({ ex: ex, key: key, idx: exIdx, vars: vars, mainId: mainId, hist: hist, last: last, lastLabel: lastLabel,
         deltaHtml: deltaHtml, hint: hint, coach: plan, prHtml: prHtml, isPr: isPr, best: best, setInputs: setInputs, statsHtml: statsHtml,
-        sessionsHtml: sessionsHtml, exComplete: exComplete, nDone: nDone, draft: draft, todaySess: todaySess, mainBtn: mainBtn, subBtn: subBtn, strip: strip,
+        sessionsHtml: sessionsHtml, exComplete: exComplete, nDone: nDone, draft: draft, todaySess: todaySess, mainBtn: mainBtn, strip: strip,
         run: runs[exIdx] || '', ssLabel: ssLabel, metaExtra: metaExtra });
     });
     justChecked = null;
