@@ -4072,7 +4072,7 @@
     var n = String(name).toLowerCase();
     if (/dumbbell|goblet|bulgarian|lunge/.test(n)) return 'db';
     if (/cable|pulldown|pushdown|rope|crossover|pallof|woodchop/.test(n)) return 'cb';
-    if (/smith|machine|leg press|leg curl|leg extension|pec deck|hack squat|calf raise|low row/.test(n)) return 'mc';
+    if (/smith|machine|leg press|leg curl|leg extension|pec deck|hack squat|perfect squat|pendulum|calf raise|low row/.test(n)) return 'mc';
     if (/barbell|ez-bar|squat|deadlift|bench press|romanian/.test(n)) return 'bb';
     if (/pull-up|chin-up|hanging|crunch|push-up|dip|plank|knee raise/.test(n)) return 'bw';
     return 'db';
@@ -4401,6 +4401,7 @@
     'barbell squat': 'Bar on upper traps, feet shoulder width · thighs at least parallel',
     'squat / hack squat': 'Feet shoulder width · thighs at least parallel',
     'hack squat': 'Feet mid-platform, shoulder width · go deep',
+    'perfect squat': 'Shoulders under the pads, feet mid-platform · go deep, knees over the toes',
     'leg press': 'Feet mid-platform, shoulder width · lower back stays on the pad',
     'goblet squat': 'Dumbbell held at your chest · elbows inside the knees',
     'bulgarian split squat': 'Rear foot on the bench, front foot a stride ahead · dumbbells at your sides',
@@ -8511,6 +8512,32 @@
     }
     saveRoutine();
     prefs.fixCableRow1102 = true;
+    savePrefs();
+  })();
+  // One-off fix (10 Dec 2026): the machine used for squats on 10 Dec was a Perfect squat, logged as Hack squat.
+  // Perfect squat becomes the squat's first alternative and that session moves onto it, so it's also the one
+  // offered next time (the most recent variant).
+  (function() {
+    if (prefs.perfectSquat1210) return;
+    var PS = 'la_perfect_squat', HS = 'la_hack_squat', SQ = 'day3_squat_hack_squat', D = '2026-12-10';
+    store.list.forEach(function(p) { p.days.forEach(function(d) { d.exercises.forEach(function(e) {
+      if (e.id !== SQ) return;
+      e.alts = e.alts || [];
+      if (!e.alts.some(function(a) { return a.id === PS; })) {
+        var h = e.alts.find(function(a) { return a.id === HS; }) || e;
+        e.alts.unshift({ id: PS, name: 'Perfect squat', sets: h.sets, repMin: h.repMin, repMax: h.repMax, restSec: h.restSec });
+      }
+    }); }); });
+    var s = (entries[HS] || []).find(function(x) { return x.date === D; });
+    if (s && !loggedOn(PS, D)) {
+      entries[HS] = entries[HS].filter(function(x) { return x !== s; });
+      if (!entries[HS].length) delete entries[HS];
+      (entries[PS] = entries[PS] || []).push(s);
+      saveEntries();
+    }
+    if (altSel && altSel.on && altSel.on[SQ] === HS) { altSel.on[SQ] = PS; try { localStorage.setItem(ALTSEL_KEY, JSON.stringify(altSel)); } catch (e) {} }
+    saveRoutine();
+    prefs.perfectSquat1210 = true;
     savePrefs();
   })();
   // One-off cleanup (4 Nov 2026): everything logged on 3 Nov was a test of the Android app — remove it
