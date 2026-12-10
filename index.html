@@ -1538,6 +1538,26 @@
   html.is-session #gymlog .exc .sx .sx-wbig em { font-family: var(--f); font-style: normal; font-size: 28px; font-weight: 500; color: var(--t2); text-transform: uppercase; }
   html.is-session #gymlog .exc .sx .sx-wbig i { font-size: 36px; color: var(--t3); margin: 0 4px; }
   html.is-session #gymlog .exc .sx .sx-wnote { margin-top: 18px; font-size: 15px; }
+  /* the set's numbers like the warm-up (11 Dec 2026, option B) */
+  html.is-session #gymlog .exc .sx .sx-setbig { margin-top: 20px; font-size: 96px; }
+  html.is-session #gymlog .exc .sx .sx-setbig.long { font-size: 80px; }
+  html.is-session #gymlog .exc .sx button.sx-nv { display: inline-flex; align-items: baseline; gap: 8px; height: auto; min-height: 0; padding: 0; margin: 0; border: none; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; line-height: inherit; }
+  html.is-session #gymlog .exc .sx button.sx-nv:active { transform: none; }
+  html.is-session #gymlog .exc .sx .sx-nv em[hidden] { display: none; }
+  html.is-session #gymlog .exc .sx .sx-nv b { text-decoration: underline dashed rgba(var(--t-rgb),.3); text-decoration-thickness: 2px; text-underline-offset: 10px; }
+  html.is-session #gymlog .exc .sx .set-row[data-edit="w"] .sx-nv[data-ed="w"] b, html.is-session #gymlog .exc .sx .set-row[data-edit="r"] .sx-nv[data-ed="r"] b { color: #FB5607; text-decoration-color: #FB5607; }
+  html.is-session #gymlog .exc .sx .sx-left { text-align: center; margin-top: 12px; font-size: 14px; color: var(--t2); }
+  html.is-session #gymlog .exc .sx .sx-tap { margin: 16px 0 0; text-align: center; font-size: 14px; color: var(--t3); }
+  html.is-session #gymlog .exc .sx .sx-ins { display: none; }
+  html.is-session #gymlog .exc .sx .sx-eds { margin-top: 20px; }
+  html.is-session #gymlog .exc .sx .sx-ed { display: none; align-items: center; justify-content: space-between; height: 64px; padding: 0 8px; border-radius: 32px; background: var(--field); }
+  html.is-session #gymlog .exc .sx .set-row[data-edit="w"] .sx-ed.fw, html.is-session #gymlog .exc .sx .set-row[data-edit="r"] .sx-ed.fr { display: flex; }
+  html.is-session #gymlog .exc .sx .sx-ed span { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--t2); }
+  html.is-session #gymlog .exc .sx .sx-ed button.step { flex: none; width: 50px; height: 50px; min-width: 0; max-width: 50px; padding: 0; border-radius: 50%; border: none; background: rgba(255,255,255,.09); color: var(--t1); font-size: 0; box-shadow: none; display: flex; align-items: center; justify-content: center; }
+  html.is-session #gymlog .exc .sx .sx-ed button.step::before { font-size: 26px; font-weight: 500; line-height: 1; }
+  html.is-session #gymlog .exc .sx .sx-ed button.step:first-child::before { content: '−'; }
+  html.is-session #gymlog .exc .sx .sx-ed button.step:last-child::before { content: '+'; }
+  html.is-session #gymlog .exc .sx .sx-ed button.step:active { background: rgba(255,255,255,.18); }
   html.is-session #gymlog .exc .sx .sx-fields { grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
   html.is-session #gymlog .exc .sx .sx-f { position: relative; }
   html.is-session #gymlog .exc .sx .sx-f small { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 1; justify-content: center; pointer-events: none; font-size: 11px; }
@@ -3504,6 +3524,26 @@
     return Math.max(1, Math.min(ex.repMax, Math.round(p - (rirAim(ex) === '1–2' ? 1.5 : 0.5))));
   }
   var repsByHand = {};
+  // the set's numbers shown big like the warm-up (Gianluca, 11 Dec 2026): what each one reads as
+  function numTxt(f, v, u) {
+    v = String(v == null ? '' : v).trim();
+    if (v === '') return '—';
+    if (f === 'w' && parseFloat(v) === 0) return u === 'bar' ? 'Bar' : u === 'assist' ? '0' : 'BW';
+    return v;
+  }
+  function syncNums(key, cnt) {
+    for (var i = 1; i <= cnt; i++) ['w', 'r'].forEach(function(f) {
+      var inp = document.getElementById(f + '-' + key + '-' + i), b = document.getElementById(f + 'v-' + key + '-' + i);
+      if (!inp || !b) return;
+      var t = numTxt(f, inp.value, b.getAttribute('data-u'));
+      b.textContent = t;
+      if (f !== 'w') return;
+      var em = b.nextElementSibling;
+      if (em) em.hidden = !isFinite(parseFloat(t));
+      var big = b.closest('.sx-wbig');
+      if (big) big.classList.toggle('long', t.length > 3);
+    });
+  }
 
   // ---------- strength balance ----------
   var PAIRS = [
@@ -5032,17 +5072,24 @@
         var wIn = '<input class="sx-in" type="number" inputmode="decimal" step="0.5" min="0" placeholder="' + wph + '" value="' + esc(pw) + '" id="w-' + key + '-' + i + '" data-was="' + esc(pw) + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + ' aria-label="Set ' + i + ' kg">';
         var autoAttr = !isDone && E ? ' data-e="' + E.toFixed(3) + '" data-bar="' + bar + '" data-w0="' + (plan.weight != null ? plan.weight : '') + '" data-r0="' + esc(plan.reps && plan.reps[i - 1] != null ? plan.reps[i - 1] : '') + '"' : '';
         var rIn = '<input class="sx-in" type="number" inputmode="numeric" step="1" min="0" placeholder="—" value="' + esc(pr) + '" id="r-' + key + '-' + i + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + autoAttr + ' aria-label="Set ' + i + ' reps">';
+        var wTxt = numTxt('w', pw, bar ? 'bar' : assisted ? 'assist' : '');
         if (isNext) nextTxt = 'Set ' + i + ' of ' + ex.sets + ' · ' + (pw === '' || pw == null ? '' : esc(String(pw)) + ' kg') + (pr ? ' × ' + esc(String(pr)) : '');
-        var btns = isNext ? ''
-          : '<div class="sx-row2">' + (isDone && i === nDone ? '<button class="ghost" data-check="' + key + '" data-i="' + i + '">Undo</button>' : '') +
-            '<button class="light" data-sxv="' + key + '" data-i="0">' + (cur ? 'Back to set ' + cur : 'Close') + '</button></div>';
         setInputs +=
           '<div class="set-row sx-focus' + (isDone ? ' done' : '') + (isNext ? ' next' : '') + (focusOn(i) ? '' : ' sx-hide') + (pop ? ' pop' : '') + '">' +
             '<div class="sx-fh"><b>Set ' + i + '</b><span>' + (isDone ? 'Done · ' : '') + (ps ? (isDone ? 'last' : 'Last') + ' time ' + esc(fmtW(ps.weight).replace('kg', '') + (ps.reps ? ' × ' + ps.reps : '')) : (isDone ? 'first' : 'First') + ' time') + '</span></div>' +
-            '<div class="sx-fields">' +
-              '<div class="sx-f"><small>' + unitK + '</small><div class="sx-ctl">' + stepBtn(key, i, 'w', -ws) + wIn + stepBtn(key, i, 'w', ws) + '</div></div>' +
-              '<div class="sx-f"><small>Reps' + (isDone ? extra : '') + '</small><div class="sx-ctl">' + stepBtn(key, i, 'r', -1) + rIn + stepBtn(key, i, 'r', 1) + '</div></div>' +
-            '</div>' + btns +
+            // the numbers big, like the warm-up; tap one and its − + appear under them (11 Dec 2026)
+            '<div class="sx-wbig sx-setbig' + (wTxt.length > 3 ? ' long' : '') + '">' +
+              '<button class="sx-nv" data-ed="w" aria-label="Change the weight"><b id="wv-' + key + '-' + i + '" data-u="' + (bar ? 'bar' : assisted ? 'assist' : '') + '">' + esc(wTxt) + '</b><em' + (isFinite(parseFloat(wTxt)) ? '' : ' hidden') + '>kg</em></button>' +
+              '<i>×</i>' +
+              '<button class="sx-nv" data-ed="r" aria-label="Change the reps"><b id="rv-' + key + '-' + i + '">' + esc(numTxt('r', pr)) + '</b></button>' +
+            '</div>' +
+            (isDone && src && src.rir != null ? '<div class="sx-left">' + (src.rir >= 3 ? '3+' : src.rir) + ' left in the tank</div>' : '') +
+            (prefs.tapEdit ? '' : '<p class="sx-tap">Tap a number to change it</p>') +
+            '<div class="sx-eds">' +
+              '<div class="sx-ed fw">' + stepBtn(key, i, 'w', -ws) + '<span>' + unitK + '</span>' + stepBtn(key, i, 'w', ws) + '</div>' +
+              '<div class="sx-ed fr">' + stepBtn(key, i, 'r', -1) + '<span>Reps</span>' + stepBtn(key, i, 'r', 1) + '</div>' +
+            '</div>' +
+            '<div class="sx-ins">' + wIn + rIn + '</div>' +
           '</div>';
         if (isDone) sumRows += '<button class="sx-sumrow" data-sxv="' + key + '" data-i="' + i + '"><span class="sx-n">' + i + '</span><span class="sx-v2"><b>' + esc(fmtW(src.weight).replace('kg', '')) + '</b> kg' + (src.reps ? ' × <b>' + src.reps + '</b>' : '') + '</span>' + extra + '</button>';
       }
@@ -5065,7 +5112,12 @@
           '<div class="sx-rnext"><small>Next</small><b>' + nextTxt + '</b>' +
             (cur && !(wu && wu.cur >= 0) && timer.key === key ? '<button class="lnk" data-rest-peek="' + key + '">Change it</button>' : '') + '</div></div>';
         mainBtn = '<button class="ghost sx-plus" data-rest-plus="1">+30 s</button><button class="light" data-rest-skip="1">Skip rest</button>';
-      } else if (view) mainBtn = '';
+      } else if (view) {
+        // a done set opened to fix it: Undo (the last one only) and Back sit at the bottom like every step's buttons,
+        // so nothing above moves (11 Dec 2026)
+        mainBtn = (view === nDone ? '<button class="ghost sx-plus" data-check="' + key + '" data-i="' + view + '">Undo</button>' : '') +
+          '<button class="light" data-sxv="' + key + '" data-i="0">' + (cur ? 'Back to set ' + cur : 'Close') + '</button>';
+      }
       // skipping the warm-up sits beside Done, like +30 s beside Skip rest: Done never moves (10 Dec 2026)
       else if (wu && wu.cur >= 0) mainBtn = '<button class="ghost sx-plus sx-wskip" data-wu-skip="' + key + '">Skip warm-up</button>' + wuDoneBtn(day, ex, w1, key);
       else if (cur) mainBtn = '<button class="light" data-check="' + key + '" data-i="' + cur + '">Done</button>';
@@ -5363,6 +5415,7 @@
             if (nr != null && nr !== '') ri.value = String(nr);
           });
         }
+        syncNums(key, parseInt(inp.getAttribute('data-setcount'), 10));
         captureDraft(key, parseInt(inp.getAttribute('data-setcount'), 10));
         // weight changed on an open row: refresh its rep target
         if (inp.id.indexOf('w-') === 0) {
@@ -5400,6 +5453,12 @@
     });
 
     on2('[data-rest-skip]', function() { stopTimer(); render(); });
+    // tap a number of the set: its − + open under it; the same number again closes them
+    on2('[data-ed]', function(b) {
+      var row = b.closest('.set-row'), f = b.getAttribute('data-ed');
+      row.setAttribute('data-edit', row.getAttribute('data-edit') === f ? '' : f);
+      if (!prefs.tapEdit) { prefs.tapEdit = true; savePrefs(); root.querySelectorAll('.sx-tap').forEach(function(x) { x.remove(); }); }
+    });
     on2('[data-rest-plus]', function() { extendTimer(30); });
     on2('[data-rest-peek]', function(b) { restPeek[b.getAttribute('data-rest-peek')] = true; render(); });
     function on2(sel, fn) { root.querySelectorAll(sel).forEach(function(b) { b.addEventListener('click', function(e) { e.stopPropagation(); fn(b); }); }); }
