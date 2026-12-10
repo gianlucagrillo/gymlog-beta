@@ -1544,7 +1544,15 @@
   html.is-session #gymlog .exc .sx .sx-nv { position: relative; display: inline-flex; align-items: baseline; gap: 8px; touch-action: none; cursor: ns-resize; }
   html.is-session #gymlog .exc .sx .sx-nv input.sx-in { position: absolute; left: -6px; right: -6px; top: -8px; bottom: -12px; width: auto; height: auto; margin: 0; padding: 0; opacity: 0; border: none; border-radius: 12px; background: transparent; box-shadow: none; outline: none;
     font-family: 'Barlow Condensed', sans-serif; font-size: inherit; font-weight: 700; line-height: 1; letter-spacing: .005em; text-align: center; color: #FB5607; caret-color: #FB5607; touch-action: none; cursor: ns-resize; }
-  html.is-session #gymlog .exc .sx .sx-nv input.sx-in:focus { opacity: 1; cursor: text; }
+  html.is-session #gymlog .exc .sx .sx-nv input.sx-in { pointer-events: none; }
+  html.is-session #gymlog .exc .sx .sx-nv input.sx-in:focus { opacity: 1; cursor: text; pointer-events: auto; }
+  /* the swipe: the number follows the finger a little, and each step rolls in from the side it comes from */
+  html.is-session #gymlog .exc .sx .sx-nv b { display: inline-block; translate: 0 var(--dy, 0px); transition: translate .22s cubic-bezier(.2,.8,.2,1); }
+  html.is-session #gymlog .exc .sx .sx-nv.dragging b { transition: none; }
+  html.is-session #gymlog .exc .sx .sx-nv b.nv-up { animation: gl-nv-up .18s cubic-bezier(.2,.8,.2,1); }
+  html.is-session #gymlog .exc .sx .sx-nv b.nv-dn { animation: gl-nv-dn .18s cubic-bezier(.2,.8,.2,1); }
+  @keyframes gl-nv-up { from { transform: translateY(.38em); opacity: 0; } }
+  @keyframes gl-nv-dn { from { transform: translateY(-.38em); opacity: 0; } }
   html.is-session #gymlog .exc .sx .sx-nv input.sx-in::selection { background: rgba(251,86,7,.28); color: #FB5607; }
   html.is-session #gymlog .exc .sx .sx-nv:focus-within b, html.is-session #gymlog .exc .sx .sx-nv:focus-within em { visibility: hidden; }
   html.is-session #gymlog .exc .sx .sx-nv em[hidden] { display: none; }
@@ -3531,33 +3539,49 @@
     prefs.numHint = true; savePrefs();
     document.querySelectorAll('#gymlog .sx-tap').forEach(function(x) { x.remove(); });
   }
-  function numGesture(inp) {
-    var m = /^(w|r)-(.+)-(\d+)$/.exec(inp.id);
-    if (!m) return;
-    var f = m[1], key = m[2], i = parseInt(m[3], 10), st = parseFloat(inp.parentNode.getAttribute('data-st')) || 1, PX = 24;
+  // the gesture sits on the number (not on the input under it), so the browser can't take an upward swipe for
+  // itself; a tap opens the keyboard on the input (11 Dec 2026)
+  function numGesture(nv) {
+    var inp = nv.querySelector('input.sx-in'), b = nv.querySelector('b');
+    var m = inp && /^(w|r)-(.+)-(\d+)$/.exec(inp.id);
+    if (!m || !b) return;
+    var f = m[1], key = m[2], i = parseInt(m[3], 10), st = parseFloat(nv.getAttribute('data-st')) || 1, PX = 26;
     var y0 = 0, drag = false, done = 0;
+    var roll = function(dir) {
+      b.classList.remove('nv-up', 'nv-dn'); void b.offsetWidth; b.classList.add(dir > 0 ? 'nv-up' : 'nv-dn');
+    };
     var move = function(y) {
       var dy = y0 - y;
       if (!drag) {
-        if (Math.abs(dy) < 10) return false;
+        if (Math.abs(dy) < 8) return false;
         drag = true; y0 = y; dy = 0;
         if (document.activeElement === inp) inp.blur();
+        nv.classList.add('dragging');
         numHintSeen();
       }
-      var n = Math.trunc(dy / PX);
-      while (done < n) { stepValue(key, i, f, st); done++; vib(6); }
-      while (done > n) { stepValue(key, i, f, -st); done--; vib(6); }
+      var n = Math.trunc(dy / PX), was = done;
+      while (done < n) { stepValue(key, i, f, st); done++; }
+      while (done > n) { stepValue(key, i, f, -st); done--; }
+      if (done !== was) { vib(6); roll(done - was); }
+      // the number follows the finger a little between two steps
+      nv.style.setProperty('--dy', (-(dy - n * PX) / PX * 12).toFixed(1) + 'px');
       return true;
     };
-    inp.addEventListener('touchstart', function(e) { lastTouch = Date.now(); if (e.touches.length !== 1) return; y0 = e.touches[0].clientY; drag = false; done = 0; }, { passive: true });
-    inp.addEventListener('touchmove', function(e) { if (e.touches.length === 1 && move(e.touches[0].clientY)) e.preventDefault(); }, { passive: false });
-    inp.addEventListener('touchend', function(e) { lastTouch = Date.now(); if (drag) e.preventDefault(); });
+    var end = function() { drag = false; nv.classList.remove('dragging'); nv.style.setProperty('--dy', '0px'); };
+    nv.addEventListener('touchstart', function(e) { lastTouch = Date.now(); if (e.touches.length !== 1) return; y0 = e.touches[0].clientY; drag = false; done = 0; }, { passive: true });
+    nv.addEventListener('touchmove', function(e) { if (e.touches.length === 1 && move(e.touches[0].clientY)) e.preventDefault(); }, { passive: false });
+    nv.addEventListener('touchend', function(e) {
+      lastTouch = Date.now();
+      if (drag) { e.preventDefault(); end(); }
+      else if (document.activeElement !== inp) inp.focus();
+    });
+    nv.addEventListener('touchcancel', end);
     // the mouse (PC): drag the same way, a click types
-    inp.addEventListener('mousedown', function(e) {
+    nv.addEventListener('mousedown', function(e) {
       if (Date.now() - lastTouch < 800 || document.activeElement === inp) return;
       e.preventDefault(); y0 = e.clientY; drag = false; done = 0;
       var mm = function(ev) { move(ev.clientY); };
-      var mu = function() { document.removeEventListener('mousemove', mm); document.removeEventListener('mouseup', mu); if (!drag) inp.focus(); };
+      var mu = function() { document.removeEventListener('mousemove', mm); document.removeEventListener('mouseup', mu); if (drag) end(); else inp.focus(); };
       document.addEventListener('mousemove', mm); document.addEventListener('mouseup', mu);
     });
     inp.addEventListener('focus', function() { numHintSeen(); try { inp.select(); } catch (e) {} });
@@ -5481,7 +5505,7 @@
     });
 
     on2('[data-rest-skip]', function() { stopTimer(); render(); });
-    root.querySelectorAll('.sx-nv input.sx-in').forEach(numGesture);
+    root.querySelectorAll('.sx-nv').forEach(numGesture);
     on2('[data-rest-plus]', function() { extendTimer(30); });
     on2('[data-rest-peek]', function(b) { restPeek[b.getAttribute('data-rest-peek')] = true; render(); });
     function on2(sel, fn) { root.querySelectorAll(sel).forEach(function(b) { b.addEventListener('click', function(e) { e.stopPropagation(); fn(b); }); }); }
