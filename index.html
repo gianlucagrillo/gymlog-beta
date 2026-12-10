@@ -3493,6 +3493,14 @@
     if (r == null || r > 30) return '';
     return r < 1 ? '<1' : '≈' + Math.round(r);
   }
+  // One number, the right one (Gianluca, 10 Dec 2026): at a weight other than the coach's, the reps to aim for are
+  // what the strength estimate says you can do there, minus the reps to leave in the tank, never above the range
+  function repTarget(E, w, ex) {
+    var p = predReps(E, w);
+    if (p == null) return null;
+    return Math.max(1, Math.min(ex.repMax, Math.round(p - (rirAim(ex) === '1–2' ? 1.5 : 0.5))));
+  }
+  var repsByHand = {};
 
   // ---------- strength balance ----------
   var PAIRS = [
@@ -5002,6 +5010,11 @@
         var pop = justChecked && justChecked.key === key && justChecked.i === i;
         var doneAttr = isDone ? ' data-done="' + i + '"' : '';
         var E = strengths ? strengths[i - 1] : null;
+        // a weight other than the coach's (changed by hand, or the one actually used on the set before): the reps follow it
+        if (!isDone && E && plan.weight != null && isFinite(parseFloat(pw)) && parseFloat(pw) !== plan.weight && !(draft && draft.r[i - 1] !== undefined)) {
+          var rt = repTarget(E, parseFloat(pw) + bar, ex);
+          if (rt != null) pr = rt;
+        }
         var ps = prevSess && prevSess.sets[i - 1];
         var ws = weightStep(ex);
         var extra = '';
@@ -5014,7 +5027,8 @@
           }
         } else if (E && !isDone) extra = '<span class="tgt" data-e="' + E.toFixed(2) + '" data-bar="' + bar + '">' + fmtTarget(predReps(E, parseFloat(pw) + bar)) + '</span>';
         var wIn = '<input class="sx-in" type="number" inputmode="decimal" step="0.5" min="0" placeholder="' + wph + '" value="' + esc(pw) + '" id="w-' + key + '-' + i + '" data-was="' + esc(pw) + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + ' aria-label="Set ' + i + ' kg">';
-        var rIn = '<input class="sx-in" type="number" inputmode="numeric" step="1" min="0" placeholder="—" value="' + esc(pr) + '" id="r-' + key + '-' + i + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + ' aria-label="Set ' + i + ' reps">';
+        var autoAttr = !isDone && E ? ' data-e="' + E.toFixed(3) + '" data-bar="' + bar + '" data-w0="' + (plan.weight != null ? plan.weight : '') + '" data-r0="' + esc(plan.reps && plan.reps[i - 1] != null ? plan.reps[i - 1] : '') + '"' : '';
+        var rIn = '<input class="sx-in" type="number" inputmode="numeric" step="1" min="0" placeholder="—" value="' + esc(pr) + '" id="r-' + key + '-' + i + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + autoAttr + ' aria-label="Set ' + i + ' reps">';
         if (isNext) nextTxt = 'Set ' + i + ' of ' + ex.sets + ' · ' + (pw === '' || pw == null ? '' : esc(String(pw)) + ' kg') + (pr ? ' × ' + esc(String(pr)) : '');
         var btns = isNext ? ''
           : '<div class="sx-row2">' + (isDone && i === nDone ? '<button class="ghost" data-check="' + key + '" data-i="' + i + '">Undo</button>' : '') +
@@ -5024,7 +5038,7 @@
             '<div class="sx-fh"><b>Set ' + i + '</b><span>' + (isDone ? 'Done · ' : '') + (ps ? (isDone ? 'last' : 'Last') + ' time ' + esc(fmtW(ps.weight).replace('kg', '') + (ps.reps ? ' × ' + ps.reps : '')) : (isDone ? 'first' : 'First') + ' time') + '</span></div>' +
             '<div class="sx-fields">' +
               '<div class="sx-f"><small>' + unitK + '</small><div class="sx-ctl">' + stepBtn(key, i, 'w', -ws) + wIn + stepBtn(key, i, 'w', ws) + '</div></div>' +
-              '<div class="sx-f"><small>Reps <em>' + ex.repMin + '–' + ex.repMax + '</em>' + extra + '</small><div class="sx-ctl">' + stepBtn(key, i, 'r', -1) + rIn + stepBtn(key, i, 'r', 1) + '</div></div>' +
+              '<div class="sx-f"><small>Reps' + (isDone ? extra : '') + '</small><div class="sx-ctl">' + stepBtn(key, i, 'r', -1) + rIn + stepBtn(key, i, 'r', 1) + '</div></div>' +
             '</div>' + btns +
           '</div>';
         if (isDone) sumRows += '<button class="sx-sumrow" data-sxv="' + key + '" data-i="' + i + '"><span class="sx-n">' + i + '</span><span class="sx-v2"><b>' + esc(fmtW(src.weight).replace('kg', '')) + '</b> kg' + (src.reps ? ' × <b>' + src.reps + '</b>' : '') + '</span>' + extra + '</button>';
@@ -5326,14 +5340,25 @@
       var ev = inp.type === 'checkbox' ? 'change' : 'input';
       inp.addEventListener(ev, function() {
         var key = inp.getAttribute('data-draft');
+        if (inp.id.indexOf('r-') === 0) repsByHand[todayStr() + inp.id] = true;
         // a new weight on the set to do now carries on to the next sets that had the same one (8 Dec 2026)
         if (inp.id.indexOf('w-') === 0 && inp.closest('.set-row.next')) {
           var n0 = parseInt(inp.id.slice(inp.id.lastIndexOf('-') + 1), 10), was = inp.getAttribute('data-was'), cnt = parseInt(inp.getAttribute('data-setcount'), 10);
+          var moved = [n0];
           for (var j = n0 + 1; j <= cnt; j++) {
             var o = document.getElementById('w-' + key + '-' + j);
-            if (o && !o.hasAttribute('data-done') && o.value === was) { o.value = inp.value; o.setAttribute('data-was', inp.value); }
+            if (o && !o.hasAttribute('data-done') && o.value === was) { o.value = inp.value; o.setAttribute('data-was', inp.value); moved.push(j); }
           }
           inp.setAttribute('data-was', inp.value);
+          // and the reps follow the new weight, unless set by hand (10 Dec 2026)
+          var wv = parseFloat(inp.value), rex = lastModels[key] && lastModels[key].ex;
+          if (isFinite(wv) && rex) moved.forEach(function(k) {
+            var ri = document.getElementById('r-' + key + '-' + k);
+            if (!ri || !ri.hasAttribute('data-e') || repsByHand[todayStr() + ri.id]) return;
+            var r0 = ri.getAttribute('data-r0'), nr = wv === parseFloat(ri.getAttribute('data-w0')) && r0 !== '' ? r0
+              : repTarget(parseFloat(ri.getAttribute('data-e')), wv + (parseFloat(ri.getAttribute('data-bar')) || 0), rex);
+            if (nr != null && nr !== '') ri.value = String(nr);
+          });
         }
         captureDraft(key, parseInt(inp.getAttribute('data-setcount'), 10));
         // weight changed on an open row: refresh its rep target
