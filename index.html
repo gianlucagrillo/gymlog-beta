@@ -1490,7 +1490,11 @@
   #gymlog .xnav button.light { padding: 11px 22px; font-size: 14px; font-weight: 600; }
   /* stories (Gianluca, 10 Dec 2026, option B): the photo fills the top of the screen behind the header, the steps
      of the exercise run as story segments under it, and the step to do now is the big thing on screen */
-  html.is-session #gymlog .wtop, html.is-session #gymlog .stb, html.is-session #gymlog .xstage { position: relative; z-index: 1; }
+  html.is-session #gymlog .wtop, html.is-session #gymlog .xstrip, html.is-session #gymlog .xstage { position: relative; z-index: 1; }
+  html.is-session #gymlog .xstrip { margin-bottom: 4px; }
+  html.is-session #gymlog button.xseg::before { background: rgba(255,255,255,.26); }
+  html.is-session #gymlog button.xseg.cur::before { background: rgba(255,255,255,.62); }
+  html.is-session #gymlog .xbody .stb { margin: 6px 0 16px; }
   /* the workout's name centred on the screen whatever the width of the buttons beside it, and bigger (10 Dec 2026) */
   html.is-session #gymlog .wtop { display: grid; grid-template-columns: 1fr auto 1fr; }
   html.is-session #gymlog .wtop > :first-child { justify-self: start; }
@@ -1502,7 +1506,7 @@
   #gymlog .sbg { position: fixed; left: 0; right: 0; top: 0; height: 54vh; height: 54dvh; z-index: 0; pointer-events: none; }
   #gymlog .sbg .pglow { display: none; }
   #gymlog .sbg .pbg { position: absolute; inset: 0; z-index: 0; border-radius: 0;
-    --ov: linear-gradient(180deg, rgba(var(--bg-rgb),.62) 0%, rgba(var(--bg-rgb),.10) 30%, rgba(var(--bg-rgb),.30) 60%, rgba(var(--bg-rgb),.80) 85%, rgba(var(--bg-rgb),.95) 100%);
+    --ov: linear-gradient(180deg, rgba(var(--bg-rgb),.80) 0%, rgba(var(--bg-rgb),.55) 26%, rgba(var(--bg-rgb),.18) 44%, rgba(var(--bg-rgb),.35) 64%, rgba(var(--bg-rgb),.82) 85%, rgba(var(--bg-rgb),.95) 100%);
     -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 100%); mask-image: linear-gradient(180deg, #000 68%, transparent 100%); }
   #gymlog .sbg.done .pbg { filter: grayscale(.85) brightness(.6); }
   #gymlog .sbg.in { animation: gl-sbg .45s ease both; }
@@ -4692,14 +4696,19 @@
 
   function sessionHtml(day, models, prog, sp) {
     var fi = Math.max(0, models.findIndex(function(m) { return m.key === focusKey; })), fm = models[fi];
-    // stories (Gianluca, 10 Dec 2026): the exercise's photo fills the top of the screen behind the header, and the
-    // bar under the header holds this exercise's steps (warm-ups, then sets) like stories; tap a set to open it
+    // stories (Gianluca, 10 Dec 2026): the exercise's photo fills the top of the screen behind the header; the bar
+    // under the header stays the exercises (tap to jump), the steps of this one (warm-ups, then sets) run as
+    // story segments over the step to do now
     var h = '<div class="wtop">' +
         '<button class="ib" data-back="1" aria-label="Back to today">' + CHEV_D.replace('class="chev"', '') + '</button>' +
         '<div class="wmid"><b>' + esc(day.label) + '</b><small>' + (sessStart ? 'In progress · <span id="sess-clock"></span>' : 'Ready when you are') + '</small></div>' +
         '<button class="fin" data-finish="1"><span class="gtext">Finish</span></button>' +
       '</div>' +
-      '<div class="stb">' + (fm ? fm.strip : '') + '</div>';
+      // one segment per exercise: filled = done, partly filled = started; tap to jump
+      '<div class="xstrip">' + models.map(function(m, i) {
+        var f = m.exComplete ? 100 : Math.round(m.nDone / Math.max(1, m.ex.sets) * 100);
+        return '<button class="xseg' + (i === fi ? ' cur' : '') + (m.exComplete ? ' done' : '') + '" data-jump="' + m.key + '" aria-label="' + esc(m.ex.name) + '"><i style="width:' + f + '%"></i></button>';
+      }).join('') + '</div>';
     // same photos as the Today list, in the same order
     var withPh = photosOn(), usedPh = {}, phOf = {};
     if (withPh && day.exercises.length) usedPh[dayPhoto(day)[0]] = true;
@@ -4733,6 +4742,7 @@
         h += '<div class="xbody">' + (tip && !m.exComplete && !m.todaySess ? '<div class="tip coach-' + (c.act || 'hold') + '">' + cIco + '<span>' + tip + '</span></div>' : '') +
           (ex.note ? '<div class="xnote">' + NOTE_ICO + '<span>' + esc(ex.note) + '</span></div>' : '') +
           (eqOf(ex.name) === 'bb' && !m.exComplete ? '<div class="plates" id="plates-' + m.key + '">' + plates + '</div>' : '') +
+          '<div class="stb">' + m.strip + '</div>' +
           '<div id="hist-' + m.key + '">' + m.setInputs + '</div>' +
           '<div class="draft-note" id="draft-' + m.key + '"' + (m.draft && !m.todaySess ? '' : ' hidden') + '>Not saved yet: tap Done to save the set</div>' +
           '</div>' +
