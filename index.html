@@ -6791,7 +6791,7 @@
     outDinner: 1100,
     weekendExtra: 550, dayFloor: 1900,
     // sleep plan (4 Dec 2026): fixed wake-up, melatonin after dinner, wind-down, bed only when sleepy
-    sleep: { wake: '07:30', melatonin: '20:30', winddown: '22:15', bed: '23:00' },
+    sleep: { wake: '07:30', melatonin: '21:00', winddown: '22:15', bed: '23:00' },
     // the day's times (Gianluca, 5 Dec 2026): breakfast, lunch, snack and the gym; dinner and dessert keep their defaults
     times: { b: '08:30', l: '13:00', s: '16:30', train: '17:00' },
     // flex days decided on 3 Dec 2026 ('dinner': a normal day until a big dinner; 'day': the whole day free)
@@ -7916,7 +7916,7 @@
   // ---------- reminders (Android app, build 8) ----------
   // Every item that takes the Now card gets a notification at the same minute, today and tomorrow; the app
   // keeps the list (DayAlarm) and the page sends it again whenever it changes. Not here: what Rhythm already
-  // rings for (07:30 weigh-in, 20:30 melatonin, 22:15 lights low) and rest days. Every drink of the water plan
+  // rings for (07:30 weigh-in, 21:00 melatonin, 22:15 lights low) and rest days. Every drink of the water plan
   // can be logged from its notification (build 12: a +½ L button).
   var NOTIFY_SKIP = { morning: 1, melatonin: 1, winddown: 1 };
   var dayAlarmsSent = null, dayAlarmsT = 0;
