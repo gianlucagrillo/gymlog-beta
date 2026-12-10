@@ -1479,7 +1479,7 @@
   #gymlog .nt .nt-bar u { display: block; height: 100%; background: #FFFFFF; border-radius: 3px; }
   #gymlog .nt.ok .nt-bar u { background: #FB5607; }
   #gymlog .nt em { display: block; font-style: normal; font-size: 14.5px; font-weight: 500; color: var(--t2); margin-top: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #gymlog .nt b.sm { font-size: 34px; }
+  #gymlog .nt b.sm { font-size: 30px; }
   #gymlog .nt-btns { position: absolute; right: 12px; top: 28px; display: flex; gap: 8px; }
   #gymlog .nt-p, #gymlog .nt-x { display: block; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 24px; line-height: 44px; text-align: center; box-shadow: none; font-weight: 500; }
   #gymlog .nt-p { background: #FFFFFF; color: #0E0E0F; }
@@ -7825,8 +7825,8 @@
     return '<div class="ntiles">' +
       // weight and sleep live in the weigh-in row and in Progress (Gianluca, 5 Dec 2026): steps and water stay
       '<div class="nt glass' + (st >= dt.steps ? ' ok' : '') + '"' + (hcLinked('steps') ? '' : ' data-steps-in="1"') + '><small>Steps</small><b>' + (st ? fmtK(st) : '—') + '</b>' + ntBar(st / dt.steps) + '<em>of ' + fmtK(dt.steps) + '</em></div>' +
-      '<div class="nt glass' + (wa >= dt.water ? ' ok' : '') + '" data-water="0.5"><small>Water</small><b' + (String(wa).length > 3 ? ' class="sm"' : '') + '>' + wa + '<i>L</i></b>' + ntBar(wa / dt.water) + '<em>' + waterTileNote(t, wa, dt) + '</em>' +
-        '<span class="nt-btns">' + (wa ? '<button class="nt-x" data-water-less="1" aria-label="Half a litre less">−</button>' : '') + '<span class="nt-p" aria-hidden="true">+</span></span></div>' +
+      '<div class="nt glass' + (wa >= dt.water ? ' ok' : '') + '" data-water="0.25"><small>Water</small><b' + (String(wa).length > 3 ? ' class="sm"' : '') + '>' + wa + '<i>L</i></b>' + ntBar(wa / dt.water) + '<em>' + waterTileNote(t, wa, dt) + '</em>' +
+        '<span class="nt-btns">' + (wa ? '<button class="nt-x" data-water-less="1" aria-label="A quarter litre less">−</button>' : '') + '<span class="nt-p" aria-hidden="true">+</span></span></div>' +
       '</div>';
   }
   function dlRowHtml(t, it, st, isHero) {
@@ -8107,7 +8107,8 @@
     root.querySelectorAll('[data-water-less]').forEach(function(b) {
       b.addEventListener('click', function(e) {
         e.stopPropagation();
-        var v = Math.max(0, Math.round(((gGet(t).wa || 0) - 0.5) * 4) / 4);
+        // a quarter litre at a time, like the +, so one tap undoes one tap (Gianluca, 10 Dec 2026)
+        var v = Math.max(0, Math.round(((gGet(t).wa || 0) - 0.25) * 4) / 4);
         gSet(t, 'wa', v || null); render();
       });
     });
