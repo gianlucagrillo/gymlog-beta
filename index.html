@@ -1510,7 +1510,7 @@
   @keyframes gl-sbg { from { opacity: 0; } }
   /* the steps as dots (Gianluca, 10 Dec 2026, option A): small rings for the warm-ups, dots for the sets, an
      orange dash for the step to do now; a done set's dot opens it */
-  #gymlog .stb { display: flex; align-items: center; gap: 0; height: 28px; margin: 12px 0 0; }
+  #gymlog .stb { display: flex; align-items: center; gap: 0; height: 34px; margin: 12px 0 0; }
   #gymlog .stb .sg { flex: none; display: flex; align-items: center; justify-content: center; min-width: 0; height: 28px; padding: 0 6px; margin: 0; border: none; border-radius: 0; background: none; box-shadow: none; }
   #gymlog .stb .sg:first-child { padding-left: 0; }
   #gymlog .stb .sg i { display: block; width: 12px; height: 12px; border-radius: 6px; background: rgba(255,255,255,.22); transition: width .25s ease, background-color .25s; }
@@ -1524,7 +1524,8 @@
   #gymlog .stb .sg-gap { flex: none; width: 6px; }
   html.is-session #gymlog .exc.xfull, html.is-session #gymlog .exc.xph.open { background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 6px 12px; }
   html.is-session #gymlog .exc.xfull > .xhero { flex: 1 1 auto; min-height: 92px; padding: 14px 2px 16px; justify-content: flex-end; }
-  html.is-session #gymlog .exc.xfull > .xhero .xbtns { top: 10px; right: 0; }
+  #gymlog .stb .stb-act { margin-left: auto; display: flex; gap: 8px; }
+  #gymlog .stb .stb-act button.sm { width: 34px; height: 34px; background: rgba(255,255,255,.07); border: none; color: var(--t1); }
   html.is-session #gymlog .xhero .pk { color: var(--t1); letter-spacing: .12em; }
   html.is-session #gymlog .xhero h2.xname, html.is-session #gymlog .xhero h2.xname.long { font-size: 32px; line-height: .95; color: var(--t1); max-width: 100%; margin-top: 6px; }
   html.is-session #gymlog .exc.xfull.done > .xhero h2.xname { color: var(--t2); }
@@ -1553,6 +1554,7 @@
      steps fit in the space under it, the rest a little more compact (Gianluca, 10 Dec 2026) */
   html.is-session #gymlog .exc.xfull > .xhero { flex: 0 0 auto; height: clamp(140px, calc(100vh - 736px), 340px); height: clamp(140px, calc(100dvh - 736px), 340px); min-height: 0; overflow: hidden; }
   html.is-session #gymlog .exc.xfull > .xbody { flex: 1 1 auto; }
+  html.is-session #gymlog .xhero .tip { margin: 0 0 12px; padding: 9px 11px; font-size: 12.5px; color: var(--t1); text-shadow: none; background: rgba(var(--bg-rgb),.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   html.is-session #gymlog .xbody .stb { margin: 2px 0 10px 2px; }
   html.is-session #gymlog .exc .sx .sx-ctl { height: 86px; }
   html.is-session #gymlog .exc .sx .sx-rclock { font-size: 100px; margin-top: 8px; }
@@ -4720,16 +4722,16 @@
     if (withPh && day.exercises.length) usedPh[dayPhoto(day)[0]] = true;
     if (withPh) models.forEach(function(m) { phOf[m.key] = pickPhoto(m.ex, usedPh); });
     if (withPh && fm) h = '<div class="sbg' + (fm.exComplete ? ' done' : '') + '">' + photoBg(phOf[fm.key], 40) + '</div>' + h;
-    var heroOf = function(m, peek) {
+    // the coach's tip sits over the photo, above the name: the name is anchored to the bottom of the photo part, so
+    // neither it nor the steps below move when the tip goes away after set 1 (Gianluca, 10 Dec 2026)
+    var heroOf = function(m, tipHtml) {
       var ex = m.ex;
       return '<div class="xhero">' +
-        (peek ? '' : '<div class="xbtns">' +
-          (m.vars.length > 1 && !m.todaySess ? '<button class="sm" data-pick="' + m.mainId + '" aria-label="Substitute">' + SWAP_ICO + '</button>' : '') +
-          '<button class="sm" data-more="' + m.key + '" aria-label="Details">' + MORE + '</button></div>') +
-        '<div class="pk">' + (m.exComplete ? '<span class="xok">' + CHECK + '</span>' : '') + (m.ssLabel ? '<span class="ss-tag">' + m.ssLabel + '</span>' : '') + esc(ex.muscle || 'Other') + (peek ? '' : ' · Exercise ' + (models.indexOf(m) + 1) + ' of ' + models.length) + '</div>' +
-        '<h2 class="xname' + (ex.name.length > 24 ? ' long' : '') + '">' + esc(ex.name) + (peek ? '' : m.prHtml) + '</h2>' +
+        (tipHtml || '') +
+        '<div class="pk">' + (m.exComplete ? '<span class="xok">' + CHECK + '</span>' : '') + (m.ssLabel ? '<span class="ss-tag">' + m.ssLabel + '</span>' : '') + esc(ex.muscle || 'Other') + ' · Exercise ' + (models.indexOf(m) + 1) + ' of ' + models.length + '</div>' +
+        '<h2 class="xname' + (ex.name.length > 24 ? ' long' : '') + '">' + esc(ex.name) + m.prHtml + '</h2>' +
         (ex.main ? '<em>Alternative to ' + esc(ex.main.name) + '</em>' : '') +
-        (!peek && setupOf(ex) ? '<small class="xsetup">' + esc(setupOf(ex)) + '</small>' : '') +
+        (setupOf(ex) ? '<small class="xsetup">' + esc(setupOf(ex)) + '</small>' : '') +
       '</div>';
     };
     var prevM = models[fi - 1], nextM = models[fi + 1];
@@ -4737,18 +4739,22 @@
     models.forEach(function(m) {
       var ex = m.ex, open = m.key === focusKey;
       if (!open) return;
-      h += '<div class="exc xfull glass open' + (withPh ? ' xph' : '') + (m.exComplete ? ' done' : '') + '" data-card="' + m.key + '">' + heroOf(m, false);
+      var c = m.coach || {};
+      var cIco = c.act === 'up' ? ARR_UP : (c.act === 'down' || c.act === 'back') ? ARR_DOWN : SPARK;
+      var tip = c.msg || '';
+      h += '<div class="exc xfull glass open' + (withPh ? ' xph' : '') + (m.exComplete ? ' done' : '') + '" data-card="' + m.key + '">' +
+        heroOf(m, tip && !m.exComplete && !m.todaySess ? '<div class="tip coach-' + (c.act || 'hold') + '">' + cIco + '<span>' + tip + '</span></div>' : '');
       if (open) {
-        var c = m.coach || {};
-        var cIco = c.act === 'up' ? ARR_UP : (c.act === 'down' || c.act === 'back') ? ARR_DOWN : SPARK;
-        var tip = c.msg || '';
         var nextW = m.coach && m.coach.weight;
         if (m.draft && m.draft.w[m.nDone] !== undefined && m.draft.w[m.nDone] !== '') nextW = parseFloat(m.draft.w[m.nDone]);
         var plates = eqOf(ex.name) === 'bb' && !m.exComplete ? platesText(ex, nextW) : '';
-        h += '<div class="xbody">' + (tip && !m.exComplete && !m.todaySess ? '<div class="tip coach-' + (c.act || 'hold') + '">' + cIco + '<span>' + tip + '</span></div>' : '') +
+        h += '<div class="xbody">' +
           (ex.note ? '<div class="xnote">' + NOTE_ICO + '<span>' + esc(ex.note) + '</span></div>' : '') +
           (eqOf(ex.name) === 'bb' && !m.exComplete ? '<div class="plates" id="plates-' + m.key + '">' + plates + '</div>' : '') +
-          '<div class="stb">' + m.strip + '</div>' +
+          // the steps, and on the same line the exercise's buttons (swap, details), clear of the tip on the photo
+          '<div class="stb">' + m.strip + '<span class="stb-act">' +
+            (m.vars.length > 1 && !m.todaySess ? '<button class="sm" data-pick="' + m.mainId + '" aria-label="Substitute">' + SWAP_ICO + '</button>' : '') +
+            '<button class="sm" data-more="' + m.key + '" aria-label="Details">' + MORE + '</button></span></div>' +
           '<div id="hist-' + m.key + '">' + m.setInputs + '</div>' +
           '<div class="draft-note" id="draft-' + m.key + '"' + (m.draft && !m.todaySess ? '' : ' hidden') + '>Not saved yet: tap Done to save the set</div>' +
           '</div>' +
@@ -4974,7 +4980,6 @@
         rirHtml = '<div class="rir-row"><span>Reps left in set ' + nDone + '? <small>' + esc(fmtW(lastSet.weight).replace('kg', ' kg')) + (lastSet.reps ? ' × ' + lastSet.reps : '') + ' · aim ' + rirAim(ex) + '</small></span>' +
           [0, 1, 2, 3].map(function(v) { return '<button data-rir="' + key + '" data-i="' + nDone + '" data-v="' + v + '">' + (v === 3 ? '3+' : v) + '</button>'; }).join('') + '</div>';
       }
-      if (!restHere) setInputs += rirHtml;
       setInputs += '<div class="sx-wu" id="wu-' + key + '">' + (wu && wu.cur >= 0 && !view && !restHere ? wuStepHtml(day, ex, w1, key) : '') + '</div>';
       var nextTxt = '';
       var sumRows = '';
@@ -5021,6 +5026,8 @@
           '</div>';
         if (isDone) sumRows += '<button class="sx-sumrow" data-sxv="' + key + '" data-i="' + i + '"><span class="sx-n">' + i + '</span><span class="sx-v2"><b>' + esc(fmtW(src.weight).replace('kg', '')) + '</b> kg' + (src.reps ? ' × <b>' + src.reps + '</b>' : '') + '</span>' + extra + '</button>';
       }
+      // the reps-left question under the set to do now, so the set's title and fields stay where they are
+      if (!restHere) setInputs += rirHtml;
       // every set done: a short list of them, each opens to fix it
       if (exComplete && !view && !restHere) setInputs += '<div class="sx-sum">' + sumRows + '</div>';
       // the rest: a big countdown, the reps-left question, and what comes next
