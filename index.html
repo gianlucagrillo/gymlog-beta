@@ -2008,7 +2008,8 @@
           A('ua_machine_lateral_raise', 'Machine lateral raise', 4, 12, 15, 75)),
         X('day1_overhead_dumbbell_triceps_extension', 'Overhead dumbbell triceps extension', 'Triceps', 3, 10, 15, 75, null,
           A('day1_overhead_cable_triceps_extension', 'Overhead cable triceps extension', 3, 10, 15, 75),
-          A('day1_triceps_pushdown', 'Cable pushdown', 3, 10, 15, 75))
+          A('day1_triceps_pushdown', 'Cable pushdown', 3, 10, 15, 75),
+          A('ua_overhead_swiss_bar_triceps_extension', 'Overhead Swiss bar triceps extension', 3, 10, 15, 75))
       ]},
       { id: 'la', label: 'Lower', exercises: [
         X('day3_squat_hack_squat', 'Barbell squat', 'Quads', 3, 6, 10, 180, null,
@@ -2063,7 +2064,8 @@
         X('day2_dumbbell_hammer_curl', 'Dumbbell hammer curl', 'Biceps', 3, 10, 15, 75, null,
           A('da_rope_hammer_curl', 'Cable rope hammer curl', 3, 10, 15, 75)),
         X('day4_overhead_dumbbell_triceps_extension', 'Overhead dumbbell triceps extension', 'Triceps', 3, 10, 15, 75, null,
-          A('day4_overhead_cable_triceps_extension', 'Overhead cable triceps extension', 3, 10, 15, 75)),
+          A('day4_overhead_cable_triceps_extension', 'Overhead cable triceps extension', 3, 10, 15, 75),
+          A('da_overhead_swiss_bar_triceps_extension', 'Overhead Swiss bar triceps extension', 3, 10, 15, 75)),
         X('da_cable_side_bend', 'Cable side bend', 'Abs', 3, 12, 20, 60, null,
           A('da_dumbbell_side_bend', 'Dumbbell side bend', 3, 12, 20, 60))
       ]}
@@ -2839,8 +2841,10 @@
     if (!isFinite(v)) return NaN;
     return isLb(key) ? Math.round(v * LB * 10000) / 10000 : v;
   }
-  function wNum(key, w) { return w === 0 ? 'BW' : String(toU(key, w)); }
-  function fmtWk(key, w) { return w === 0 ? 'BW' : toU(key, w) + ' ' + uName(key); }
+  // 0 is the empty bar on a barbell exercise (logged as plates only), bodyweight otherwise
+  function zeroW(key) { var w = exWhere(key); return w && barOf(w.ex.name) ? 'Bar' : 'BW'; }
+  function wNum(key, w) { return w === 0 ? zeroW(key) : String(toU(key, w)); }
+  function fmtWk(key, w) { return w === 0 ? zeroW(key) : toU(key, w) + ' ' + uName(key); }
   // a quantity in kg that isn't a weight to load (est. 1RM, volume), in the exercise's unit
   function uQty(key, kg) { return round1(isLb(key) ? kg / LB : kg); }
   function unitBtn(key) { return '<button class="sx-unit" data-uswap="' + key + '" aria-label="Switch between kg and lb">' + uName(key) + '</button>'; }
@@ -4385,7 +4389,7 @@
     if (/dumbbell|goblet|bulgarian|lunge/.test(n)) return 'db';
     if (/cable|pulldown|pushdown|rope|crossover|pallof|woodchop/.test(n)) return 'cb';
     if (/smith|machine|leg press|leg curl|leg extension|pec deck|hack squat|perfect squat|pendulum|calf raise|low row/.test(n)) return 'mc';
-    if (/barbell|ez-bar|squat|deadlift|bench press|romanian/.test(n)) return 'bb';
+    if (/barbell|ez-bar|swiss bar|squat|deadlift|bench press|romanian/.test(n)) return 'bb';
     if (/pull-up|chin-up|hanging|crunch|push-up|dip|plank|knee raise/.test(n)) return 'bw';
     return 'db';
   }
@@ -4602,7 +4606,7 @@
       return { act: 'hold', weight: topW, reps: fill(reps[0] || lo), msg: 'Last time only ' + work.length + ' of ' + L.sets.length + ' sets were at ' + B(topW) + ' — do all ' + n + ' there; warm-up sets aren\'t logged.' };
     }
     if (reps.length >= n && reps.every(function(r) { return r >= hi; })) {
-      if (topW === 0) return { act: 'up', weight: 0, reps: fill(hi), msg: 'Top of the range on every set — add a little weight or slow the reps down.' };
+      if (topW === 0 && !bar) return { act: 'up', weight: 0, reps: fill(hi), msg: 'Top of the range on every set — add a little weight or slow the reps down.' };
       var jump = reps.every(function(r) { return r >= hi + 3; }) || (rirAvg != null && rirAvg >= 2.5) ? 2 : 1;
       var upW = round1(topW + step * jump);
       // reps expected at the new weight, set by set (Epley), kept inside the range
@@ -4708,6 +4712,7 @@
     'cable rear delt fly': 'Cables crossed at shoulder height, no handles · pull wide',
     'overhead dumbbell triceps extension': 'One dumbbell in both hands · seated, elbows pointing up',
     'overhead cable triceps extension': 'Rope, facing away from the cable · elbows next to your head',
+    'overhead swiss bar triceps extension': 'Swiss bar, neutral handles · seated, elbows pointing up · the bar is 13 kg',
     'cable pushdown': 'Rope · elbows pinned to your sides',
     'dumbbell skull crusher': 'Flat bench, palms facing in · lower beside your head',
     'incline dumbbell curl': 'Bench at 45–60° · palms up, elbows stay back',
@@ -4741,7 +4746,8 @@
   function setupOf(ex) { return SETUP[movementKey(ex.name)] || ''; }
   // Barbell lifts are logged as plates only (Gianluca, 19 Nov 2026): the weight typed is what's loaded,
   // and the bar (20 kg, 10 kg for the EZ bar) is added back wherever the maths needs the real load.
-  function barOf(name) { return eqOf(name) === 'bb' ? (/ez/i.test(name) ? 10 : 20) : 0; }
+  // the Swiss bar (multi-grip, neutral handles) of his gym weighs 13 kg (12 Dec 2026)
+  function barOf(name) { return eqOf(name) === 'bb' ? (/swiss/i.test(name) ? 13 : /ez/i.test(name) ? 10 : 20) : 0; }
   // Assisted exercises are logged as kilos of assistance (Gianluca, 24 Nov 2026): less is harder.
   function isAssisted(name) { return /assist/i.test(name); }
   function bodyKg() {
@@ -8940,6 +8946,33 @@
     if (altSel && altSel.on && altSel.on[SQ] === HS) { altSel.on[SQ] = PS; try { localStorage.setItem(ALTSEL_KEY, JSON.stringify(altSel)); } catch (e) {} }
     saveRoutine();
     prefs.perfectSquat1210 = true;
+    savePrefs();
+  })();
+  // One-off fix (12 Dec 2026): the overhead triceps extension on 12 Dec was done with the Swiss bar (13 kg, no
+  // plates), logged as the dumbbell one. The Swiss bar becomes an alternative on Upper A and Delts & Arms, and that
+  // session moves onto it as just the bar (plates only, like every barbell), so the dumbbell's coach isn't misled.
+  (function() {
+    if (prefs.swissBar1212) return;
+    var NAME = 'Overhead Swiss bar triceps extension', D = '2026-12-12', FROM = 'day4_overhead_dumbbell_triceps_extension', TO = 'da_overhead_swiss_bar_triceps_extension';
+    var map = { day1_overhead_dumbbell_triceps_extension: 'ua_overhead_swiss_bar_triceps_extension' };
+    map[FROM] = TO;
+    store.list.forEach(function(p) { p.days.forEach(function(d) { d.exercises.forEach(function(e) {
+      var id = map[e.id];
+      if (!id) return;
+      e.alts = e.alts || [];
+      if (!e.alts.some(function(a) { return a.id === id; })) e.alts.push({ id: id, name: NAME, sets: e.sets, repMin: e.repMin, repMax: e.repMax, restSec: e.restSec });
+    }); }); });
+    var s = (entries[FROM] || []).find(function(x) { return x.date === D; });
+    if (s && !loggedOn(TO, D)) {
+      entries[FROM] = entries[FROM].filter(function(x) { return x !== s; });
+      if (!entries[FROM].length) delete entries[FROM];
+      s.sets.forEach(function(x) { x.weight = Math.max(0, Math.round(((x.weight || 0) - 13) * 100) / 100); });
+      (entries[TO] = entries[TO] || []).push(s);
+      saveEntries();
+    }
+    if (altSel && altSel.on && altSel.on[FROM] === FROM) { delete altSel.on[FROM]; try { localStorage.setItem(ALTSEL_KEY, JSON.stringify(altSel)); } catch (e) {} }
+    saveRoutine();
+    prefs.swissBar1212 = true;
     savePrefs();
   })();
   // One-off change (12 Dec 2026): no supersets on Delts & Arms. Curls and triceps one exercise at a time, with the
