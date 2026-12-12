@@ -4884,7 +4884,7 @@
         '<div class="xbtns">' +
           (m.vars.length > 1 && !m.todaySess ? '<button class="sm" data-pick="' + m.mainId + '" aria-label="Substitute">' + SWAP_ICO + '</button>' : '') +
           '<button class="sm" data-more="' + m.key + '" aria-label="Details">' + MORE + '</button></div>' +
-        '<div class="pk">' + (m.exComplete ? '<span class="xok">' + CHECK + '</span>' : '') + (m.ssLabel ? '<span class="ss-tag">' + m.ssLabel + '</span>' : '') + esc(ex.muscle || 'Other') + ' · Exercise ' + (models.indexOf(m) + 1) + ' of ' + models.length + '</div>' +
+        '<div class="pk">' + (m.exComplete ? '<span class="xok">' + CHECK + '</span>' : '') + (m.ssLabel ? '<span class="ss-tag">' + m.ssLabel + '</span>' : '') + esc(ex.muscle || 'Other') + '</div>' +
         '<h2 class="xname' + (ex.name.length > 24 ? ' long' : '') + '">' + esc(ex.name) + m.prHtml + '</h2>' +
         (ex.main ? '<em>Alternative to ' + esc(ex.main.name) + '</em>' : '') +
         (setupOf(ex) ? '<small class="xsetup">' + esc(setupOf(ex)) + '</small>' : '') +
