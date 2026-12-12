@@ -2851,6 +2851,25 @@
   function sortedHist(key) {
     return (entries[key] || []).slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
   }
+  // One exercise, one history (Gianluca, 12 Dec 2026): the same exercise on another day (same name, main or
+  // alternative) shares its past. Every session of the movement, before the date given (all if none), oldest
+  // first; each knows the exercise id it was logged on (src) and whether that's this one (own).
+  function mvHist(ex, before) {
+    var k = movementKey(ex.name), ids = [ex.id], out = [];
+    allExercises().forEach(function(e) { if (movementKey(e.name) === k && ids.indexOf(e.id) < 0) ids.push(e.id); });
+    ids.forEach(function(id) {
+      var w = id === ex.id ? { ex: ex } : exWhere(id), src = (w && w.ex) || ex;
+      // in the same rep range as this one, as the coach counts it (lateral raise 10–15 on Upper A, 12–20 on Delts & Arms are not)
+      var near = Math.abs((src.repMin + src.repMax) / 2 - (ex.repMin + ex.repMax) / 2) <= 2;
+      (entries[id] || []).forEach(function(x) {
+        if (before && x.date >= before) return;
+        out.push({ date: x.date, sets: x.sets, easy: x.easy, src: id, own: id === ex.id, near: near });
+      });
+    });
+    return out.sort(function(a, b) { return a.date.localeCompare(b.date) || (a.own ? 1 : 0) - (b.own ? 1 : 0); });
+  }
+  // the day another exercise id belongs to, for "Last time … · Upper B"
+  function dayOfId(id) { var w = exWhere(id); return w && w.day ? (w.day.label || w.day.name || '') : ''; }
   // Estimated 1RM, Epley formula. Not computable without reps. bar: the bar's weight for barbell lifts,
   // which are logged as plates only.
   function e1rm(set, bar) {
@@ -3013,7 +3032,7 @@
     var f = findEx(key);
     var ts = todaySession(key);
     return {
-      prevBest: bestOf(sortedHist(key).filter(function(s) { return s.date < t; }), f ? loadAdj(f.ex.name) : 0),
+      prevBest: bestOf(f ? mvHist(f.ex, t) : sortedHist(key).filter(function(s) { return s.date < t; }), f ? loadAdj(f.ex.name) : 0),
       todayBest: bestOf(ts ? [ts] : [], f ? loadAdj(f.ex.name) : 0),
       exDone: f ? exDone(f.ex) : false,
       dayDone: f ? dayProgress(f.day).done === f.day.exercises.length : false
@@ -3220,7 +3239,7 @@
       var h = sortedHist(ex.id);
       var ts = h.find(function(s) { return s.date === t; });
       if (!ts) return;
-      var before = bestOf(h.filter(function(s) { return s.date < t; }), loadAdj(ex.name));
+      var before = bestOf(mvHist(ex, t), loadAdj(ex.name));
       var nb = bestOf([ts], loadAdj(ex.name));
       var isPr = (before.e1rm > 0 && nb.e1rm > before.e1rm + 0.05) || (before.load > 0 && nb.load > before.load);
       sets += ts.sets.length;
@@ -4043,7 +4062,7 @@
     if (target) {
       var i = setsDone(target) + 1;
       var d = drafts[target.id];
-      var prior = sortedHist(target.id).filter(function(s) { return s.date < todayStr(); });
+      var prior = mvHist(target, todayStr());
       var p = prior.length ? prior[prior.length - 1].sets[i - 1] : null;
       var w = d && d.w[i - 1] ? fromU(target.id, d.w[i - 1]) : p ? p.weight : null;
       var r = d && d.r[i - 1] ? parseInt(d.r[i - 1], 10) : p ? p.reps : null;
@@ -4077,7 +4096,7 @@
     if (target) {
       var i = setsDone(target) + 1;
       var d = drafts[target.id];
-      var prior = sortedHist(target.id).filter(function(s) { return s.date < todayStr(); });
+      var prior = mvHist(target, todayStr());
       var p = prior.length ? prior[prior.length - 1].sets[i - 1] : null;
       var w = d && d.w[i - 1] ? parseFloat(d.w[i - 1]) : p ? p.weight : null;
       var r = d && d.r[i - 1] ? parseInt(d.r[i - 1], 10) : p ? p.reps : null;
@@ -4942,7 +4961,7 @@
         (m.deltaHtml ? '<div style="margin:-6px 0 12px;">' + m.deltaHtml + '</div>' : '') +
         '<label class="fld" style="margin-top:0;">Notes · seat, grip, machine settings, cues</label>' +
         '<textarea id="ex-note" placeholder="e.g. seat 4, pin on 7, elbows tucked" style="height:74px;font-family:inherit;font-size:14px;">' + esc(m.ex.note || '') + '</textarea>' +
-        (m.hist.length ? chartHtml(m.key, m.hist) + m.statsHtml + '<div class="grp" style="margin:18px 0 6px;">History</div>' + m.sessionsHtml
+        (m.mvAll.length ? chartHtml(m.key, m.mvAll) + m.statsHtml + '<div class="grp" style="margin:18px 0 6px;">History</div>' + m.sessionsHtml
           : '<p class="hint">No sessions yet.</p>') +
         '<button class="ghost" data-close style="width:100%;margin-top:16px;">Close</button>' +
       '</div>';
@@ -5079,8 +5098,10 @@
       var hintHtml = hint ? '<div class="easy-note">' + hint + '</div>' : '';
 
       var bar = barOf(ex.name), adj = loadAdj(ex.name), assisted = isAssisted(ex.name);
-      var best = bestOf(hist, adj);
-      var isPr = !!(last && best.e1rmDate && best.e1rmDate === last.date && hist.length > 1);
+      // the whole movement's history, this day's and the other days' (12 Dec 2026)
+      var mvAll = mvHist(ex), mvPast = mvAll.filter(function(h) { return h.date < todayStr(); });
+      var best = bestOf(mvAll, adj);
+      var isPr = !!(last && best.e1rmDate && best.e1rmDate === last.date && mvAll.length > 1);
       var prHtml = isPr ? ' <span class="pr-badge">PR</span>' : '';
 
       // Bodyweight exercises have no load to chart, so the sparkline tracks total reps instead.
@@ -5101,7 +5122,11 @@
       var draft = drafts[key];
       var todayISO = todayStr();
       var todaySess = last && last.date === todayISO ? last : null;
-      var prevSess = todaySess ? prev : last;
+      // last time: the latest session of this exercise on any day, in the same rep range (the one the coach judges)
+      var nearPast = mvPast.filter(function(h) { return h.near; });
+      var prevMv = nearPast[nearPast.length - 1] || mvPast[mvPast.length - 1] || null;
+      var prevSess = prevMv;
+      var prevDay = prevMv && !prevMv.own ? dayOfId(prevMv.src) : '';
       var nDone = todaySess ? todaySess.sets.length : 0;
       var exComplete = exDone(ex);
       var strengths = isAssisted(ex.name) ? null : setStrength(mvMap[movementKey(ex.name)], ex.sets);
@@ -5183,7 +5208,7 @@
         if (isNext) nextTxt = 'Set ' + i + ' of ' + ex.sets + ' · ' + (pwD === '' || pwD == null ? '' : esc(String(pwD)) + ' ' + uName(key)) + (pr ? ' × ' + esc(String(pr)) : '');
         setInputs +=
           '<div class="set-row sx-focus' + (isDone ? ' done' : '') + (isNext ? ' next' : '') + (focusOn(i) ? '' : ' sx-hide') + (pop ? ' pop' : '') + '">' +
-            '<div class="sx-fh"><b>Set ' + i + '</b><span>' + (isDone ? 'Done · ' : '') + (ps ? (isDone ? 'last' : 'Last') + ' time ' + esc(wNum(key, ps.weight) + (ps.reps ? ' × ' + ps.reps : '')) : (isDone ? 'first' : 'First') + ' time') + '</span></div>' +
+            '<div class="sx-fh"><b>Set ' + i + '</b><span>' + (isDone ? 'Done · ' : '') + (ps ? (isDone ? 'last' : 'Last') + ' time ' + esc(wNum(key, ps.weight) + (ps.reps ? ' × ' + ps.reps : '')) + (prevDay && prevDay !== day.label ? ' · ' + esc(prevDay) : '') : (isDone ? 'first' : 'First') + ' time') + '</span></div>' +
             // the numbers big, like the warm-up: swipe one up or down to change it, tap it to type (11 Dec 2026)
             '<div class="sx-wbig sx-setbig">' +
               '<span class="sx-wl"><span class="sx-nv" data-st="' + ws + '"><b id="wv-' + key + '-' + i + '" data-u="' + (bar ? 'bar' : assisted ? 'assist' : '') + '">' + esc(wTxt) + '</b>' + wIn + '</span>' + unitBtn(key).replace('<button ', '<button' + (isFinite(parseFloat(wTxt)) ? '' : ' hidden') + ' ') + '</span>' +
@@ -5226,8 +5251,8 @@
       setInputs += '</div>';
 
       var statsHtml = '';
-      if (hist.length) {
-        var lastVol = last ? volumeOf(last, adj) : null;
+      if (mvAll.length) {
+        var lastMv = mvAll[mvAll.length - 1], lastVol = lastMv ? volumeOf(lastMv, adj) : null;
         statsHtml = '<div class="stats">' +
           '<div class="stat">Best weight<b>' + (best.weight ? fmtWk(key, best.weight) : '—') + '</b></div>' +
           '<div class="stat">Est. 1RM<b>' + (best.e1rm ? uQty(key, best.e1rm) + ' ' + uName(key) : '—') + '</b></div>' +
@@ -5235,7 +5260,8 @@
         '</div>';
       }
 
-      var sessionsHtml = hist.slice().reverse().map(function(h) {
+      var sessionsHtml = mvAll.slice().reverse().map(function(h) {
+        var from = h.own ? '' : dayOfId(h.src);
         var chips = h.sets.map(function(s, idx) {
           var reps = (s.reps && s.reps > 0) ? ' × ' + s.reps : '';
           return '<span class="set-chip">S' + (idx + 1) + ': ' + fmtWk(key, s.weight) + reps + '</span>';
@@ -5243,13 +5269,13 @@
         var vol = volumeOf(h, adj);
         var volTxt = vol ? ' · ' + uQty(key, vol) + ' ' + uName(key) + ' vol' : '';
         // logged on the wrong one of main/alternatives: move it across from the exercise menu
-        var mv = vars.length > 1
+        var mv = vars.length > 1 && h.own
           ? '<span class="mv" data-mv-main="' + mainId + '" data-mv-from="' + key + '" data-mv-date="' + h.date + '">Move…</span>'
           : '';
-        return '<div class="session" id="sess-' + key + '-' + h.date + '">' +
+        return '<div class="session" id="sess-' + h.src + '-' + h.date + '">' +
             '<div class="session-head">' +
-              '<span>' + fmtDate(h.date) + (h.easy ? ' <span style="color:var(--ok, #7FBF7F);">↑ easy</span>' : '') + volTxt + '</span>' +
-              '<span>' + mv + '<span class="del" data-del-key="' + key + '" data-del-date="' + h.date + '">Delete</span></span>' +
+              '<span>' + fmtDate(h.date) + (from && from !== day.label ? ' · ' + esc(from) : '') + (h.easy ? ' <span style="color:var(--ok, #7FBF7F);">↑ easy</span>' : '') + volTxt + '</span>' +
+              '<span>' + mv + '<span class="del" data-del-key="' + h.src + '" data-del-date="' + h.date + '">Delete</span></span>' +
             '</div>' +
             '<div class="session-sets">' + chips + '</div>' +
           '</div>';
@@ -5259,7 +5285,7 @@
         : nDone ? '<span class="sets-chip">' + nDone + ' / ' + ex.sets + ' sets</span>' : '';
       var inRun = !!runs[exIdx];
       var ssLabel = inRun ? esc(ex.ss) + (day.exercises.slice(0, exIdx).filter(function(e) { return e.ss === ex.ss; }).length + 1) : '';
-      models.push({ ex: ex, key: key, idx: exIdx, vars: vars, mainId: mainId, hist: hist, last: last, lastLabel: lastLabel,
+      models.push({ ex: ex, key: key, idx: exIdx, vars: vars, mainId: mainId, hist: hist, mvAll: mvAll, last: last, lastLabel: lastLabel,
         deltaHtml: deltaHtml, hint: hint, coach: plan, prHtml: prHtml, isPr: isPr, best: best, setInputs: setInputs, statsHtml: statsHtml,
         sessionsHtml: sessionsHtml, exComplete: exComplete, nDone: nDone, draft: draft, todaySess: todaySess, mainBtn: mainBtn, strip: strip,
         run: runs[exIdx] || '', ssLabel: ssLabel, metaExtra: metaExtra });
