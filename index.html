@@ -2055,14 +2055,14 @@
         X('day2_cable_rear_delt_raise', 'Cable rear delt fly', 'Rear delts', 3, 12, 20, 75, null,
           A('day4_reverse_pec_deck', 'Reverse pec deck', 3, 12, 20, 75),
           A('da_bent_over_rear_delt_fly', 'Seated bent-over rear delt fly', 3, 12, 20, 75)),
-        X('day4_ez_bar_curl', 'EZ-bar curl', 'Biceps', 3, 8, 12, 90, 'A',
+        X('day4_ez_bar_curl', 'EZ-bar curl', 'Biceps', 3, 8, 12, 90, null,
           A('da_dumbbell_curl', 'Dumbbell curl', 3, 8, 12, 90),
           A('da_cable_curl', 'Cable curl', 3, 10, 15, 90)),
-        X('day4_dumbbell_skull_crusher', 'Dumbbell skull crusher', 'Triceps', 3, 10, 15, 90, 'A',
+        X('day4_dumbbell_skull_crusher', 'Dumbbell skull crusher', 'Triceps', 3, 10, 15, 90, null,
           A('day4_cable_pushdown', 'Cable pushdown', 3, 10, 15, 90)),
-        X('day2_dumbbell_hammer_curl', 'Dumbbell hammer curl', 'Biceps', 3, 10, 15, 75, 'B',
+        X('day2_dumbbell_hammer_curl', 'Dumbbell hammer curl', 'Biceps', 3, 10, 15, 75, null,
           A('da_rope_hammer_curl', 'Cable rope hammer curl', 3, 10, 15, 75)),
-        X('day4_overhead_dumbbell_triceps_extension', 'Overhead dumbbell triceps extension', 'Triceps', 3, 10, 15, 75, 'B',
+        X('day4_overhead_dumbbell_triceps_extension', 'Overhead dumbbell triceps extension', 'Triceps', 3, 10, 15, 75, null,
           A('day4_overhead_cable_triceps_extension', 'Overhead cable triceps extension', 3, 10, 15, 75)),
         X('da_cable_side_bend', 'Cable side bend', 'Abs', 3, 12, 20, 60, null,
           A('da_dumbbell_side_bend', 'Dumbbell side bend', 3, 12, 20, 60))
@@ -8940,6 +8940,19 @@
     if (altSel && altSel.on && altSel.on[SQ] === HS) { altSel.on[SQ] = PS; try { localStorage.setItem(ALTSEL_KEY, JSON.stringify(altSel)); } catch (e) {} }
     saveRoutine();
     prefs.perfectSquat1210 = true;
+    savePrefs();
+  })();
+  // One-off change (12 Dec 2026): no supersets on Delts & Arms. Curls and triceps one exercise at a time, with the
+  // rest after every set (Gianluca: in a busy gym, and to push every set). The A/B pairs come off the routine.
+  (function() {
+    if (prefs.noSuperset1212) return;
+    var changed = false;
+    store.list.forEach(function(p) { p.days.forEach(function(d) {
+      if (d.id !== 'da') return;
+      d.exercises.forEach(function(e) { if (e.ss) { delete e.ss; changed = true; } });
+    }); });
+    if (changed) { routine = activePlan().days; saveRoutine(); }
+    prefs.noSuperset1212 = true;
     savePrefs();
   })();
   // One-off cleanup (4 Nov 2026): everything logged on 3 Nov was a test of the Android app — remove it
