@@ -1532,15 +1532,18 @@
   html.is-session #gymlog .exc .sx .sx-fh { align-items: baseline; }
   html.is-session #gymlog .exc .sx .sx-fh b { flex: none; font-family: 'Barlow Condensed', sans-serif; font-size: 46px; font-weight: 700; line-height: .86; letter-spacing: .005em; text-transform: uppercase; color: #FB5607; }
   html.is-session #gymlog .exc .sx .sx-fh span { font-size: 15px; }
-  html.is-session #gymlog .exc .sx .sx-wbig { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 22px; font-size: 112px; line-height: .8; }
-  html.is-session #gymlog .exc .sx .sx-wbig.long { font-size: 92px; }
+  /* one size for every number, and the × always in the same place: the weight (and its unit) ends at it, the reps
+     start after it; the weight's side is wider, it can take 142.5 LB (12 Dec 2026) */
+  html.is-session #gymlog .exc .sx .sx-wbig { display: grid; grid-template-columns: minmax(0, 2fr) auto minmax(0, 1fr); align-items: baseline; gap: 0; margin-top: 20px; font-size: 84px; line-height: .8; }
+  html.is-session #gymlog .exc .sx .sx-fh { min-height: 42px; }
+  html.is-session #gymlog .exc .sx .sx-wbig .sx-wl { justify-self: end; display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; }
+  html.is-session #gymlog .exc .sx .sx-wbig > i { justify-self: center; }
+  html.is-session #gymlog .exc .sx .sx-wbig > :last-child { justify-self: start; }
   html.is-session #gymlog .exc .sx .sx-wbig b, html.is-session #gymlog .exc .sx .sx-wbig i { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-style: normal; }
   html.is-session #gymlog .exc .sx .sx-wbig em { font-family: var(--f); font-style: normal; font-size: 28px; font-weight: 500; color: var(--t2); text-transform: uppercase; }
-  html.is-session #gymlog .exc .sx .sx-wbig i { font-size: 36px; color: var(--t3); margin: 0 4px; }
+  html.is-session #gymlog .exc .sx .sx-wbig i { font-size: 36px; color: var(--t3); margin: 0 10px; }
   html.is-session #gymlog .exc .sx .sx-wnote { margin-top: 18px; font-size: 15px; }
   /* the set's numbers like the warm-up (11 Dec 2026, option B) */
-  html.is-session #gymlog .exc .sx .sx-setbig { margin-top: 20px; font-size: 96px; }
-  html.is-session #gymlog .exc .sx .sx-setbig.long { font-size: 80px; }
   html.is-session #gymlog .exc .sx .sx-nv { position: relative; display: inline-flex; align-items: baseline; gap: 8px; touch-action: none; cursor: ns-resize; }
   html.is-session #gymlog .exc .sx .sx-nv input.sx-in { position: absolute; left: -6px; right: -6px; top: -8px; bottom: -12px; width: auto; height: auto; margin: 0; padding: 0; opacity: 0; border: none; border-radius: 12px; background: transparent; box-shadow: none; outline: none;
     font-family: 'Barlow Condensed', sans-serif; font-size: inherit; font-weight: 700; line-height: 1; letter-spacing: .005em; text-align: center; color: #FB5607; caret-color: #FB5607; touch-action: none; cursor: ns-resize; }
@@ -2383,7 +2386,7 @@
     return '<div class="sx-focus sx-wustep">' +
       // just "Warm-up", filled: which one and how many are left are in the dots above (10 Dec 2026)
       '<div class="sx-fh"><b>Warm-up</b></div>' +
-      '<div class="sx-wbig' + (wv.length > 3 ? ' long' : '') + '"><b>' + esc(wv) + '</b>' + (wv === 'Bar' ? '' : unitBtn(key)) + '<i>×</i><b>' + s.reps + '</b></div>' +
+      '<div class="sx-wbig"><span class="sx-wl"><b>' + esc(wv) + '</b>' + (wv === 'Bar' ? '' : unitBtn(key)) + '</span><i>×</i><b>' + s.reps + '</b></div>' +
       '<p class="sx-wnote">Easy reps, not logged · then ' + fmtClock(wuRest(last)) + ' rest</p>' +
     '</div>';
   }
@@ -2819,7 +2822,8 @@
   // the number to show for a weight in kg; a suggestion (whole) goes to a weight that exists, a 5 lb step
   function toU(key, kg, whole) {
     if (kg == null || kg === '' || !isFinite(kg)) return kg;
-    if (!isLb(key)) return Math.round(kg * 100) / 100;
+    // kg: as logged (plates go in 1.25), a value converted back from lb to the 100 g
+    if (!isLb(key)) { var q4 = Math.round(kg * 4) / 4; return Math.abs(kg - q4) < 0.005 ? q4 : Math.round(kg * 10) / 10; }
     var x = kg / LB, f = Math.round(x / 5) * 5, h = Math.round(x * 2) / 2;
     if (whole) return f;
     // typed in lb: exactly that; logged in kg before the switch: most likely a 5 lb weight converted by hand
@@ -3626,8 +3630,6 @@
       if (f !== 'w') return;
       var em = b.parentNode.nextElementSibling;
       if (em && em.classList.contains('sx-unit')) em.hidden = !isFinite(parseFloat(t));
-      var big = b.closest('.sx-wbig');
-      if (big) big.classList.toggle('long', t.length > 3);
     });
   }
 
@@ -5179,8 +5181,8 @@
           '<div class="set-row sx-focus' + (isDone ? ' done' : '') + (isNext ? ' next' : '') + (focusOn(i) ? '' : ' sx-hide') + (pop ? ' pop' : '') + '">' +
             '<div class="sx-fh"><b>Set ' + i + '</b><span>' + (isDone ? 'Done · ' : '') + (ps ? (isDone ? 'last' : 'Last') + ' time ' + esc(wNum(key, ps.weight) + (ps.reps ? ' × ' + ps.reps : '')) : (isDone ? 'first' : 'First') + ' time') + '</span></div>' +
             // the numbers big, like the warm-up: swipe one up or down to change it, tap it to type (11 Dec 2026)
-            '<div class="sx-wbig sx-setbig' + (wTxt.length > 3 ? ' long' : '') + '">' +
-              '<span class="sx-nv" data-st="' + ws + '"><b id="wv-' + key + '-' + i + '" data-u="' + (bar ? 'bar' : assisted ? 'assist' : '') + '">' + esc(wTxt) + '</b>' + wIn + '</span>' + unitBtn(key).replace('<button ', '<button' + (isFinite(parseFloat(wTxt)) ? '' : ' hidden') + ' ') +
+            '<div class="sx-wbig sx-setbig">' +
+              '<span class="sx-wl"><span class="sx-nv" data-st="' + ws + '"><b id="wv-' + key + '-' + i + '" data-u="' + (bar ? 'bar' : assisted ? 'assist' : '') + '">' + esc(wTxt) + '</b>' + wIn + '</span>' + unitBtn(key).replace('<button ', '<button' + (isFinite(parseFloat(wTxt)) ? '' : ' hidden') + ' ') + '</span>' +
               '<i>×</i>' +
               '<span class="sx-nv" data-st="1"><b id="rv-' + key + '-' + i + '">' + esc(numTxt('r', pr)) + '</b>' + rIn + '</span>' +
             '</div>' +
