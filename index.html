@@ -1585,7 +1585,9 @@
   html.is-session #gymlog .exc .sx .sx-info > .one { grid-column: 1 / -1; }
   html.is-session #gymlog .exc .sx .sx-info .sx-k { margin: 0 0 4px; }
   html.is-session #gymlog .exc .sx .sx-info b { display: block; font-size: 15px; font-weight: 600; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  html.is-session #gymlog .exc .sx .sx-info .rir-row { margin: 0; }
+  html.is-session #gymlog .exc .sx .sx-rir { display: flex; gap: 6px; margin-top: 8px; }
+  html.is-session #gymlog .exc .sx .sx-rir button { flex: 1; height: 38px; min-height: 0; padding: 0; border: none; border-radius: 19px; background: rgba(255,255,255,.07); box-shadow: none; color: var(--t1); font-size: 15px; font-weight: 600; }
+  html.is-session #gymlog .exc .sx .sx-rir button:active { background: #FFFFFF; color: #0E0E0F; transform: none; }
   html.is-session #gymlog .exc .sx .sx-info button.lnk { height: auto; min-height: 0; padding: 0; margin: 0; border: none; background: none; box-shadow: none; font-size: 15px; font-weight: 600; color: #FB5607; }
   html.is-session #gymlog .exc .sx .sx-rest { margin: 10px 0 4px; padding: 4px 2px 0; text-align: left; }
   html.is-session #gymlog .exc .sx .sx-rest .sx-rbar { height: 2px; margin: 15px 0 0; border-radius: 1px; background: var(--line2); }
@@ -5200,7 +5202,8 @@
       var lastSet = nDone ? todaySess.sets[nDone - 1] : null;
       var rirHtml = '';
       if (lastSet && lastSet.rir == null && prefs.rir !== false) {
-        rirHtml = '<div class="rir-row"><span>Set ' + nDone + ' · reps left? <small>aim ' + rirAim(ex) + '</small></span>' +
+        // as in option A (13 Dec 2026): a label like the others, then the four answers across the width
+        rirHtml = '<span class="sx-k">Reps left in set ' + nDone + '? · aim ' + rirAim(ex) + '</span><div class="sx-rir">' +
           [0, 1, 2, 3].map(function(v) { return '<button data-rir="' + key + '" data-i="' + nDone + '" data-v="' + v + '">' + (v === 3 ? '3+' : v) + '</button>'; }).join('') + '</div>';
       }
       setInputs += '<div class="sx-wu" id="wu-' + key + '">' + (wu && wu.cur >= 0 && !view && !restHere ? wuStepHtml(day, ex, w1, key) : '') + '</div>';
