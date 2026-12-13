@@ -1568,6 +1568,29 @@
     text-decoration: underline dashed rgba(var(--t-rgb),.3); text-decoration-thickness: 1.5px; text-underline-offset: 7px; }
   html.is-session #gymlog .exc .sx button.sx-unit:active { transform: none; color: #FB5607; }
   html.is-session #gymlog .exc .sx button.sx-unit[hidden] { display: none; }
+  /* every step on one grid (Gianluca, 13 Dec 2026, option A): the title, two columns from the same left edge with
+     the label under each value, a line, then two details in the same columns */
+  html.is-session #gymlog .exc .sx .sx-cols { display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; }
+  html.is-session #gymlog .exc .sx .sx-cols > div { min-width: 0; }
+  html.is-session #gymlog .exc .sx .sx-cols > div + div { padding-left: 18px; border-left: 1px solid var(--line2); }
+  html.is-session #gymlog .exc .sx .sx-val { display: flex; align-items: baseline; gap: 6px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 80px; line-height: .82; letter-spacing: .005em; color: var(--t1); white-space: nowrap; height: 66px; }
+  html.is-session #gymlog .exc .sx .sx-val b, html.is-session #gymlog .exc .sx .sx-val.sx-vname { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; }
+  html.is-session #gymlog .exc .sx .sx-val u { text-decoration: none; font-family: var(--f); font-size: 24px; font-weight: 500; color: var(--t2); }
+  html.is-session #gymlog .exc .sx .sx-val button.sx-unit { font-size: 24px; text-transform: none; }
+  html.is-session #gymlog .exc .sx .sx-val.sx-vname { display: block; font-size: 28px; line-height: 1.02; white-space: normal; text-transform: uppercase; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  html.is-session #gymlog .exc .sx .sx-k { display: block; margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.is-session #gymlog .exc .sx .sx-info { display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line2); }
+  html.is-session #gymlog .exc .sx .sx-info > div { min-width: 0; }
+  html.is-session #gymlog .exc .sx .sx-info > div + div { padding-left: 18px; }
+  html.is-session #gymlog .exc .sx .sx-info > .one { grid-column: 1 / -1; }
+  html.is-session #gymlog .exc .sx .sx-info .sx-k { margin: 0 0 4px; }
+  html.is-session #gymlog .exc .sx .sx-info b { display: block; font-size: 15px; font-weight: 600; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.is-session #gymlog .exc .sx .sx-info .rir-row { margin: 0; }
+  html.is-session #gymlog .exc .sx .sx-info button.lnk { height: auto; min-height: 0; padding: 0; margin: 0; border: none; background: none; box-shadow: none; font-size: 15px; font-weight: 600; color: #FB5607; }
+  html.is-session #gymlog .exc .sx .sx-rest { margin: 10px 0 4px; padding: 4px 2px 0; text-align: left; }
+  html.is-session #gymlog .exc .sx .sx-rest .sx-rbar { height: 2px; margin: 15px 0 0; border-radius: 1px; background: var(--line2); }
+  html.is-session #gymlog .exc .sx .sx-rest .sx-rbar u { background: var(--t1); border-radius: 1px; }
+  html.is-session #gymlog .exc .sx .sx-rest .sx-info { margin-top: 0; border-top: none; }
   html.is-session #gymlog .exc .sx .sx-nv b { text-decoration: underline dashed rgba(var(--t-rgb),.3); text-decoration-thickness: 2px; text-underline-offset: 10px; }
   html.is-session #gymlog .exc .sx .sx-left { text-align: center; margin-top: 12px; font-size: 14px; color: var(--t2); }
   html.is-session #gymlog .exc .sx .sx-tap { margin: 16px 0 0; text-align: center; font-size: 14px; color: var(--t3); }
@@ -2387,16 +2410,24 @@
     if (!skip) for (var j = 0; j < ws.length; j++) if (done.indexOf(j) < 0) { cur = j; break; }
     return { sets: ws, done: done, skip: skip, cur: cur };
   }
+  // Every step on one grid (Gianluca, 13 Dec 2026, option A): the title, then two columns from the same left
+  // edge, each a big value with its label under it, a line, and two details in the same columns.
+  function sxCell(v, k) { return '<div><div class="sx-val">' + v + '</div><span class="sx-k">' + k + '</span></div>'; }
+  function sxInfo(l, r) {
+    return '<div class="sx-info">' + (r === undefined ? '<div class="one">' + l + '</div>'
+      : '<div><span class="sx-k">' + l[0] + '</span><b>' + l[1] + '</b></div><div><span class="sx-k">' + r[0] + '</span><b>' + r[1] + '</b></div>') + '</div>';
+  }
   function wuStepHtml(day, ex, work, key) {
     var w = wuState(day, ex, work, key);
     if (!w || w.cur < 0) return '';
-    var ws = w.sets, j = w.cur, s = ws[j], last = j === ws.length - 1;
-    var wv = s.weight === 0 && barOf(ex.name) ? 'Bar' : String(toU(key, s.weight));
+    var ws = w.sets, j = w.cur, s = ws[j], last = j === ws.length - 1, nx = ws[j + 1], bar = barOf(ex.name);
+    var wv = s.weight === 0 && bar ? 'Bar' : String(toU(key, s.weight));
+    var then = nx ? (nx.weight === 0 && bar ? 'Bar' : toU(key, nx.weight) + ' ' + uName(key)) + ' × ' + nx.reps : 'Set 1 · ' + toU(key, work, true) + ' ' + uName(key);
     return '<div class="sx-focus sx-wustep">' +
-      // just "Warm-up", filled: which one and how many are left are in the dots above (10 Dec 2026)
+      // just "Warm-up": which one and how many are left are in the dots above (10 Dec 2026)
       '<div class="sx-fh"><b>Warm-up</b></div>' +
-      '<div class="sx-wbig"><span class="sx-wl"><b>' + esc(wv) + '</b>' + (wv === 'Bar' ? '' : unitBtn(key)) + '</span><i>×</i><b>' + s.reps + '</b></div>' +
-      '<p class="sx-wnote">Easy reps, not logged · then ' + fmtClock(wuRest(last)) + ' rest</p>' +
+      '<div class="sx-cols">' + sxCell('<b>' + esc(wv) + '</b>' + (wv === 'Bar' ? '' : unitBtn(key)), 'Weight') + sxCell('<b>' + s.reps + '</b>', 'Reps') + '</div>' +
+      sxInfo(['Then', then], ['Rest', fmtClock(wuRest(last))]) +
     '</div>';
   }
   // the warm-up's Done, at the bottom of the card like every step's main button
@@ -5173,7 +5204,7 @@
           [0, 1, 2, 3].map(function(v) { return '<button data-rir="' + key + '" data-i="' + nDone + '" data-v="' + v + '">' + (v === 3 ? '3+' : v) + '</button>'; }).join('') + '</div>';
       }
       setInputs += '<div class="sx-wu" id="wu-' + key + '">' + (wu && wu.cur >= 0 && !view && !restHere ? wuStepHtml(day, ex, w1, key) : '') + '</div>';
-      var nextTxt = '';
+      var nextTxt = '', nextW = '', nextR = '';
       var sumRows = '';
       for (var i = 1; i <= ex.sets; i++) {
         var isDone = i <= nDone;
@@ -5214,23 +5245,24 @@
         var autoAttr = !isDone && E ? ' data-e="' + E.toFixed(3) + '" data-bar="' + bar + '" data-w0="' + (planD != null ? planD : '') + '" data-r0="' + esc(plan.reps && plan.reps[i - 1] != null ? plan.reps[i - 1] : '') + '"' : '';
         var rIn = '<input class="sx-in" type="number" inputmode="numeric" step="1" min="0" placeholder="—" value="' + esc(pr) + '" id="r-' + key + '-' + i + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + autoAttr + ' aria-label="Set ' + i + ' reps">';
         var wTxt = numTxt('w', pwD, bar ? 'bar' : assisted ? 'assist' : '');
-        if (isNext) nextTxt = 'Set ' + i + ' of ' + ex.sets + ' · ' + (pwD === '' || pwD == null ? '' : esc(String(pwD)) + ' ' + uName(key)) + (pr ? ' × ' + esc(String(pr)) : '');
+        if (isNext) { nextTxt = 'Set ' + i + ' of ' + ex.sets + ' · ' + (pwD === '' || pwD == null ? '' : esc(String(pwD)) + ' ' + uName(key)) + (pr ? ' × ' + esc(String(pr)) : ''); nextW = wTxt; nextR = pr; }
+        // last time on the left; on the right the rest that follows, or the reps left on a set already done.
+        // The set to do now asks how the one before went in their place, until it's answered.
+        var lastL = ['Last time' + (prevDay && prevDay !== day.label ? ' · ' + esc(prevDay) : ''), ps ? esc(wNum(key, ps.weight) + (ps.weight ? ' ' + uName(key) : '') + (ps.reps ? ' × ' + ps.reps : '')) : 'First time'];
+        var info = isNext && rirHtml && !restHere ? sxInfo(rirHtml)
+          : sxInfo(lastL, isDone ? ['Reps left', src && src.rir != null ? (src.rir >= 3 ? '3+' : String(src.rir)) : '—'] : ['Rest', fmtClock(ex.restSec)]);
         setInputs +=
           '<div class="set-row sx-focus' + (isDone ? ' done' : '') + (isNext ? ' next' : '') + (focusOn(i) ? '' : ' sx-hide') + (pop ? ' pop' : '') + '">' +
-            '<div class="sx-fh"><b>Set ' + i + '</b><span>' + (isDone ? 'Done · ' : '') + (ps ? (isDone ? 'last' : 'Last') + ' time ' + esc(wNum(key, ps.weight) + (ps.reps ? ' × ' + ps.reps : '')) + (prevDay && prevDay !== day.label ? ' · ' + esc(prevDay) : '') : (isDone ? 'first' : 'First') + ' time') + '</span></div>' +
-            // the numbers big, like the warm-up: swipe one up or down to change it, tap it to type (11 Dec 2026)
-            '<div class="sx-wbig sx-setbig">' +
-              '<span class="sx-wl"><span class="sx-nv" data-st="' + ws + '"><b id="wv-' + key + '-' + i + '" data-u="' + (bar ? 'bar' : assisted ? 'assist' : '') + '">' + esc(wTxt) + '</b>' + wIn + '</span>' + unitBtn(key).replace('<button ', '<button' + (isFinite(parseFloat(wTxt)) ? '' : ' hidden') + ' ') + '</span>' +
-              '<i>×</i>' +
-              '<span class="sx-nv" data-st="1"><b id="rv-' + key + '-' + i + '">' + esc(numTxt('r', pr)) + '</b>' + rIn + '</span>' +
-            '</div>' +
-            (isDone && src && src.rir != null ? '<div class="sx-left">' + (src.rir >= 3 ? '3+' : src.rir) + ' left in the tank</div>' : '') +
+            '<div class="sx-fh"><b>Set ' + i + '</b></div>' +
+            // the numbers big: swipe one up or down to change it, tap it to type (11 Dec 2026)
+            '<div class="sx-cols">' +
+              sxCell('<span class="sx-nv" data-st="' + ws + '"><b id="wv-' + key + '-' + i + '" data-u="' + (bar ? 'bar' : assisted ? 'assist' : '') + '">' + esc(wTxt) + '</b>' + wIn + '</span>' + unitBtn(key).replace('<button ', '<button' + (isFinite(parseFloat(wTxt)) ? '' : ' hidden') + ' '), 'Weight') +
+              sxCell('<span class="sx-nv" data-st="1"><b id="rv-' + key + '-' + i + '">' + esc(numTxt('r', pr)) + '</b>' + rIn + '</span>', 'Reps') +
+            '</div>' + info +
             (prefs.numHint ? '' : '<p class="sx-tap">Swipe a number up or down, or tap it to type</p>') +
           '</div>';
         if (isDone) sumRows += '<button class="sx-sumrow" data-sxv="' + key + '" data-i="' + i + '"><span class="sx-n">' + i + '</span><span class="sx-v2"><b>' + esc(wNum(key, src.weight)) + '</b>' + (src.weight ? ' ' + uName(key) : '') + (src.reps ? ' × <b>' + src.reps + '</b>' : '') + '</span>' + extra + '</button>';
       }
-      // the reps-left question under the set to do now, so the set's title and fields stay where they are
-      if (!restHere) setInputs += rirHtml;
       // every set done: a short list of them, each opens to fix it
       if (exComplete && !view && !restHere) setInputs += '<div class="sx-sum">' + sumRows + '</div>';
       // the rest: a big countdown, the reps-left question, and what comes next
@@ -5240,13 +5272,18 @@
         if (wuNext) nextTxt = 'Warm-up ' + esc(timer.wu.next.replace(/^W(\d+) · /, '$1 · '));
         else if (wu && wu.cur >= 0) { var wsx = wu.sets[wu.cur]; nextTxt = 'Warm-up ' + (wu.cur + 1) + ' · ' + (wsx.weight === 0 && bar ? 'Bar' : toU(key, wsx.weight) + ' ' + uName(key)) + ' × ' + wsx.reps; }
         else if (!cur) { var nxE = day.exercises.find(function(x) { return !exDone(x); }); nextTxt = nxE ? esc(nxE.name) : 'Workout complete'; }
-        var after = timer.key !== key ? 'before ' + esc(ex.name) : timer.wu ? 'after the warm-up set' : 'after set ' + nDone;
-        setInputs += '<div class="sx-rest"><div class="sx-fh"><b>Rest</b><span>' + after + '</span></div>' +
-          '<div class="sx-rclock" id="sx-rest-clock">' + fmtClock(timerRemaining()) + '</div>' +
+        var after = timer.key !== key ? 'new exercise' : timer.wu ? 'after a warm-up' : 'after set ' + nDone;
+        // on the right what comes next: the next warm-up or set big, or the next exercise's name
+        var nxCell;
+        if (wu && wu.cur >= 0) { var wsn = wu.sets[wu.cur]; nxCell = sxCell(wsn.weight === 0 && bar ? '<b>Bar</b>' : '<b>' + toU(key, wsn.weight) + '</b><u>' + uName(key) + '</u>', 'Next · warm-up × ' + wsn.reps); }
+        else if (cur) nxCell = sxCell(isFinite(parseFloat(nextW)) ? '<b>' + esc(nextW) + '</b><u>' + uName(key) + '</u>' : '<b>' + esc(nextW || '—') + '</b>', 'Next · set ' + cur + (nextR ? ' × ' + esc(String(nextR)) : ''));
+        else nxCell = '<div><div class="sx-val sx-vname">' + nextTxt + '</div><span class="sx-k">Next</span></div>';
+        var peek = cur && !(wu && wu.cur >= 0) && timer.key === key ? '<button class="lnk" data-rest-peek="' + key + '">Change next set</button>' : '';
+        setInputs += '<div class="sx-rest"><div class="sx-fh"><b>Rest</b></div>' +
+          '<div class="sx-cols">' + sxCell('<b id="sx-rest-clock">' + fmtClock(timerRemaining()) + '</b>', 'Time left') + nxCell + '</div>' +
+          // the line under the columns is the rest's progress
           '<div class="sx-rbar"><u id="sx-rest-bar"></u></div>' +
-          (timer.key === key ? rirHtml : '') +
-          '<div class="sx-rnext"><small>Next</small><b>' + nextTxt + '</b>' +
-            (cur && !(wu && wu.cur >= 0) && timer.key === key ? '<button class="lnk" data-rest-peek="' + key + '">Change it</button>' : '') + '</div></div>';
+          (timer.key === key && rirHtml ? sxInfo(rirHtml) : sxInfo(['Rest', fmtClock(timer.restSec) + ' · ' + after], ['&nbsp;', peek])) + '</div>';
         mainBtn = '<button class="ghost sx-plus" data-rest-plus="1">+30 s</button><button class="light" data-rest-skip="1">Skip rest</button>';
       } else if (view) {
         // a done set opened to fix it: Undo (the last one only) and Back sit at the bottom like every step's buttons,
