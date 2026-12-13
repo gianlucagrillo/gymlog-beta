@@ -1096,6 +1096,10 @@
   /* ---- motion ---- */
   #gymlog .v-in { animation: gl-vin .34s cubic-bezier(.2,.8,.2,1); }
   @keyframes gl-vin { from { opacity: 0; transform: translateY(12px); } }
+  /* the workout screen only fades in: a slide would carry the photo (fixed to the screen) with it, and the photo
+     would jump into place when the slide ends (Gianluca, 13 Dec 2026) */
+  html.is-session #gymlog .v-in { animation-name: gl-vin-o; }
+  @keyframes gl-vin-o { from { opacity: 0; } }
   #gymlog .xbody.x-in { animation: gl-xin .3s ease; }
   #gymlog .xbody.x-in-l { animation: gl-xl .32s cubic-bezier(.2,.8,.2,1); }
   #gymlog .xbody.x-in-r { animation: gl-xr .32s cubic-bezier(.2,.8,.2,1); }
