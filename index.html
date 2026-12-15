@@ -6731,7 +6731,7 @@
         '<div class="srow">' + tile('cycle') + '<div class="m">Garmin &amp; FitDays<small>' + (APP && !hcAvail() ? 'Needs the new version of the Android app' : !hcAvail() ? 'In the Android app: steps, sleep, weight and body fat filled in on their own'
           : hcOn() ? 'Connected · ' + (goal.health.granted || []).join(', ') + ' · synced ' + hcAgo() + (goal.health.err ? ' · error: ' + esc(goal.health.err) : '') +
             (goal.health.stBy ? '<br>Steps today: ' + Object.keys(goal.health.stBy).map(function(k) { return esc(stepSrcName(k)) + ' ' + fmtK(goal.health.stBy[k]); }).join(' · ') : '')
-          : 'Through Health Connect: steps and sleep from Garmin, weight and body fat from FitDays') + '</small></div>' +
+          : 'Through Health Connect: steps and sleep from Garmin, weight and body fat from FitDays') + bfLevelNote() + '</small></div>' +
           (hcAvail() ? '<span class="v' + (hcOn() ? ' gtext' : '') + '">' + (hcOn() ? 'On' : 'Off') + '</span>' : '') + '</div>' +
         (APP && !hcAvail() ? '<div class="sbody"><a class="btn-link" href="' + APK_URL + '"><button style="width:100%;pointer-events:none;">Update</button></a></div>' : '') +
         (hcAvail() ? '<div class="sbody"><div style="display:flex;gap:8px;">' + (hcOn() ? '<button id="hc-sync" style="flex:1;">Sync</button><button class="ghost" id="hc-perm" style="flex:1;">Permissions</button>' : '<button id="hc-perm" style="flex:1;">Connect</button>') + '</div></div>' : '') +
@@ -7095,15 +7095,83 @@
     if (!(waist > 0 && neck > 0 && waist > neck)) return null;
     return 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(h)) - 450;
   }
+  // FitDays readings as one line (Gianluca, 15 Dec 2026): an app update can change how the scale computes body
+  // fat (15 Dec: 14.1% -> 22.9% at the same weight). A reading more than 4 points from the median of the last 7
+  // (with one in the last 3 weeks) starts a new level: its readings are shifted to continue the line, by the gap
+  // between that median and the first 3 readings at the new level. If the readings go back to the level before
+  // within those first 3, the jump was a one-off and is not counted. A DEXA re-anchors the line (bfBias).
+  var bfMemo = null;
+  function bfLine() {
+    var ks = Object.keys(goal.days).filter(function(k) { return goal.days[k].bf > 0 && !goal.days[k].sick; }).sort();
+    var key = ks.map(function(k) { return k + ':' + goal.days[k].bf; }).join(',');
+    if (bfMemo && bfMemo.key === key) return bfMemo;
+    var acc = [], lv = null, info = {};
+    function add(k, r) {
+      var x = { d: k, raw: r, v: r, lv: lv };
+      lv.raw.push(r); lv.items.push(x); acc.push(x); info[k] = x;
+      if (lv.base != null && lv.raw.length <= 3) lv.off = round1(lv.base - median(lv.raw));
+      lv.items.forEach(function(y) { y.v = round1(y.raw + lv.off); });
+    }
+    ks.forEach(function(k) {
+      var r = goal.days[k].bf, last = acc[acc.length - 1];
+      var ref = acc.length >= 3 && dayDiff(last.d, k) <= 21 ? median(acc.slice(-7).map(function(x) { return x.v; })) : null;
+      if (!lv) { lv = { from: k, base: null, off: 0, raw: [], items: [] }; add(k, r); return; }
+      if (ref == null || Math.abs(r + lv.off - ref) <= 4) { add(k, r); return; }
+      var pl = lv.prev;
+      if (pl && lv.raw.length < 3 && Math.abs(r + pl.off - lv.base) <= 2.5) {
+        lv.items.forEach(function(x) { x.skip = true; acc.splice(acc.indexOf(x), 1); });
+        lv = pl; add(k, r); return;
+      }
+      lv = { from: k, base: ref, off: 0, raw: [], items: [], prev: lv };
+      add(k, r);
+    });
+    bfMemo = { key: key, d: info, last: acc[acc.length - 1] || null };
+    return bfMemo;
+  }
+  // the gap between the latest DEXA (on or before d) and the scale line in the week around it
+  function bfBias(d) {
+    var dx = goal.dexa.filter(function(x) { return x.date <= d; }).sort(function(a, b) { return a.date.localeCompare(b.date); }).pop();
+    if (!dx) return 0;
+    var L = bfLine().d, near = Object.keys(L).filter(function(k) { return !L[k].skip && Math.abs(dayDiff(k, dx.date)) <= 7; }).map(function(k) { return L[k].v; });
+    return near.length ? dx.bf - median(near) : 0;
+  }
+  // a day's reading: raw (what FitDays says), v (what the app counts; null for a one-off), off, from, bias
+  function bfDay(d) {
+    var x = bfLine().d[d];
+    if (!x) return null;
+    var b = round1(bfBias(d));
+    return { raw: x.raw, v: x.skip ? null : round1(x.v + b), skip: !!x.skip, off: x.lv.base != null ? x.lv.off : 0, from: x.lv.from, bias: b };
+  }
+  function bfShown(d, raw) { var b = bfDay(d); return b && b.v != null ? b.v : raw; }
+  // why the app counts another number than FitDays (the morning card)
+  function bfWhyHtml(d) {
+    var b = bfDay(d);
+    if (!b) return '';
+    var says = 'FitDays says ' + b.raw + '%';
+    if (b.skip) return '<p>' + says + ': a one-off far from your line, so it is not counted.</p>';
+    var sh = Math.abs(b.off) >= 0.5, dx = Math.abs(b.bias) >= 0.5;
+    if (!sh && !dx) return '';
+    var gap = round1(Math.abs(b.off)) + ' points ' + (b.off < 0 ? 'higher' : 'lower');
+    if (sh && dx) return '<p>' + says + '. Shifted for its change on ' + fmtDate(b.from) + ' and matched to your DEXA, the app counts <b>' + b.v + '%</b>.</p>';
+    if (dx) return '<p>' + says + '. Matched to your DEXA, the app counts <b>' + b.v + '%</b>.</p>';
+    if (b.from === d) return '<p>' + says + ', ' + round1(Math.abs(b.off)) + ' points ' + (b.off < 0 ? 'above' : 'below') + ' your line: probably its update. The app counts <b>' + b.v + '%</b> to keep your line.</p>';
+    return '<p>' + says + '. Since ' + fmtDate(b.from) + ' it reads ' + gap + ' (its update), so the app counts <b>' + b.v + '%</b> to keep your line.</p>';
+  }
+  // the same, for Settings > Data
+  function bfLevelNote() {
+    var x = bfLine().last;
+    if (!x || x.lv.base == null || Math.abs(x.lv.off) < 0.5) return '';
+    return '<br>Body fat: since ' + fmtDate(x.lv.from) + ' FitDays reads ' + round1(Math.abs(x.lv.off)) + ' points ' + (x.lv.off < 0 ? 'higher' : 'lower') + ' (its update); the app shifts it back to keep your line';
+  }
   // best estimate on a date: a DEXA in the last 8 weeks wins; otherwise the average of the scale
-  // (mean of up to 7 morning readings in the last 14 days) and the Navy formula (last waist + neck)
+  // (mean of up to 7 morning readings in the last 14 days, on the line above) and the Navy formula (last waist + neck)
   function bfEstimate(d) {
     d = d || todayStr();
     var dx = goal.dexa.filter(function(x) { return x.date <= d; }).sort(function(a, b) { return a.date.localeCompare(b.date); }).pop();
     if (dx && dayDiff(dx.date, d) <= 56) return { v: dx.bf, src: 'DEXA', scale: null, navy: null };
-    var from = addDays(d, -13);
-    var sc = Object.keys(goal.days).filter(function(k) { return k >= from && k <= d && goal.days[k].bf > 0 && !goal.days[k].sick; })
-      .sort().slice(-7).map(function(k) { return goal.days[k].bf; });
+    var from = addDays(d, -13), L = bfLine().d, bias = bfBias(d);
+    var sc = Object.keys(L).filter(function(k) { return k >= from && k <= d && !L[k].skip; })
+      .sort().slice(-7).map(function(k) { return L[k].v + bias; });
     var scale = sc.length ? avg(sc) : null;
     var wa = latestOn('waist', d), ne = latestOn('neck', d), navy = null;
     if (wa && ne && dayDiff(wa.date, d) <= 28 && dayDiff(ne.date, d) <= 60) navy = navyBf(wa.v, ne.v, gp().height || 180);
@@ -7514,7 +7582,7 @@
     return { v: m, txt: m, src: 'your last ' + v.length + ' workouts' };
   }
   function autoBf() {
-    var v = recentDays(30).map(function(d) { return gGet(d).bf; }).filter(function(x) { return x > 0; });
+    var v = recentDays(30).map(function(d) { var b = bfDay(d); return b && !gGet(d).sick ? b.v : null; }).filter(function(x) { return x > 0; });
     return v.length ? { v: round1(avg(v)), txt: round1(avg(v)) + '%', src: 'the scale, ' + v.length + (v.length === 1 ? ' reading' : ' readings') } : null;
   }
   var AUTO = { steps: autoSteps, sleep: autoSleep, wake: autoWake, trainAt: autoTrainAt, bfGuess: autoBf };
@@ -7792,9 +7860,9 @@
     var ph = dt.phase, prev = trendAt(addDays(t, -1)), h = '<div class="gcard glass"><h3>Morning<em>' + (lg.sick ? 'sick day' : '') + '</em></h3>';
     if (lg.w > 0) {
       var tr = trendAt(t), wk = slopeKgWeek(14, t);
-      h += '<div class="big">' + lg.w + '<small>kg' + (lg.bf ? ' · ' + lg.bf + '% fat' : '') + (lg.auto && lg.auto.w ? ' · ' + esc(lg.wSrc || 'Health Connect') : '') + '</small></div>' +
+      h += '<div class="big">' + lg.w + '<small>kg' + (lg.bf ? ' · ' + bfShown(t, lg.bf) + '% fat' : '') + (lg.auto && lg.auto.w ? ' · ' + esc(lg.wSrc || 'Health Connect') : '') + '</small></div>' +
         '<p>' + (lg.sick ? 'Not counted in the trend while you\'re sick.' : 'Trend <b>' + round1(tr) + ' kg</b>' + (wk != null ? ' · ' + (wk <= 0 ? '−' : '+') + Math.abs(round1(wk)) + ' kg a week' : '') + '.') +
-        ' <button class="lnk" data-wedit="1">Change</button></p>';
+        ' <button class="lnk" data-wedit="1">Change</button></p>' + (lg.bf && !lg.sick ? bfWhyHtml(t) : '');
     } else if (lg.skw && !hand.w) {
       h += '<p style="margin-top:0;">No weigh-in today. <button class="lnk" data-wskip="0">Undo</button> · <button class="lnk" data-hand="w">Enter by hand</button></p>';
     } else if (hcLinked('weight') && !hand.w) {
@@ -8160,7 +8228,7 @@
     var ph = dt.phase, out = [], sp = food.sleep || {}, times = food.times || {};
     var wake = hm2m(sp.wake || pf('wake', '07:30')) || 450, tAt = hm2m(trainTime()) || 1065;
     var mAt = function(k, def) { return hm2m(times[k]) || def; };
-    var wTxt = lg.w > 0 ? lg.w + ' kg' + (lg.bf ? ' · ' + lg.bf + '% fat' : '') : hcLinked('weight') ? 'Waiting for FitDays' : 'Not logged yet';
+    var wTxt = lg.w > 0 ? lg.w + ' kg' + (lg.bf ? ' · ' + bfShown(t, lg.bf) + '% fat' : '') : hcLinked('weight') ? 'Waiting for FitDays' : 'Not logged yet';
     var autoM = hcLinked('weight') && hcLinked('sleep'), wSkip = !(lg.w > 0) && !!lg.skw;
     out.push({ id: 'morning', at: wake, until: 720, title: 'Weigh-in', sub: (wSkip ? 'Skipped' : wTxt) + (lg.sl ? ' · slept ' + round1(lg.sl) + ' h' : ''), done: lg.w > 0 || wSkip,
       hero: autoM && !(lg.w > 0) ? false : undefined,
