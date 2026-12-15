@@ -2422,13 +2422,13 @@
   function wuStepHtml(day, ex, work, key) {
     var w = wuState(day, ex, work, key);
     if (!w || w.cur < 0) return '';
-    var ws = w.sets, j = w.cur, s = ws[j], last = j === ws.length - 1, nx = ws[j + 1], bar = barOf(ex.name);
-    var wv = s.weight === 0 && bar ? 'Bar' : String(toU(key, s.weight));
-    var then = nx ? (nx.weight === 0 && bar ? 'Bar' : toU(key, nx.weight) + ' ' + uName(key)) + ' × ' + nx.reps : 'Set 1 · ' + toU(key, work, true) + ' ' + uName(key);
+    var ws = w.sets, j = w.cur, s = ws[j], last = j === ws.length - 1, nx = ws[j + 1], bar = barOf(ex.name), zl = emptyName(ex.name);
+    var wv = s.weight === 0 && bar ? zl : String(toU(key, s.weight));
+    var then = nx ? (nx.weight === 0 && bar ? zl : toU(key, nx.weight) + ' ' + uName(key)) + ' × ' + nx.reps : 'Set 1 · ' + toU(key, work, true) + ' ' + uName(key);
     return '<div class="sx-focus sx-wustep">' +
       // just "Warm-up": which one and how many are left are in the dots above (10 Dec 2026)
       '<div class="sx-fh"><b>Warm-up</b></div>' +
-      '<div class="sx-cols">' + sxCell('<b>' + esc(wv) + '</b>' + (wv === 'Bar' ? '' : unitBtn(key)), 'Weight') + sxCell('<b>' + s.reps + '</b>', 'Reps') + '</div>' +
+      '<div class="sx-cols">' + sxCell('<b>' + esc(wv) + '</b>' + (wv === zl ? '' : unitBtn(key)), 'Weight') + sxCell('<b>' + s.reps + '</b>', 'Reps') + '</div>' +
       sxInfo(['Then', then], ['Rest', fmtClock(wuRest(last))]) +
     '</div>';
   }
@@ -2437,7 +2437,7 @@
     var w = wuState(day, ex, work, key);
     if (!w || w.cur < 0) return '';
     var ws = w.sets, j = w.cur, last = j === ws.length - 1, nx = ws[j + 1];
-    var wl = function(x) { return x === 0 && barOf(ex.name) ? 'Bar' : toU(key, x) + ' ' + uName(key); };
+    var wl = function(x) { return x === 0 && barOf(ex.name) ? emptyName(ex.name) : toU(key, x) + ' ' + uName(key); };
     return '<button class="light" data-wu="' + key + '" data-j="' + j + '" data-rest="' + wuRest(last) + '"' +
       ' data-next="' + (nx ? 'W' + (j + 2) + ' · ' + wl(nx.weight) + ' × ' + nx.reps : 'Set 1 · ' + toU(key, work, true) + ' ' + uName(key)) + '">Done</button>';
   }
@@ -2877,8 +2877,9 @@
     if (!isFinite(v)) return NaN;
     return isLb(key) ? Math.round(v * LB * 10000) / 10000 : v;
   }
-  // 0 is the empty bar on a barbell exercise (logged as plates only), bodyweight otherwise
-  function zeroW(key) { var w = exWhere(key); return w && barOf(w.ex.name) ? 'Bar' : 'BW'; }
+  // 0 is the empty bar on a barbell exercise (logged as plates only), the empty machine on a machine with a
+  // starting resistance, bodyweight otherwise
+  function zeroW(key) { var w = exWhere(key); return w && barOf(w.ex.name) ? emptyName(w.ex.name) : 'BW'; }
   function wNum(key, w) { return w === 0 ? zeroW(key) : String(toU(key, w)); }
   function fmtWk(key, w) { return w === 0 ? zeroW(key) : toU(key, w) + ' ' + uName(key); }
   // a quantity in kg that isn't a weight to load (est. 1RM, volume), in the exercise's unit
@@ -3625,7 +3626,7 @@
   function numTxt(f, v, u) {
     v = String(v == null ? '' : v).trim();
     if (v === '') return '—';
-    if (f === 'w' && parseFloat(v) === 0) return u === 'bar' ? 'Bar' : u === 'assist' ? '0' : 'BW';
+    if (f === 'w' && parseFloat(v) === 0) return u === 'bar' ? 'Bar' : u === 'empty' ? 'Empty' : u === 'assist' ? '0' : 'BW';
     return v;
   }
   // swipe a number up or down to change it a step at a time; a tap types it (Gianluca, 11 Dec 2026)
@@ -4581,7 +4582,7 @@
     var today = todayStr();
     var n = ex.sets, lo = ex.repMin, hi = ex.repMax, step = weightStep(ex);
     var fill = function(r) { var a = []; for (var i = 0; i < n; i++) a.push(r); return a; };
-    var B = Bfmt || function(w) { return '<b>' + (w === 0 ? (bar ? 'the empty bar' : 'bodyweight') : toU(ex.id, round1(w), true) + ' ' + uName(ex.id)) + '</b>'; };
+    var B = Bfmt || function(w) { return '<b>' + (w === 0 ? (bar ? (eqOf(ex.name) === 'bb' ? 'the empty bar' : 'the empty machine') : 'bodyweight') : toU(ex.id, round1(w), true) + ' ' + uName(ex.id)) + '</b>'; };
     var aim = Math.max(lo, hi - 2);
     var dayGap = function(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); };
     if (!pool.length) {
@@ -4783,7 +4784,12 @@
   // Barbell lifts are logged as plates only (Gianluca, 19 Nov 2026): the weight typed is what's loaded,
   // and the bar (20 kg, 10 kg for the EZ bar) is added back wherever the maths needs the real load.
   // the Swiss bar (multi-grip, neutral handles) of his gym weighs 13 kg (12 Dec 2026)
-  function barOf(name) { return eqOf(name) === 'bb' ? (/swiss/i.test(name) ? 13 : /ez/i.test(name) ? 10 : 20) : 0; }
+  // plate-loaded machines that weigh something empty are logged as plates only too, and their starting
+  // resistance is added back like a bar: the chest-supported row machine starts at 12 lb, 5.4 kg (15 Dec 2026)
+  function machineOf(name) { return /^chest-supported row( \(machine\))?$/i.test(String(name).trim()) ? 12 * LB : 0; }
+  function barOf(name) { return eqOf(name) === 'bb' ? (/swiss/i.test(name) ? 13 : /ez/i.test(name) ? 10 : 20) : machineOf(name); }
+  // what 0 is called when barOf > 0: the empty bar, or the empty machine
+  function emptyName(name) { return eqOf(name) === 'bb' ? 'Bar' : 'Empty'; }
   // Assisted exercises are logged as kilos of assistance (Gianluca, 24 Nov 2026): less is harder.
   function isAssisted(name) { return /assist/i.test(name); }
   function bodyKg() {
@@ -5178,7 +5184,8 @@
       // strip to fix it (Undo on the last one). Every set keeps its inputs (w-…, r-…), hidden when not in focus,
       // so drafts, saving and fixing a logged set work as before.
       var setInputs = '<div class="sx">';
-      var wph = bar ? '0 = bar' : assisted ? '0 = none' : '0 = BW';
+      var zl = emptyName(ex.name), zu = bar ? zl.toLowerCase() : assisted ? 'assist' : '';
+      var wph = bar ? '0 = ' + zl.toLowerCase() : assisted ? '0 = none' : '0 = BW';
       var w1 = draft && draft.w[0] !== undefined ? fromU(key, draft.w[0]) : (plan.weight != null ? plan.weight : prevSess && prevSess.sets[0] ? prevSess.sets[0].weight : NaN);
       var wu = !nDone && warmupEligible(day, ex) ? wuState(day, ex, w1, key) : null;
       var cur = exComplete ? 0 : nDone + 1, view = viewSet[key];
@@ -5247,7 +5254,7 @@
         var wIn = '<input class="sx-in" type="number" inputmode="decimal" step="0.5" min="0" placeholder="' + wph + '" value="' + esc(pwD) + '" id="w-' + key + '-' + i + '" data-was="' + esc(pwD) + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + ' aria-label="Set ' + i + ' ' + uName(key) + '">';
         var autoAttr = !isDone && E ? ' data-e="' + E.toFixed(3) + '" data-bar="' + bar + '" data-w0="' + (planD != null ? planD : '') + '" data-r0="' + esc(plan.reps && plan.reps[i - 1] != null ? plan.reps[i - 1] : '') + '"' : '';
         var rIn = '<input class="sx-in" type="number" inputmode="numeric" step="1" min="0" placeholder="—" value="' + esc(pr) + '" id="r-' + key + '-' + i + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + autoAttr + ' aria-label="Set ' + i + ' reps">';
-        var wTxt = numTxt('w', pwD, bar ? 'bar' : assisted ? 'assist' : '');
+        var wTxt = numTxt('w', pwD, zu);
         if (isNext) { nextTxt = 'Set ' + i + ' of ' + ex.sets + ' · ' + (pwD === '' || pwD == null ? '' : esc(String(pwD)) + ' ' + uName(key)) + (pr ? ' × ' + esc(String(pr)) : ''); nextW = wTxt; nextR = pr; }
         // last time on the left; on the right the rest that follows, or the reps left on a set already done.
         // The set to do now asks how the one before went in their place, until it's answered.
@@ -5259,7 +5266,7 @@
             '<div class="sx-fh"><b>Set ' + i + '</b></div>' +
             // the numbers big: swipe one up or down to change it, tap it to type (11 Dec 2026)
             '<div class="sx-cols">' +
-              sxCell('<span class="sx-nv" data-st="' + ws + '"><b id="wv-' + key + '-' + i + '" data-u="' + (bar ? 'bar' : assisted ? 'assist' : '') + '">' + esc(wTxt) + '</b>' + wIn + '</span>' + unitBtn(key).replace('<button ', '<button' + (isFinite(parseFloat(wTxt)) ? '' : ' hidden') + ' '), 'Weight') +
+              sxCell('<span class="sx-nv" data-st="' + ws + '"><b id="wv-' + key + '-' + i + '" data-u="' + zu + '">' + esc(wTxt) + '</b>' + wIn + '</span>' + unitBtn(key).replace('<button ', '<button' + (isFinite(parseFloat(wTxt)) ? '' : ' hidden') + ' '), 'Weight') +
               sxCell('<span class="sx-nv" data-st="1"><b id="rv-' + key + '-' + i + '">' + esc(numTxt('r', pr)) + '</b>' + rIn + '</span>', 'Reps') +
             '</div>' + info +
             (prefs.numHint ? '' : '<p class="sx-tap">Swipe a number up or down, or tap it to type</p>') +
@@ -5273,12 +5280,12 @@
       if (restHere) {
         var wuNext = timer.key === key && timer.wu && timer.wu.next;
         if (wuNext) nextTxt = 'Warm-up ' + esc(timer.wu.next.replace(/^W(\d+) · /, '$1 · '));
-        else if (wu && wu.cur >= 0) { var wsx = wu.sets[wu.cur]; nextTxt = 'Warm-up ' + (wu.cur + 1) + ' · ' + (wsx.weight === 0 && bar ? 'Bar' : toU(key, wsx.weight) + ' ' + uName(key)) + ' × ' + wsx.reps; }
+        else if (wu && wu.cur >= 0) { var wsx = wu.sets[wu.cur]; nextTxt = 'Warm-up ' + (wu.cur + 1) + ' · ' + (wsx.weight === 0 && bar ? zl : toU(key, wsx.weight) + ' ' + uName(key)) + ' × ' + wsx.reps; }
         else if (!cur) { var nxE = day.exercises.find(function(x) { return !exDone(x); }); nextTxt = nxE ? esc(nxE.name) : 'Workout complete'; }
         var after = timer.key !== key ? 'new exercise' : timer.wu ? 'after a warm-up' : 'after set ' + nDone;
         // on the right what comes next: the next warm-up or set big, or the next exercise's name
         var nxCell;
-        if (wu && wu.cur >= 0) { var wsn = wu.sets[wu.cur]; nxCell = sxCell(wsn.weight === 0 && bar ? '<b>Bar</b>' : '<b>' + toU(key, wsn.weight) + '</b><u>' + uName(key) + '</u>', 'Next · warm-up × ' + wsn.reps); }
+        if (wu && wu.cur >= 0) { var wsn = wu.sets[wu.cur]; nxCell = sxCell(wsn.weight === 0 && bar ? '<b>' + zl + '</b>' : '<b>' + toU(key, wsn.weight) + '</b><u>' + uName(key) + '</u>', 'Next · warm-up × ' + wsn.reps); }
         else if (cur) nxCell = sxCell(isFinite(parseFloat(nextW)) ? '<b>' + esc(nextW) + '</b><u>' + uName(key) + '</u>' : '<b>' + esc(nextW || '—') + '</b>', 'Next · set ' + cur + (nextR ? ' × ' + esc(String(nextR)) : ''));
         else nxCell = '<div><div class="sx-val sx-vname">' + nextTxt + '</div><span class="sx-k">Next</span></div>';
         var peek = cur && !(wu && wu.cur >= 0) && timer.key === key ? '<button class="lnk" data-rest-peek="' + key + '">Change next set</button>' : '';
