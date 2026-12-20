@@ -4553,10 +4553,16 @@
     s.sets.forEach(function(x) { var w = realW(x.weight, bar); if (w > 0 && x.reps > 0) b = Math.max(b, w * (1 + (x.reps + (x.rir != null ? Math.min(3, x.rir) : 0)) / 30)); });
     return b;
   }
-  // Double progression on the last session in this rep range, wherever it was done: every working
-  // set at the top of the range → more weight; the first set (or two sets) under the bottom → less,
-  // unless the sessions before show it was an off day; no progress over three to four sessions →
-  // a step down to build back up; otherwise the same weight with one more rep per set.
+  // The coach (rewritten 20 Dec 2026, Gianluca: "more accurate and useful"). It reads the last session in this rep
+  // range, wherever it was done, set by set with the reps that were left (3+ counts as 3, a set not answered counts
+  // as on target), so what a set could have done is reps + reps left:
+  // - up when every set could have reached the top of the range with the target reps left, to the next weight that
+  //   exists (one more when there was plenty to spare), with the reps each set should manage there;
+  // - the same weight otherwise: one rep more per set, or as many as were left over beyond the target;
+  // - down only when set 1 (or two sets) fell below the range, unless the sessions before show an off day;
+  // - stuck only when three sessions at the same weight, all close to the limit, did no better: during a cut that is
+  //   keeping strength, so the weight stays; otherwise one step down to build back up;
+  // - a break is time away from that muscle, not from this exercise (a swapped lift keeps its strength).
   // Assisted exercises run on "load" = bodyweight minus the assistance, so the usual rules apply
   // (more load = less help) and the answer is turned back into kilos of assistance.
   // an exercise in lb: the coach's weight is one that exists, a 5 lb step (12 Dec 2026)
@@ -4575,134 +4581,208 @@
     });
     var res = coachCore(ex, pool, 0, function(w) { var a = round1(adj.k - w); return '<b>' + (a <= 0 ? 'no assistance' : toU(ex.id, a, true) + ' ' + uName(ex.id) + ' of assistance') + '</b>'; });
     if (res.weight != null) res.weight = Math.max(0, round1(adj.k - res.weight));
-    res.msg = res.msg.replace(/go up to/g, '\u0001').replace(/drop to/g, 'go up to').replace(/\u0001/g, 'go down to');
+    res.msg = res.msg.replace(/Up to/g, '\u0001').replace(/Down to/g, 'Up to').replace(/\u0001/g, 'Down to');
     return res;
   }
+  // the weights a dumbbell can go to: 1 kg apart up to 10 kg, then 2 kg, plus every weight already logged on a
+  // dumbbell exercise (the gym has 13 kg, for one) (20 Dec 2026)
+  var dbMemo = null;
+  function dbLadder() {
+    var n = 0, k;
+    for (k in entries) n += (entries[k] || []).length;
+    if (dbMemo && dbMemo.n === n) return dbMemo.w;
+    var w = {}, i;
+    for (i = 1; i <= 10; i++) w[i] = 1;
+    for (i = 12; i <= 60; i += 2) w[i] = 1;
+    allExercises().forEach(function(e) {
+      if (eqOf(e.name) !== 'db' || isLb(e.id)) return;
+      (entries[e.id] || []).forEach(function(x) { x.sets.forEach(function(z) { if (z.weight > 0 && z.weight <= 80) w[round1(z.weight)] = 1; }); });
+    });
+    dbMemo = { n: n, w: Object.keys(w).map(Number).sort(function(x, y) { return x - y; }) };
+    return dbMemo.w;
+  }
+  // the next weight that exists, up (dir 1) or down (dir -1)
+  function wStep(ex, w, dir) {
+    if (eqOf(ex.name) === 'db' && !isLb(ex.id)) {
+      var L = dbLadder(), i;
+      if (dir > 0) { for (i = 0; i < L.length; i++) if (L[i] > w + 0.01) return L[i]; return round1(w + 2); }
+      for (i = L.length - 1; i >= 0; i--) if (L[i] < w - 0.01) return L[i];
+      return 0;
+    }
+    return round1(Math.max(0, w + dir * weightStep(ex)));
+  }
+  // the nearest weight that exists
+  function snapW(ex, w) {
+    w = Math.max(0, w);
+    if (eqOf(ex.name) === 'db' && !isLb(ex.id)) return dbLadder().reduce(function(b, x) { return Math.abs(x - w) < Math.abs(b - w) ? x : b; }, 1);
+    var st = weightStep(ex);
+    return round1(Math.round(w / st) * st);
+  }
+  // the last day before d the same muscle was trained, by any exercise
+  function lastTrainedBefore(ex, d) {
+    var best = '';
+    allExercises().forEach(function(e) {
+      if (ex.muscle && e.muscle !== ex.muscle) return;
+      (entries[e.id] || []).forEach(function(x) { if (x.date < d && x.date > best && x.sets && x.sets.some(function(z) { return z.reps > 0; })) best = x.date; });
+    });
+    return best;
+  }
+  function inCut(d) { var p = goal && goal.start ? phaseOn(d) : null; return !!(p && p.kind === 'cut'); }
   function coachCore(ex, pool, bar, Bfmt) {
     var today = todayStr();
-    var n = ex.sets, lo = ex.repMin, hi = ex.repMax, step = weightStep(ex);
+    var n = ex.sets, lo = ex.repMin, hi = ex.repMax, aimL = aimLo(ex);
     var fill = function(r) { var a = []; for (var i = 0; i < n; i++) a.push(r); return a; };
     var B = Bfmt || function(w) { return '<b>' + (w === 0 ? (bar ? (eqOf(ex.name) === 'bb' ? 'the empty bar' : 'the empty machine') : 'bodyweight') : toU(ex.id, round1(w), true) + ' ' + uName(ex.id)) + '</b>'; };
     var aim = Math.max(lo, hi - 2);
-    var dayGap = function(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); };
     if (!pool.length) {
-      return { act: 'new', weight: null, reps: fill(aim), msg: 'First time: pick a weight you can do for about <b>' + aim + '</b> clean reps.' };
+      return { act: 'new', weight: null, reps: fill(aim), msg: 'First time: pick a weight for about <b>' + aim + '</b> reps with ' + rirAim(ex) + ' left.' };
     }
     var latest = pool[pool.length - 1];
-    var gap = dayGap(latest.date, today);
+    var gap = dayDiff(lastTrainedBefore(ex, today) || latest.date, today);
     // strength trend in any rep range, leaving out the lighter deload weeks
     var trend = pool.filter(function(s) { return sessE(s, bar) > 0 && !deloadRange(s.date); });
     var near = pool.filter(function(s) { return Math.abs((s.lo + s.hi) / 2 - (lo + hi) / 2) <= 2; });
     if (!near.length) {
       // only done in another rep range so far: carry the strength over through the estimated 1RM
       var E = sessE(latest, bar);
-      if (!E) return { act: 'new', weight: null, reps: fill(aim), msg: 'First time for ' + lo + '–' + hi + ' reps: pick a weight you can do for about <b>' + aim + '</b> clean reps.' };
-      var cw = round1(Math.max(bar ? 0 : step, Math.round((E / (1 + (aim + 1) / 30) - bar) / step) * step));
-      return { act: 'carry', weight: cw, reps: fill(aim),
-        msg: 'Last done for ' + latest.lo + '–' + latest.hi + ' reps. For ' + lo + '–' + hi + ' here, start at ' + B(cw) + ' for about <b>' + aim + '</b> reps.' };
+      if (!E) return { act: 'new', weight: null, reps: fill(aim), msg: 'First time for ' + lo + '–' + hi + ' reps: pick a weight for about <b>' + aim + '</b> reps with ' + rirAim(ex) + ' left.' };
+      var cw = snapW(ex, E / (1 + (aim + aimL + 0.5) / 30) - bar);
+      return { act: 'carry', weight: cw, reps: fill(aim), msg: 'Start at ' + B(cw) + ', about <b>' + aim + '</b> reps: worked out from your ' + latest.lo + '–' + latest.hi + ' sets.' };
     }
-    var L = near[near.length - 1];
-    return coachRules(ex, L, near, trend, gap, fill, B, step, bar);
+    return coachRules(ex, near[near.length - 1], near, trend, gap, fill, B, bar);
   }
-  function coachRules(ex, L, near, trend, gap, fill, B, step, bar) {
-    var n = ex.sets, lo = ex.repMin, hi = ex.repMax;
+  function coachRules(ex, L, near, trend, gap, fill, B, bar) {
+    var n = ex.sets, lo = ex.repMin, hi = ex.repMax, aimL = aimLo(ex), aimTxt = rirAim(ex), today = todayStr();
     var topW = Math.max.apply(null, L.sets.map(function(s) { return s.weight || 0; }));
     var work = L.sets.filter(function(s) { return (s.weight || 0) === topW; });
     var reps = work.map(function(s) { return s.reps || 0; });
-    var rirs = work.map(function(s) { return s.rir; }).filter(function(v) { return v != null; });
-    var rirAvg = rirs.length && rirs.length >= Math.ceil(work.length / 2) ? avg(rirs) : null;
-    var down = function(w) { return Math.max(step, round1(w - step)); };
-    var holdReps = [];
-    for (var i = 0; i < n; i++) holdReps.push(Math.min(hi, Math.max(lo, (reps[i] != null ? reps[i] : reps[reps.length - 1]) + 1)));
-    var avgReps = function(s) {
-      var t = Math.max.apply(null, s.sets.map(function(x) { return x.weight || 0; }));
-      var r = s.sets.filter(function(x) { return (x.weight || 0) === t; }).map(function(x) { return x.reps || 0; });
-      return { w: t, r: r.length ? avg(r) : 0 };
+    var leftOf = function(s) { return s.rir != null ? Math.min(3, s.rir) : aimL; };
+    var left = work.map(leftOf);
+    var cap = reps.map(function(r, i) { return r + left[i]; });
+    var pick = function(a, i) { return a[Math.min(i, a.length - 1)]; };
+    var clampR = function(r) { return Math.min(hi, Math.max(lo, Math.round(r))); };
+    var ramp = L.sets.length > work.length;   // lighter sets first, then the top weight: judge on the top set
+    var spare = left.some(function(k) { return k > aimL + 1; });
+    var leftTxt = function(k) { return k >= 3 ? '3+' : String(k); };
+    // reps set i should manage at weight w with the target reps left: from what it could do last time (Epley), or
+    // from the last time at that weight if that says more; on a plate-loaded machine (its own weight unknown) a step
+    // costs at most 2 reps
+    var expRaw = function(i, w, steps) {
+      var c = pick(cap, ramp ? 0 : i), e = 30 * ((topW + bar) * (1 + c / 30) / (w + bar) - 1) - (aimL + 0.5);
+      for (var q = near.length - 1; q >= 0; q--) {
+        var s = near[q];
+        if (s === L) continue;
+        if (dayDiff(s.date, today) > 42) break;
+        var ws = s.sets.filter(function(x) { return (x.weight || 0) === w && x.reps > 0; });
+        if (ws.length) { var z = pick(ws, i); e = Math.max(e, z.reps + leftOf(z) - aimL - 0.5); break; }
+      }
+      if (eqOf(ex.name) === 'mc' && !bar && steps) e = Math.max(e, c - aimL - 0.5 - 2 * steps);
+      return e;
     };
+    var hold = [];
+    // the same weight: one rep more per set, or what was left over beyond the target; after a ramp, the sets at the top
+    // weight as they went (doing them all there is the step forward)
+    for (var i = 0; i < n; i++) hold.push(clampR(pick(reps, i) + Math.max(ramp ? 0 : 1, pick(left, i) - aimL)));
 
     if (!reps.some(function(r) { return r > 0; })) {
-      return { act: 'hold', weight: topW, reps: fill(lo), msg: 'No reps were logged last time — log them and the app can tell you when to go up.' };
+      return { act: 'hold', weight: topW, reps: fill(lo), msg: 'No reps were logged last time: log them and the coach can move you on.' };
     }
     if (deloadOn() && topW > 0) {
-      var dw = round1(Math.max(step, Math.round(topW * 0.85 / step) * step));
-      return { act: 'deload', weight: dw, reps: fill(Math.min(hi, Math.max(lo, reps[0]))), msg: 'Deload week: ' + B(dw) + ' and stop with 3+ reps left. Recover now, push again next week.' };
+      var dw = snapW(ex, (topW + bar) * 0.85 - bar);
+      if (dw >= topW) dw = wStep(ex, topW, -1);
+      return { act: 'deload', weight: dw, reps: fill(clampR(reps[0])), msg: 'Deload week: ' + B(dw) + ', stop with 3+ reps left.' };
     }
     if (gap >= 21 && topW > 0) {
-      // a few weeks off barely costs strength: ease in with fewer reps at the same weight; after six
-      // weeks or more, about 10% less load (never more than that, so light dumbbells don't halve)
+      // weeks away from this muscle: a few barely cost strength, so fewer reps at the same weight; after six or more,
+      // about 10% less load (never more, so light dumbbells don't halve)
       if (gap < 42) {
-        var easeReps = [];
-        for (var q0 = 0; q0 < n; q0++) easeReps.push(Math.min(hi, Math.max(lo, (reps[q0] != null ? reps[q0] : reps[reps.length - 1]) - 2)));
-        return { act: 'hold', weight: topW, reps: easeReps, msg: 'Back after ' + gap + ' days — stay at ' + B(topW) + ' and stop about 2 reps short of last time: <b>' + easeReps.join(' · ') + '</b>.' };
+        var ease = [];
+        for (var q0 = 0; q0 < n; q0++) ease.push(clampR(pick(reps, q0) - 2));
+        return { act: 'hold', weight: topW, reps: ease, msg: 'Back after ' + gap + ' days: stay at ' + B(topW) + ' and stop 2 reps earlier than last time: <b>' + ease.join(' · ') + '</b>.' };
       }
-      var backW = round1(Math.max(bar ? 0 : Math.min(step, topW), Math.round(((topW + bar) * 0.9 - bar) / step) * step));
-      if (backW > topW) backW = topW;
-      return { act: 'back', weight: backW, reps: fill(Math.min(hi, Math.max(lo, reps[0]))), msg: 'Back after ' + gap + ' days — ease in at ' + B(backW) + ', then build up again.' };
+      var backW = Math.min(topW, snapW(ex, (topW + bar) * 0.9 - bar));
+      return { act: 'back', weight: backW, reps: fill(clampR(reps[0])), msg: 'Back after ' + gap + ' days: ease in at ' + B(backW) + ', then build up again.' };
     }
-    if (L.sets.length > work.length) {
-      return { act: 'hold', weight: topW, reps: fill(reps[0] || lo), msg: 'Last time only ' + work.length + ' of ' + L.sets.length + ' sets were at ' + B(topW) + ' — do all ' + n + ' there; warm-up sets aren\'t logged.' };
+    // not done for six weeks or more, though the muscle was trained: the old numbers are only a starting point
+    var exGap = dayDiff(L.date, today);
+    if (exGap >= 42 && topW > 0) {
+      return { act: 'hold', weight: topW, reps: fill(clampR(reps[0])), msg: 'Last done ' + exGap + ' days ago: start at ' + B(topW) + ', about <b>' + clampR(reps[0]) + '</b> reps, and see how it feels.' };
     }
-    if (reps.length >= n && reps.every(function(r) { return r >= hi; })) {
-      if (topW === 0 && !bar) return { act: 'up', weight: 0, reps: fill(hi), msg: 'Top of the range on every set — add a little weight or slow the reps down.' };
-      var jump = reps.every(function(r) { return r >= hi + 3; }) || (rirAvg != null && rirAvg >= 2.5) ? 2 : 1;
-      var upW = round1(topW + step * jump);
-      // reps expected at the new weight, set by set (Epley), kept inside the range
-      var expect = [];
-      for (var u = 0; u < n; u++) {
-        var ru = reps[u] != null ? reps[u] : reps[reps.length - 1];
-        var eu = (topW + bar) * (1 + (ru + (work[u] && work[u].rir != null ? Math.min(3, work[u].rir) : 0)) / 30);
-        expect.push(Math.min(hi, Math.max(lo, Math.round(30 * (eu / (upW + bar) - 1)))));
+    var allTop = (ramp || work.length >= n) && cap.every(function(c) { return c >= hi + aimL; });
+    if (allTop && topW === 0 && !bar) {
+      return { act: 'up', weight: 0, reps: fill(hi), msg: 'Top of the range on every set: hold a light dumbbell, or lower in 3 seconds.' };
+    }
+    if (allTop) {
+      var w1 = wStep(ex, topW, 1), best = w1, wj = w1, steps = 1;
+      // a lot to spare: up to two more steps, while set 1 still lands in the upper half of the range and the last set
+      // stays in it (at most +15%)
+      for (var j = 0; j < 2; j++) {
+        wj = wStep(ex, wj, 1);
+        if (wj + bar > (topW + bar) * 1.15 || expRaw(0, wj, steps + 1) < (lo + hi) / 2 || expRaw(n - 1, wj, steps + 1) < lo + 0.5) break;
+        best = wj; steps++;
       }
-      return { act: 'up', weight: upW, reps: expect, msg: 'Every set hit ' + hi + ' reps last time' + (rirAvg != null && rirAvg >= 2.5 ? ' with ~' + Math.round(rirAvg) + ' left in the tank' : jump > 1 ? '+3' : '') + ' — go up to ' + B(upW) + '. Expect about <b>' + expect[0] + '</b> reps; do every clean rep up to <b>' + hi + '</b>.' };
+      if (expRaw(0, w1, 1) < lo - 3) {
+        // the next weight is too big a jump (a light dumbbell, a cable stack): make the same weight harder instead
+        return { act: 'hold', weight: topW, reps: fill(hi), msg: 'Stay at ' + B(topW) + ': the next weight is a big jump. Do <b>' + hi + '</b> on every set lowering in 3 seconds, then go up.' };
+      }
+      var exp = [];
+      for (var u = 0; u < n; u++) exp.push(clampR(expRaw(u, best, steps)));
+      var why = ramp ? 'your top set had ' + leftTxt(pick(left, 0)) + ' left' : reps.every(function(r) { return r >= hi; }) ? 'every set hit ' + hi : 'every set could have reached ' + hi;
+      return { act: 'up', weight: best, reps: exp, msg: 'Up to ' + B(best) + (ramp ? ' on all ' + n + ' sets' : '') + ': ' + why + '. Aim for <b>' + exp.join(' · ') + '</b>.' };
     }
     var under = reps.filter(function(r) { return r < lo; }).length;
     if (reps[0] < lo || under >= 2) {
-      var fell = (reps[0] < lo ? 'Set 1' : 'Two sets') + ' fell below ' + lo + ' reps';
-      if (topW === 0) return { act: 'down', weight: 0, reps: fill(lo), msg: fell + ' — use assistance or an easier variation.' };
+      var fell = (reps[0] < lo ? 'set 1' : 'two sets') + ' fell below ' + lo + ' reps';
+      if (topW === 0 && !bar) return { act: 'down', weight: 0, reps: fill(lo), msg: 'Too hard for now: ' + fell + '. Use assistance or an easier variation.' };
       // much weaker than the sessions just before: an off day, not a weight that is too heavy
-      var prior = trend.filter(function(s) { return s.date < L.date; }).slice(-3).map(function(s) { return sessE(s, bar); }).sort(function(a, b) { return a - b; });
+      var prior = trend.filter(function(s) { return s.date < L.date; }).slice(-3).map(function(s) { return sessE(s, bar); }).sort(function(x, y) { return x - y; });
       var eL = sessE(L, bar);
       if (eL && prior.length >= 2 && eL < 0.95 * prior[Math.floor(prior.length / 2)]) {
-        return { act: 'hold', weight: topW, reps: fill(lo),
-          msg: fell + ' last time, but the sessions before were stronger — likely an off day. Stay at ' + B(topW) + ' and aim for <b>' + lo + '</b>+.' };
+        return { act: 'hold', weight: topW, reps: fill(lo), msg: 'Stay at ' + B(topW) + ': ' + fell + ' last time, but the sessions before were stronger, so likely an off day. Aim for <b>' + lo + '</b>+.' };
       }
-      return { act: 'down', weight: down(topW), reps: fill(lo), msg: fell + ' last time — drop to ' + B(down(topW)) + '.' };
+      var dn = wStep(ex, topW, -1), dexp = [];
+      for (var v = 0; v < n; v++) dexp.push(clampR(expRaw(v, dn, 0)));
+      return { act: 'down', weight: dn, reps: dexp, msg: 'Down to ' + B(dn) + ': ' + fell + ' last time. Aim for <b>' + dexp.join(' · ') + '</b>.' };
     }
-    if (rirAvg != null && rirAvg >= 3) {
-      var pushReps = [];
-      for (var q = 0; q < n; q++) pushReps.push(Math.min(hi, Math.max(lo, (reps[q] != null ? reps[q] : reps[reps.length - 1]) + 2)));
-      return { act: 'hold', weight: topW, reps: pushReps, msg: 'You had 3+ reps left last time — push closer to the limit at ' + B(topW) + ': <b>' + pushReps.join(' · ') + '</b> reps.' };
+    // stuck: three sessions in this range at this weight, all close to the limit, and no more reps (+ reps left)
+    var capSum = function(s) {
+      var t = Math.max.apply(null, s.sets.map(function(x) { return x.weight || 0; }));
+      return s.sets.filter(function(x) { return (x.weight || 0) === t; }).reduce(function(a, x) { return a + (x.reps || 0) + leftOf(x); }, 0);
+    };
+    var hard = function(s) {
+      var ws = s.sets.filter(function(x) { return (x.weight || 0) === topW; });
+      return ws.length && ws.reduce(function(a, x) { return a + leftOf(x); }, 0) / ws.length <= aimL + 1;
+    };
+    var last3 = near.slice(-3);
+    var stuck = topW > 0 && last3.length === 3 && last3.every(function(s) { return Math.max.apply(null, s.sets.map(function(x) { return x.weight || 0; })) === topW && hard(s); }) &&
+      capSum(last3[2]) <= capSum(last3[0]);
+    if (stuck && inCut(today)) {
+      return { act: 'hold', weight: topW, reps: hold, msg: 'Stay at ' + B(topW) + ': holding your weights in a deficit is a win. Aim for <b>' + hold.join(' · ') + '</b>, ' + aimTxt + ' left.' };
     }
-    // plateau: three sessions in this range at the same weight without more reps, or strength
-    // (est. 1RM, any range) no higher over the last four sessions spread across 2+ weeks
-    var last3 = near.slice(-3).map(avgReps);
-    var flat3 = last3.length === 3 && topW > 0 && last3.every(function(x) { return x.w === topW; }) && last3[2].r <= last3[0].r + 0.01;
-    var t4 = trend.slice(-4);
-    var topOf = function(s) { return Math.max.apply(null, s.sets.map(function(x) { return x.weight || 0; })); };
-    // already stepped down from a heavier weight: that is the rebuild, not a plateau
-    var flat4 = !flat3 && topW > 0 && t4.length === 4 && t4[3].date >= L.date &&
-      topW >= Math.max(topOf(t4[0]), topOf(t4[1]), topOf(t4[2])) &&
-      t4.filter(function(s) { return near.indexOf(s) >= 0; }).length >= 2 &&
-      Math.round((new Date(t4[3].date) - new Date(t4[0].date)) / 86400000) >= 14 &&
-      Math.max(sessE(t4[1], bar), sessE(t4[2], bar), sessE(t4[3], bar)) <= sessE(t4[0], bar) * 1.01;
-    if (flat3 || flat4) {
-      var stuck = flat3 ? 'No progress in 3 sessions at ' + B(topW) : 'No stronger in your last 4 sessions';
-      if (rirAvg != null && rirAvg >= 2) {
-        return { act: 'hold', stall: true, weight: topW, reps: holdReps, msg: stuck + ', but with reps in reserve — take every set to 0–1 left before dropping the weight.' };
+    if (stuck) {
+      var sd = wStep(ex, topW, -1);
+      if ((topW - sd) / (topW + bar) > 0.15) {
+        return { act: 'hold', stall: true, weight: topW, reps: fill(hi), msg: 'No progress in 3 sessions at ' + B(topW) + ': stay there and lower in 3 seconds. Aim for <b>' + hi + '</b> on every set.' };
       }
-      return { act: 'down', stall: true, weight: down(topW), reps: fill(hi), msg: stuck + ' — drop to ' + B(down(topW)) + ', work up to ' + hi + ' reps on every set, then go back up.' };
+      return { act: 'down', stall: true, weight: sd, reps: fill(hi), msg: 'Down to ' + B(sd) + ': no progress in 3 sessions at ' + B(topW) + '. Work up to <b>' + hi + '</b> on every set, then go back up.' };
     }
-    if (under === 1) {
-      return { act: 'hold', weight: topW, reps: holdReps, msg: 'Last set dipped under ' + lo + ' — normal fatigue. Stay at ' + B(topW) + '.' };
+    if (ramp) {
+      return { act: 'hold', weight: topW, reps: hold, msg: 'All ' + n + ' sets at ' + B(topW) + ' (warm-ups aren\'t logged): aim for <b>' + hold.join(' · ') + '</b>, ' + aimTxt + ' left.' };
     }
-    return { act: 'hold', weight: topW, reps: holdReps, msg: 'Stay at ' + B(topW) + ' and beat last time: <b>' + holdReps.join(' · ') + '</b> reps.' + (gap >= 10 ? ' (' + gap + ' days since the last one.)' : '') };
+    if (spare) {
+      return { act: 'hold', weight: topW, reps: hold, msg: 'Stay at ' + B(topW) + ': you had reps to spare, so aim for <b>' + hold.join(' · ') + '</b> with ' + aimTxt + ' left.' };
+    }
+    return { act: 'hold', weight: topW, reps: hold, msg: 'Stay at ' + B(topW) + ' and beat last time: <b>' + hold.join(' · ') + '</b> reps, ' + aimTxt + ' left.' };
   }
   // Weight to aim for today, from the coach.
   function targetWeight(m) {
     return m.coach ? m.coach.weight : null;
   }
-  // how close to failure to train: heavy compounds leave a rep or two, isolation goes to the limit
-  function rirAim(ex) { return eqOf(ex.name) === 'bb' || ex.restSec >= 150 ? '1–2' : '0–1'; }
+  // how close to failure to train: heavy compounds leave a rep or two, isolation goes to the limit, whatever the
+  // equipment (an EZ-bar curl or a Swiss-bar extension too) (20 Dec 2026)
+  function isIsolation(name) { return /curl|extension|raise|fly|pec deck|pushdown|crunch|calf|side bend|woodchop|pallof|kickback|shrug|skull crusher|face pull/i.test(name); }
+  function rirAim(ex) { return isIsolation(ex.name) ? '0–1' : eqOf(ex.name) === 'bb' || ex.restSec >= 150 ? '1–2' : '0–1'; }
+  function aimLo(ex) { return rirAim(ex) === '1–2' ? 1 : 0; }
   function deloadOn() { return !!deloadRange(todayStr()); }
   // Planned deloads: the two diet-break weeks of the goal plan, 8–14 Feb and 12–18 Apr (Gianluca,
   // 3 Dec 2026). A deload started by hand (prefs.deload) wins; a planned one can be skipped.
@@ -4913,8 +4993,9 @@
     if (goalDeloads().some(function(r) { return addDays(r.to, 28) > t && addDays(r.from, -28) < t; })) return '';
     var mv = movements(), stalled = [];
     routine.forEach(function(d) {
-      d.exercises.forEach(function(e) {
-        var c = coach(e);
+      d.exercises.forEach(function(e0) {
+        // the variant in play, not the plan's first choice (20 Dec 2026)
+        var e = effEx(e0, todayStr()), c = coach(e);
         if (c.stall && stalled.indexOf(e.name) < 0) stalled.push(e.name);
       });
     });
@@ -6292,8 +6373,8 @@
       if (r.proteinDays) li.push('<b>Protein</b> — average ' + r.proteinAvg + ' g on ' + r.proteinDays + (r.proteinDays === 1 ? ' day' : ' days') + ' logged, goal reached on ' + r.proteinOnGoal);
     }
     var mv = movements(), ups = [], downs = [];
-    routine.forEach(function(d) { d.exercises.forEach(function(e) {
-      var c = coach(e);
+    routine.forEach(function(d) { d.exercises.forEach(function(e0) {
+      var e = effEx(e0, todayStr()), c = coach(e);
       if (c.act === 'up' && c.weight) ups.push(esc(e.name) + ' ' + toU(e.id, c.weight, true) + ' ' + uName(e.id));
       else if (c.act === 'down' && c.weight) downs.push(esc(e.name) + ' ' + toU(e.id, c.weight, true) + ' ' + uName(e.id));
     }); });
