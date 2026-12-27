@@ -4774,6 +4774,50 @@
     }
     return { act: 'hold', weight: topW, reps: hold, msg: 'Stay at ' + B(topW) + ' and beat last time: <b>' + hold.join(' · ') + '</b> reps, ' + aimTxt + ' left.' };
   }
+  // How many reps a set loses to the one before at the same weight on this exercise: from its recent sessions, where
+  // both sets' reps left were answered (a 3+ hides the real number, so those are left out); 1 until there are enough
+  function fatigueOf(ex) {
+    var d = [];
+    mvHist(ex).slice(-6).forEach(function(h) {
+      for (var i = 1; i < h.sets.length; i++) {
+        var a = h.sets[i - 1], b = h.sets[i];
+        if (a.rir == null || b.rir == null || a.rir >= 3 || b.rir >= 3 || !(a.reps > 0) || !(b.reps > 0) || (a.weight || 0) !== (b.weight || 0)) continue;
+        d.push((a.reps + a.rir) - (b.reps + b.rir));
+      }
+    });
+    return d.length < 2 ? 1 : Math.max(0, Math.min(3, avg(d)));
+  }
+  // The next set follows the reps-left answer on the one just done (Gianluca, 27 Dec 2026). What that set could have
+  // done (reps + reps left, 3+ as 3), less what a set usually loses to the one before, is what the next can do; it
+  // aims to leave as many reps as this one did, kept inside the target. It moves only when the set went differently
+  // from the plan: easier (more left than the target, or more reps than planned) or harder (less left, or fewer
+  // reps). Much easier (3+ left, or past the top of the range): one weight step up, if the reps there stay in the
+  // range; otherwise the reps. planR: the reps the next set had before.
+  function liveNext(ex, ts, plan, planR) {
+    if (prefs.rir === false || !ts || !ts.sets.length || ts.sets.length >= ex.sets) return null;
+    var k = ts.sets.length, s = ts.sets[k - 1];
+    if (s.rir == null || !(s.reps > 0)) return null;
+    var lo = ex.repMin, hi = ex.repMax, aimL = aimLo(ex), aimH = aimL + 1, r = Math.min(3, s.rir), w = s.weight || 0;
+    var bar = barOf(ex.name), loaded = !isAssisted(ex.name) && (w > 0 || bar > 0);
+    var planK = plan && plan.weight != null && Math.abs(plan.weight - w) < 0.01 && plan.reps && plan.reps[k - 1] != null ? plan.reps[k - 1] : null;
+    var easier = r > aimH || (planK != null && s.reps > planK && r >= aimL);
+    var harder = r < aimL || (planK != null && s.reps < planK && r <= aimH);
+    if (easier === harder) return null;
+    var cap = s.reps + r - fatigueOf(ex), keep = Math.max(aimL, Math.min(aimH, r));
+    var tgt = function(c, k) { return Math.max(1, Math.min(hi, Math.round(c - k))); };
+    var E = loaded ? (w + bar) * (1 + cap / 30) : null;
+    var why = r > aimH || r < aimL ? (r >= 3 ? '3+' : String(r)) + ' left on set ' + k : s.reps + ' reps on set ' + k + ', plan ' + planK;
+    if (easier && loaded && (r >= 3 || cap - keep >= hi + 1)) {
+      var w2 = wStep(ex, w, 1), c2 = 30 * (E / (w2 + bar) - 1);
+      // a plate-loaded machine (its own weight unknown) loses at most 2 reps a step
+      if (eqOf(ex.name) === 'mc' && !bar) c2 = Math.max(c2, cap - 2);
+      if (w2 > w && tgt(c2, aimH) >= lo) return { w: w2, r: tgt(c2, aimH), E: E, why: why };
+    }
+    var same = tgt(cap, keep), pr0 = isFinite(planR) ? planR : null;
+    if (pr0 != null) same = easier ? Math.max(same, pr0) : Math.min(same, pr0);
+    if (pr0 != null && same === pr0) return null;
+    return { w: w, r: same, E: E, why: why };
+  }
   // Weight to aim for today, from the coach.
   function targetWeight(m) {
     return m.coach ? m.coach.weight : null;
@@ -5295,7 +5339,7 @@
           [0, 1, 2, 3].map(function(v) { return '<button data-rir="' + key + '" data-i="' + nDone + '" data-v="' + v + '">' + (v === 3 ? '3+' : v) + '</button>'; }).join('') + '</div>';
       }
       setInputs += '<div class="sx-wu" id="wu-' + key + '">' + (wu && wu.cur >= 0 && !view && !restHere ? wuStepHtml(day, ex, w1, key) : '') + '</div>';
-      var nextTxt = '', nextW = '', nextR = '';
+      var nextTxt = '', nextW = '', nextR = '', liveWhy = '';
       var sumRows = '';
       for (var i = 1; i <= ex.sets; i++) {
         var isDone = i <= nDone;
@@ -5321,6 +5365,13 @@
           var rt = repTarget(E, parseFloat(pw) + bar, ex);
           if (rt != null) pr = rt;
         }
+        var w0D = planD, r0 = plan.reps && plan.reps[i - 1] != null ? plan.reps[i - 1] : '';
+        var lv = isNext && !isDone && !(draft && draft.w[i - 1] !== undefined) ? liveNext(ex, todaySess, plan, parseFloat(pr)) : null;
+        if (lv) {
+          pw = lv.w; pwD = toU(key, pw, true); pr = lv.r; liveWhy = lv.why;
+          if (lv.E) E = lv.E;
+          w0D = pwD; r0 = lv.r;
+        }
         var ps = prevSess && prevSess.sets[i - 1];
         var ws = isLb(key) ? 5 : weightStep(ex);
         var extra = '';
@@ -5333,7 +5384,7 @@
           }
         } else if (E && !isDone) extra = '<span class="tgt" data-e="' + E.toFixed(2) + '" data-bar="' + bar + '">' + fmtTarget(predReps(E, (parseFloat(pw) || 0) + bar)) + '</span>';
         var wIn = '<input class="sx-in" type="number" inputmode="decimal" step="0.5" min="0" placeholder="' + wph + '" value="' + esc(pwD) + '" id="w-' + key + '-' + i + '" data-was="' + esc(pwD) + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + ' aria-label="Set ' + i + ' ' + uName(key) + '">';
-        var autoAttr = !isDone && E ? ' data-e="' + E.toFixed(3) + '" data-bar="' + bar + '" data-w0="' + (planD != null ? planD : '') + '" data-r0="' + esc(plan.reps && plan.reps[i - 1] != null ? plan.reps[i - 1] : '') + '"' : '';
+        var autoAttr = !isDone && E ? ' data-e="' + E.toFixed(3) + '" data-bar="' + bar + '" data-w0="' + (w0D != null ? w0D : '') + '" data-r0="' + esc(r0) + '"' : '';
         var rIn = '<input class="sx-in" type="number" inputmode="numeric" step="1" min="0" placeholder="—" value="' + esc(pr) + '" id="r-' + key + '-' + i + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + autoAttr + ' aria-label="Set ' + i + ' reps">';
         var wTxt = numTxt('w', pwD, zu);
         if (isNext) { nextTxt = 'Set ' + i + ' of ' + ex.sets + ' · ' + (pwD === '' || pwD == null ? '' : esc(String(pwD)) + ' ' + uName(key)) + (pr ? ' × ' + esc(String(pr)) : ''); nextW = wTxt; nextR = pr; }
@@ -5341,7 +5392,7 @@
         // The set to do now asks how the one before went in their place, until it's answered.
         var lastL = ['Last time' + (prevDay && prevDay !== day.label ? ' · ' + esc(prevDay) : ''), ps ? esc(wNum(key, ps.weight) + (ps.weight ? ' ' + uName(key) : '') + (ps.reps ? ' × ' + ps.reps : '')) : 'First time'];
         var info = isNext && rirHtml && !restHere ? sxInfo(rirHtml)
-          : sxInfo(lastL, isDone ? ['Reps left', src && src.rir != null ? (src.rir >= 3 ? '3+' : String(src.rir)) : '—'] : ['Rest', fmtClock(ex.restSec)]);
+          : sxInfo(lastL, isDone ? ['Reps left', src && src.rir != null ? (src.rir >= 3 ? '3+' : String(src.rir)) : '—'] : lv ? ['Adjusted', esc(lv.why)] : ['Rest', fmtClock(ex.restSec)]);
         setInputs +=
           '<div class="set-row sx-focus' + (isDone ? ' done' : '') + (isNext ? ' next' : '') + (focusOn(i) ? '' : ' sx-hide') + (pop ? ' pop' : '') + '">' +
             '<div class="sx-fh"><b>Set ' + i + '</b></div>' +
@@ -5374,7 +5425,7 @@
           '<div class="sx-cols">' + sxCell('<b id="sx-rest-clock">' + fmtClock(timerRemaining()) + '</b>', 'Time left') + nxCell + '</div>' +
           // the line under the columns is the rest's progress
           '<div class="sx-rbar"><u id="sx-rest-bar"></u></div>' +
-          (timer.key === key && rirHtml ? sxInfo(rirHtml) : sxInfo(['Rest', fmtClock(timer.restSec) + ' · ' + after], ['&nbsp;', peek])) + '</div>';
+          (timer.key === key && rirHtml ? sxInfo(rirHtml) : sxInfo(timer.key === key && liveWhy && cur ? ['Set ' + cur + ' adjusted', esc(liveWhy)] : ['Rest', fmtClock(timer.restSec) + ' · ' + after], ['&nbsp;', peek])) + '</div>';
         mainBtn = '<button class="ghost sx-plus" data-rest-plus="1">+30 s</button><button class="light" data-rest-skip="1">Skip rest</button>';
       } else if (view) {
         // a done set opened to fix it: Undo (the last one only) and Back sit at the bottom like every step's buttons,
@@ -5604,6 +5655,10 @@
         if (!ts || !ts.sets[i - 1]) return;
         ts.sets[i - 1].rir = parseInt(b.getAttribute('data-v'), 10);
         saveEntries();
+        var dr = drafts[key];
+        if (dr) for (var j = i; j < dr.w.length; j++) {
+          if (!repsByHand[todayStr() + 'r-' + key + '-' + (j + 1)]) { delete dr.w[j]; delete dr.r[j]; }
+        }
         vib(8);
         if (pendingFinish && pendingFinish.from === key) {
           var fin = pendingFinish.day;
