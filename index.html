@@ -2053,6 +2053,7 @@
           A('la_single_leg_calf_raise', 'Single-leg dumbbell calf raise', 4, 8, 12, 60),
           A('la_leg_press_calf_raise', 'Leg press calf raise', 4, 10, 15, 60)),
         X('day3_hanging_leg_raise', 'Hanging knee raise', 'Abs', 3, 10, 15, 60, null,
+          A('la_abdominal_crunch_machine', 'Abdominal crunch machine', 3, 10, 15, 60),
           A('la_reverse_crunch', 'Reverse crunch on bench', 3, 10, 15, 60),
           A('la_cable_crunch', 'Cable crunch', 3, 10, 15, 60)),
         X('la_cable_woodchop', 'Cable woodchop', 'Abs', 3, 12, 15, 60, null,
@@ -4898,6 +4899,7 @@
     'seated calf raise': 'Balls of the feet on the edge · full stretch at the bottom, pause 1 s',
     'leg press calf raise': 'Balls of the feet on the bottom edge of the platform · full stretch',
     'single-leg dumbbell calf raise': 'Dumbbell in the same-side hand · step edge, full stretch',
+    'abdominal crunch machine': 'Pivot level with your waist · curl the ribs toward the hips, don\'t pull with the arms',
     'cable crunch': 'Rope behind your head, kneeling · curl the elbows to the knees',
     'cable woodchop': 'Cable at shoulder height, stand side-on · arms long, turn from the hips down to the opposite knee · reps are per side',
     'pallof press': 'Cable at chest height, stand side-on · press straight out, hold 2 s, don\'t let it turn you · reps are per side',
@@ -9227,6 +9229,32 @@
     if (altSel && altSel.on && altSel.on[FROM] === FROM) { delete altSel.on[FROM]; try { localStorage.setItem(ALTSEL_KEY, JSON.stringify(altSel)); } catch (e) {} }
     saveRoutine();
     prefs.swissBar1212 = true;
+    savePrefs();
+  })();
+  // One-off fix (30 Dec 2026): the crunches on 29 Dec were done on the Matrix abdominal crunch machine, logged as
+  // Cable crunch. The machine becomes the first alternative of the hanging knee raise and that session moves onto it,
+  // so it's also the one offered next time. Its stack is in pounds (85 lb that day), so it shows and takes lb.
+  (function() {
+    if (prefs.crunchMachine1229) return;
+    var MC = 'la_abdominal_crunch_machine', CC = 'la_cable_crunch', KR = 'day3_hanging_leg_raise', D = '2026-12-29';
+    store.list.forEach(function(p) { p.days.forEach(function(d) { d.exercises.forEach(function(e) {
+      if (e.id !== KR || !(e.alts || []).some(function(a) { return a.id === CC; })) return;
+      if (!e.alts.some(function(a) { return a.id === MC; })) {
+        e.alts.unshift({ id: MC, name: 'Abdominal crunch machine', sets: e.sets, repMin: e.repMin, repMax: e.repMax, restSec: e.restSec });
+      }
+    }); }); });
+    var s = (entries[CC] || []).find(function(x) { return x.date === D; });
+    if (s && !loggedOn(MC, D)) {
+      entries[CC] = entries[CC].filter(function(x) { return x !== s; });
+      if (!entries[CC].length) delete entries[CC];
+      (entries[MC] = entries[MC] || []).push(s);
+      saveEntries();
+    }
+    if (altSel && altSel.on && altSel.on[KR] === CC) { altSel.on[KR] = MC; try { localStorage.setItem(ALTSEL_KEY, JSON.stringify(altSel)); } catch (e) {} }
+    saveRoutine();
+    prefs.lbEx = prefs.lbEx || {};
+    prefs.lbEx[MC] = true;
+    prefs.crunchMachine1229 = true;
     savePrefs();
   })();
   // One-off change (12 Dec 2026): no supersets on Delts & Arms. Curls and triceps one exercise at a time, with the
