@@ -4186,7 +4186,7 @@
   var MIXES_KEY = 'gymlog-mixes-v1', mixes = readJSON(MIXES_KEY, null) || { mixes: [] };
   var mix = (function() {
     var BAG_KEY = 'gymlog-mixbag-v1', bag = readJSON(BAG_KEY, null) || { left: [], last: '' };
-    var ctx = null, have = {}, busy = false, E = null, bad = {}, err = '';
+    var ctx = null, have = {}, busy = false, E = null, bad = {}, err = '', gaveUp = 0;
     var log = window.MIXLOG = [];
     function note(x) { log.push([Date.now(), x]); if (log.length > 200) log.shift(); }
     function on() { return prefs.mix !== false; }
@@ -4253,8 +4253,15 @@
         .then(function(b) { return ctx.decodeAudioData(b); }).then(function(b) { if (E === e) { e.buf = b; check(); } })
         .catch(function(x) { note('unreadable ' + e.m.id + ' ' + x); bad[e.m.id] = true; err = 'Could not read ' + (e.m.title || e.m.id); if (E === e) E = null; });
     }
+    // The app (build 20) makes Spotify and the like pause while a mix plays, and they go on by themselves after it.
+    // False when the phone won't give the sound, during a call.
+    function sound(yes) {
+      if (!APP || typeof APP.audioFocus !== 'function') return true;
+      try { return APP.audioFocus(yes) !== false; } catch (e) { return true; }
+    }
     // from: the second of the mix to be heard right now (negative: it starts in that many seconds)
     function play(from) {
+      if (!sound(true)) { note('no sound given'); gaveUp = E.at; stop(0); return; }
       // what's sent now is heard a little later, more so with Bluetooth earphones
       var late = Math.min(0.4, ctx.outputLatency || ctx.baseLatency || 0), wait = 0.03, at = from + wait + late;
       if (at < 0) { wait -= at; at = 0; }
@@ -4281,9 +4288,9 @@
       g.linearRampToValueAtTime(0, t + ms / 1000);
       s.stop(t + ms / 1000 + 0.02);
     }
-    // nothing playing: the sound system sleeps, and the screen may too
+    // nothing playing: the sound system sleeps, the other apps' music comes back, and the screen may turn off
     function rest() {
-      setTimeout(function() { if (!E && ctx && ctx.state === 'running') ctx.suspend(); }, 1000);
+      setTimeout(function() { if (E && E.src) return; sound(false); if (!E && ctx && ctx.state === 'running') ctx.suspend(); }, 800);
       if (!timer || timerRemaining() <= 0) releaseWakeLock();
     }
     function stop(ms) {
@@ -4301,6 +4308,7 @@
       if (E && E.at !== timer.at) stop();
       var left = (timer.endAt - Date.now()) / 1000;
       if (!E) {
+        if (gaveUp && gaveUp === timer.at) return;
         var m = pick(left);
         if (!m) return;
         wake();
@@ -4309,7 +4317,7 @@
         read(E);
         return;
       }
-      if (E.endAt !== timer.endAt) { E.endAt = timer.endAt; note('moved'); hush(E, 250); return; }
+      if (E.endAt !== timer.endAt) { E.endAt = timer.endAt; note('moved'); if (E.src) { hush(E, 250); rest(); } return; }
       if (E.src || !E.buf || !wake()) return;
       var from = E.m.drop - left;
       if (from > -1.2 && left > 0.3) play(from);
@@ -4325,6 +4333,8 @@
     return {
       sync: sync1, check: check, stop: stop, dropNow: dropNow,
       any: function() { return mixes.mixes.length > 0; },
+      // another app took the sound (a phone call): nothing more in this rest
+      lost: function() { gaveUp = timer ? timer.at : 0; note('lost'); stop(200); },
       playing: function() { return !!(E && E.src); },
       status: function() {
         var n = ready().length, all = mixes.mixes.length;
@@ -4333,10 +4343,12 @@
       toggle: function() {
         prefs.mix = prefs.mix === false;
         savePrefs();
-        if (prefs.mix) { bad = {}; err = ''; sync1(); if (timer) paintTimers(); } else stop(300);
+        if (prefs.mix) { bad = {}; err = ''; gaveUp = 0; sync1(); if (timer) paintTimers(); } else stop(300);
       }
     };
   })();
+
+  window.onAudioFocusLost = function() { mix.lost(); };
 
   function paintTimers() {
     var btns = document.querySelectorAll('[data-timer]');
