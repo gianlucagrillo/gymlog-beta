@@ -3123,6 +3123,9 @@
     var f = findEx(key);
     var ts = todaySession(key);
     if (!f || !ts || i !== ts.sets.length) return;
+    // the set is back to do: an earlier set's answer mustn't close the workout or move on
+    if (pendingFinish && pendingFinish.from === key) pendingFinish = null;
+    if (pendingNext && pendingNext.from === key) pendingNext = null;
     captureDraft(key, f.ex.sets);
     var s = ts.sets.pop();
     ts.complete = false;
@@ -5321,7 +5324,10 @@
       // or between exercises once the one rested on is done
       var tEx = timer && timer.key !== 'walk' ? findEx(timer.key) : null;
       var restHere = !!(tEx && timerRemaining() > 0 && !view && !restPeek[key] && (timer.key === key || exDone(tEx.ex)));
-      var focusOn = function(i) { return !restHere && (view ? i === view : (!(wu && wu.cur >= 0) && i === cur)); };
+      // every set done but the last one not answered yet, with no rest running to ask it in (the day's last set, or a
+      // rest that ran out): the set just done stays on screen with the question in its usual place (31 Dec 2026)
+      var askLast = !!(exComplete && nDone && !view && !restHere && prefs.rir !== false && todaySess.sets[nDone - 1].rir == null);
+      var focusOn = function(i) { return !restHere && (askLast ? i === nDone : view ? i === view : (!(wu && wu.cur >= 0) && i === cur)); };
       // the warm-ups stay in the bar after set 1 too, as done or skipped
       var wuBar = wu || (nDone && warmupEligible(day, ex) ? wuState(day, ex, w1, key) : null);
       var strip = '';
@@ -5359,7 +5365,7 @@
         var planD = plan.weight != null ? toU(key, plan.weight, true) : null;
         if (!isDone && draft && draft.w[i - 1] !== undefined) { pwD = draft.w[i - 1]; pw = fromU(key, pwD); if (!isFinite(pw)) pw = ''; }
         if (!isDone && draft && draft.r[i - 1] !== undefined) pr = draft.r[i - 1];
-        var pop = justChecked && justChecked.key === key && justChecked.i === i;
+        var pop = !askLast && justChecked && justChecked.key === key && justChecked.i === i;
         var doneAttr = isDone ? ' data-done="' + i + '"' : '';
         var E = strengths ? strengths[i - 1] : null;
         // a weight other than the coach's (changed by hand, or the one actually used on the set before): the reps follow it
@@ -5393,7 +5399,7 @@
         // last time on the left; on the right the rest that follows, or the reps left on a set already done.
         // The set to do now asks how the one before went in their place, until it's answered.
         var lastL = ['Last time' + (prevDay && prevDay !== day.label ? ' · ' + esc(prevDay) : ''), ps ? esc(wNum(key, ps.weight) + (ps.weight ? ' ' + uName(key) : '') + (ps.reps ? ' × ' + ps.reps : '')) : 'First time'];
-        var info = isNext && rirHtml && !restHere ? sxInfo(rirHtml)
+        var info = (isNext && rirHtml && !restHere) || (askLast && i === nDone) ? sxInfo(rirHtml)
           : sxInfo(lastL, isDone ? ['Reps left', src && src.rir != null ? (src.rir >= 3 ? '3+' : String(src.rir)) : '—'] : lv ? ['Adjusted', esc(lv.why)] : ['Rest', fmtClock(ex.restSec)]);
         setInputs +=
           '<div class="set-row sx-focus' + (isDone ? ' done' : '') + (isNext ? ' next' : '') + (focusOn(i) ? '' : ' sx-hide') + (pop ? ' pop' : '') + '">' +
@@ -5408,7 +5414,7 @@
         if (isDone) sumRows += '<button class="sx-sumrow" data-sxv="' + key + '" data-i="' + i + '"><span class="sx-n">' + i + '</span><span class="sx-v2"><b>' + esc(wNum(key, src.weight)) + '</b>' + (src.weight ? ' ' + uName(key) : '') + (src.reps ? ' × <b>' + src.reps + '</b>' : '') + '</span>' + extra + '</button>';
       }
       // every set done: a short list of them, each opens to fix it
-      if (exComplete && !view && !restHere) setInputs += '<div class="sx-sum">' + sumRows + '</div>';
+      if (exComplete && !view && !restHere && !askLast) setInputs += '<div class="sx-sum">' + sumRows + '</div>';
       // the rest: a big countdown, the reps-left question, and what comes next
       var mainBtn = null;
       if (restHere) {
@@ -5438,6 +5444,8 @@
       // the warm-up can't be skipped (Gianluca, 13 Dec 2026): just its Done
       else if (wu && wu.cur >= 0) mainBtn = wuDoneBtn(day, ex, w1, key);
       else if (cur) mainBtn = '<button class="light" data-check="' + key + '" data-i="' + cur + '">Done</button>';
+      // the day's last set waiting for its answer: Undo keeps the bottom row, so nothing above moves
+      else if (askLast && day.exercises.every(exDone)) mainBtn = '<button class="ghost" data-check="' + key + '" data-i="' + nDone + '">Undo set ' + nDone + '</button>';
       setInputs += '</div>';
 
       var statsHtml = '';
