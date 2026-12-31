@@ -1511,6 +1511,17 @@
     -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 100%); mask-image: linear-gradient(180deg, #000 68%, transparent 100%); }
   #gymlog .sbg.done .pbg { filter: grayscale(.85) brightness(.6); }
   #gymlog .sbg.in { animation: gl-sbg .45s ease both; }
+  /* a speech playing in the rest (31 Dec 2026): YouTube's player takes the photo's place at the top, full width */
+  #mix { position: fixed; left: 0; right: 0; top: 0; z-index: 0; aspect-ratio: 16/9; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s ease;
+    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
+  html.is-session #mix { visibility: visible; }
+  html.is-session.mix-on #mix { opacity: 1; }
+  #mix iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  #mix iframe.top { z-index: 1; }
+  #mix::after { content: ''; position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(var(--bg-rgb),.84) 0%, rgba(var(--bg-rgb),.62) 38%, rgba(var(--bg-rgb),.12) 62%, rgba(var(--bg-rgb),0) 75%); }
+  #gymlog .sbg { transition: opacity .5s ease; }
+  html.mix-on #gymlog .sbg { opacity: 0; }
+  #gymlog .xhero .xbtns button.sm.off { color: var(--t3); }
   @keyframes gl-sbg { from { opacity: 0; } }
   /* the steps as dots (Gianluca, 10 Dec 2026, option A): small rings for the warm-ups, dots for the sets, an
      orange dash for the step to do now; a done set's dot opens it */
@@ -1838,6 +1849,7 @@
     </div>
     <div id="cycle-chip" class="cycle-chip" hidden></div>
   </div>
+  <div id="mix" aria-hidden="true"></div>
   <div id="view"></div>
   <p class="hint" id="backup-note" style="margin:18px 0 0;text-align:center;">Saved on this device only — export a backup now and then.</p>
 
@@ -2954,6 +2966,8 @@
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var CHEV_DOWN = '<svg class="pick-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   var ARROW = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var SOUND_ICO = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9a4.2 4.2 0 0 1 0 6M18.8 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>';
+  var MUTE_ICO = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>';
   var SWAP_ICO = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
   // exercise name with the menu chevron glued to its last word, so it never wraps alone
   function pickLabel(name) {
@@ -3090,6 +3104,7 @@
     if (i !== n + 1) return;
     var row = readRow(key, i);
     if (!row.ok) { row.wi.style.borderColor = '#D97757'; row.wi.focus(); return; }
+    mix.stop();
     captureDraft(key, f.ex.sets);
     var snap = snapshot(key);
     if (!ts) {
@@ -4043,6 +4058,7 @@
     } catch (e) {}
   }
   function releaseWakeLock() {
+    if (mix.playing()) return; // the song goes on during the set: a screen that turns off would stop it
     appCall('keepAwake', false);
     try { if (wakeLock) wakeLock.release(); } catch (e) {}
     wakeLock = null;
@@ -4060,7 +4076,8 @@
     return Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));
   }
   function startTimer(key, restSec, name, wu) {
-    timer = { key: key, name: name || '', endAt: Date.now() + restSec * 1000, restSec: restSec, alerted: false };
+    mix.stop();
+    timer = { key: key, name: name || '', at: Date.now(), endAt: Date.now() + restSec * 1000, restSec: restSec, alerted: false };
     if (wu) timer.wu = wu;
     localStorage.setItem(TIMER_KEY, JSON.stringify(timer));
     acquireWakeLock();
@@ -4119,7 +4136,9 @@
     if (!next) return '<small>All done</small><b>Workout complete</b>';
     return '<small>Next exercise</small><b>' + esc(next.name) + '</b><span>' + metaOf(next) + ' · rest ' + fmtRest(next.restSec) + '</span>';
   }
-  function stopTimer() {
+  // skipped: the rest ends now, so a speech that's playing jumps to its drop instead of stopping
+  function stopTimer(skipped) {
+    if (skipped) mix.dropNow(); else mix.stop();
     // a walk stopped early still counts for the minutes done (3 or more)
     if (timer && timer.key === 'walk' && !timer.logged) {
       var done = Math.round((Date.now() - (timer.endAt - timer.restSec * 1000)) / 60000);
@@ -4169,6 +4188,286 @@
       setTimeout(function() { o.stop(); ctx.close(); }, 350);
     } catch (e) {}
   }
+  // ---------- speeches during the rests (Gianluca, 31 Dec 2026) ----------
+  // In the rest before a working set one of his approved mixes plays: the speech starts so that its song drops exactly
+  // when the rest ends, and the song goes on during the set, until Done. +30 s jumps the mix back, Skip goes to the drop.
+  // Random order, none repeated until all have played. YouTube's own players do the playing, on screen in the photo's place.
+  // say / play: pieces of the speech / of the song, [from, to, place in the mix, volume, video if not the track's own], in
+  // seconds; the volume can be a curve, [[place, volume], ...]. drop: when the song hits, in the mix.
+  var MIXES = [
+    { id: 'smart', drop: 39.47, voice: 'jnWy1Gb8HRE', song: 'dFr4NU9C0HE',
+      say: [[1352.985, 1365.30, 0, 88], [1383.60, 1389.42, 12.235, 88], [1394.46, 1406.25, 18.235, 88], [1373.93, 1383.34, 29.975, 88]],
+      play: [[0.14, 12.39, 0, 25], [0.14, 12.39, 12.25, 25], [0.14, 12.39, 24.50, 25], [13.20, 82.5, 39.15, 100]] },
+    { id: 'hocker', drop: 17.85, voice: 'jU_-NwojPXQ', song: 'u1t22blUCnU',
+      say: [[10.43, 25.0, 0, 56], [27.75, 30.6, 15.06, 56]],
+      play: [[34.06, 104.2, 0, [[0, 38], [11, 38], [13, 50], [17.7, 53], [17.8, 100], [69.2, 100], [70.1, 0]]]] },
+    { id: 'spiderman', drop: 60.69, voice: '5rpDlbUDWU8', song: 'NdzOv1t8Ie4',
+      say: [[0.80, 68.6, 0, 100]],
+      play: [[76.61, 145.0, 0, 71], [18.55, 53.45, 68.40, 100], [129.35, 146.5, 103.30, 100]] },
+    // the knight video's own boom (11.2-13.45 s of its sound) goes under every hit of the song
+    { id: 'knight', drop: 15.80, voice: 'AUAcxVwb3Ko', song: '0-8dKYjz7w0',
+      say: [[0, 15.2, 0, 100]].concat([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(function(i) {
+        var p = 15.45 + 3.84 * i;
+        return [11.2, 13.45, p, [[p, 100], [p + 1.9, 100], [p + 2.25, 0]]];
+      })),
+      play: [[14.54, 76.3, 14.9, [[14.9, 40], [15.6, 62], [15.78, 82], [75, 82], [76.6, 0]]]] },
+    { id: 'discipline', drop: 39.02, voice: 'pv-h4iT6ImU', song: 'JLMwbSrqou0',
+      say: [[0, 39.1, 0, [[0, 100], [38.95, 100], [39.08, 0]]]],
+      play: [[8.6, 61.5, 35.69, [[35.7, 10], [36.3, 22], [38.2, 38], [38.9, 48], [39.0, 75], [87.3, 75], [88.5, 0]]]] },
+    // "Prove them right": off until he confirms the pause before the drop (0.6 s here)
+    { id: 'monster', off: true, drop: 17.14, voice: 'Ah7H55_Iplw', song: 'BOrOs9Zzsiw',
+      say: [[0.5, 15.45, 0, 100], [15.776, 17.826, 14.7, [[14.98, 0], [15.03, 52], [16.56, 52], [16.7, 0]], '98YE_vlPhTY']],
+      play: [[0, 12.95, 1.68, [[1.7, 25], [14.3, 25], [14.6, 0]]], [29.24, 87.8, 17.07, [[17.14, 85], [74.14, 85], [75.64, 0]]]] }
+  ].filter(function(m) { return !m.off; });
+
+  var mix = (function() {
+    var BAG_KEY = 'gymlog-mixbag-v1', bag = readJSON(BAG_KEY, null) || { left: [], last: '' };
+    var NEED = 4;        // seconds of rest wanted before the speech starts, to load it
+    var LAT = 0.1;       // how long a player takes to start, learned as it goes
+    var api = 0, up = 0, V = [], S = [], all = [], E = null, fade = null, loop = null, bad = {}, gaveUp = 0, fails = 0, quietTill = 0, err = '';
+    var log = window.MIXLOG = [];
+    function note(x) { log.push([Date.now(), x]); if (log.length > 300) log.shift(); }
+    function on() { return prefs.mix !== false; }
+
+    // five YouTube players, made once and used again: three take turns on the speech, two on the song
+    function load() {
+      if (api || !on() || navigator.onLine === false) return;
+      api = 1;
+      window.onYouTubeIframeAPIReady = function() {
+        var box = document.getElementById('mix');
+        ['v1', 'v2', 'v3', 's1', 's2'].forEach(function(n) {
+          var d = document.createElement('div'), w = { vid: '', want: 0, ok: false, loading: false };
+          d.id = 'mix-' + n;
+          box.appendChild(d);
+          (n.charAt(0) === 'v' ? V : S).push(w);
+          all.push(w);
+          w.p = new YT.Player(d.id, { width: '100%', height: '100%', playerVars: { playsinline: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, origin: location.origin }, events: {
+            onReady: function() { up++; },
+            onStateChange: function(e) { if (e.data === 1 && w.loading) { w.loading = false; park(w); } },
+            onError: function(e) {
+              var now = '';
+              try { now = w.p.getVideoData().video_id || ''; } catch (err) {}
+              if (!E || !w.vid || (now && now !== w.vid)) return; // about a video already given up
+              note('error ' + e.data + ' ' + w.vid);
+              refused(e.data);
+            }
+          } });
+        });
+      };
+      var s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.onerror = function() { api = 0; s.remove(); };
+      document.head.appendChild(s);
+    }
+    function park(w) { w.p.pauseVideo(); w.p.seekTo(w.want, true); w.ok = true; w.clk = null; }
+    // YouTube won't play one of the videos: another mix gets a try in this rest, but two refusals in a row mean it's
+    // refusing everything, so it's left alone for ten minutes
+    function refused(code) {
+      bad[E.m.id] = true;
+      fails++;
+      err = 'YouTube refused to play it (error ' + code + ')';
+      if (fails >= 2) { gaveUp = E.at; quietTill = Date.now() + 600000; fails = 0; bad = {}; }
+      stop(0);
+    }
+
+    // where the mix should be now, for its drop to land when the rest ends
+    function now() { return E.m.drop - (E.endAt - Date.now()) / 1000; }
+    // the pieces still to play from a point of the mix on
+    function cut(p, from) {
+      return p.filter(function(x) { return x[2] + x[1] - x[0] > from + 0.05; }).map(function(x) {
+        var d = Math.max(0, from - x[2]);
+        return [x[0] + d, x[1], x[2] + d, x[3], x[4]];
+      });
+    }
+    function level(x, t) {
+      var c = x[3], i;
+      if (typeof c === 'number') return c;
+      for (i = 1; i < c.length && c[i][0] < t; i++);
+      if (i === c.length) return c[i - 1][1];
+      return Math.round(c[i - 1][1] + (c[i][1] - c[i - 1][1]) * Math.max(0, Math.min(1, (t - c[i - 1][0]) / (c[i][0] - c[i - 1][0]))));
+    }
+    // the players report their time only now and then: fill in between the reports
+    function clock(w) {
+      var v = w.p.getCurrentTime(), p = performance.now(), c = w.clk || (w.clk = { v: -1, p: 0 });
+      if (v !== c.v) { c.v = v; c.p = p; }
+      return w.p.getPlayerState() === 1 ? v + Math.min(0.6, (p - c.p) / 1000) : v;
+    }
+    function front(w) { all.forEach(function(o) { o.p.getIframe().className = o === w ? 'top' : ''; }); }
+
+    // every player goes to the start of its piece and waits there, silent
+    function build(from) {
+      E.run = false;
+      E.from = from;
+      E.tr = [{ n: 'speech', v: V, id: E.m.voice, p: cut(E.m.say, from) }, { n: 'song', v: S, id: E.m.song, p: cut(E.m.play, from) }];
+      E.tr.forEach(function(tr) {
+        tr.k = 0;
+        tr.on = [];
+        tr.v.forEach(function(w, i) {
+          var x = tr.p[i], id = x && (x[4] || tr.id);
+          w.p.mute();
+          if (!x) { w.p.pauseVideo(); w.loading = false; w.ok = true; return; }
+          w.want = x[0];
+          if (w.vid === id && w.loading) return;
+          if (w.vid === id) { park(w); return; }
+          w.vid = id;
+          w.ok = false;
+          w.loading = true;
+          w.p.loadVideoById({ videoId: id, startSeconds: x[0] });
+        });
+      });
+      if (!loop) loop = setInterval(tick, 15);
+    }
+
+    function pick(left) {
+      var fits = function(id) { return MIXES.some(function(m) { return m.id === id && !bad[id] && m.drop + NEED <= left; }); };
+      var id = bag.left.find(fits);
+      if (!id) {
+        var more = MIXES.map(function(m) { return m.id; }).filter(function(x) { return bag.left.indexOf(x) < 0; });
+        for (var i = more.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = more[i]; more[i] = more[j]; more[j] = t; }
+        // a new round doesn't open with the one just heard
+        if (more.length > 1 && more[0] === bag.last) more.push(more.shift());
+        bag.left = bag.left.concat(more);
+        id = bag.left.find(fits);
+      }
+      return MIXES.find(function(m) { return m.id === id; });
+    }
+    function used(id) {
+      bag.left = bag.left.filter(function(x) { return x !== id; });
+      bag.last = id;
+      try { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); } catch (e) {}
+    }
+
+    // called with the timer's ticks: starts a mix for the rest that's running, and follows its end when it moves
+    function check() {
+      if (!timer || timer.key === 'walk' || timerRemaining() <= 0 || view !== 'log' || !inSession || document.hidden || !on()) return;
+      if (timer.wu && /^W\d/.test(timer.wu.next || '')) return; // between warm-up sets it stays quiet
+      load();
+      if (up < 5 || fade || gaveUp === timer.at || Date.now() < quietTill) return;
+      if (E && E.endAt === timer.endAt) return;
+      if (E) {
+        // +30 s: back by as much (or silence again, if that's before the start)
+        E.endAt = timer.endAt;
+        E.hit = false;
+        note('moved ' + E.m.id);
+        if (E.run || E.from > now()) build(Math.max(0, now() + (E.run ? 0.8 : 0)));
+        if (now() < 0) show(false);
+        return;
+      }
+      var m = pick((timer.endAt - Date.now()) / 1000);
+      if (!m) return;
+      E = { m: m, endAt: timer.endAt, at: timer.at };
+      note('load ' + m.id);
+      build(0);
+    }
+
+    function tick() {
+      var n = performance.now(), t;
+      if (fade) {
+        var k = fade.ms ? (n - fade.t0) / fade.ms : 1;
+        fade.on.forEach(function(o) { o.w.p.setVolume(Math.max(0, Math.round(o.v * (1 - k)))); });
+        if (k < 1) return;
+        fade = null;
+        quiet();
+      }
+      if (!E) { clearInterval(loop); loop = null; return; }
+      t = now();
+      if (!E.run) {
+        if (!all.every(function(w) { return w.ok; })) {
+          // still loading when the drop is due: this rest stays with the beep
+          if (t > E.m.drop - 0.8) { note('too slow ' + E.m.id); err = 'The last one took too long to load'; gaveUp = E.at; stop(0); }
+          return;
+        }
+        if (t > E.from + 0.35 && E.from < E.m.drop - 0.5) { build(Math.min(t + 0.8, E.m.drop - 0.1)); return; }
+        if (t < E.from - LAT) return;
+        E.run = true;
+        fails = 0;
+        err = '';
+        used(E.m.id);
+        note('start ' + E.m.id + ' from ' + E.from.toFixed(2));
+        acquireWakeLock();
+        show(true);
+      }
+      if (!E.hit && t >= E.m.drop - 0.05) {
+        E.hit = true;
+        note('drop ' + E.m.id + ' ' + (Date.now() - E.endAt));
+        var so = E.tr[1].on[E.tr[1].on.length - 1];
+        if (so) front(so.w);
+      }
+      E.tr.forEach(function(tr) {
+        var x = tr.p[tr.k], w;
+        if (x && t >= x[2] - LAT) {
+          w = tr.v[tr.k % tr.v.length];
+          w.p.setVolume(level(x, t));
+          w.p.unMute();
+          w.p.playVideo();
+          // the speaker is on screen until the drop, then the song
+          if (tr.n === 'song' ? E.hit || !E.tr[0].on.length : !E.hit) front(w);
+          tr.on.push({ w: w, x: x, k: tr.k++, p: n, v: level(x, t), chk: n });
+        }
+        tr.on = tr.on.filter(function(o) {
+          var c = o.w.p.getCurrentTime(), v = level(o.x, t), nx = tr.p[o.k + tr.v.length];
+          if (v !== o.v) { o.v = v; o.w.p.setVolume(v); }
+          if (!o.seen && o.w.p.getPlayerState() === 1 && c > o.x[0] + 0.03) {
+            o.seen = true;
+            o.chk = n;
+            var lat = (n - o.p) / 1000 - (c - o.x[0]);
+            if (lat > 0 && lat < 0.5) LAT += (lat - LAT) * 0.5;
+            note(tr.n + ' ' + (o.k + 1) + ' at ' + (t - (c - o.x[0])).toFixed(3) + ' planned ' + o.x[2].toFixed(3));
+          }
+          // a piece that fell behind (slow network) catches up, unless the drop is about to hit
+          if (o.seen && n - o.chk > 2500 && t < E.m.drop - 1.5) {
+            o.chk = n;
+            var off = o.x[2] + clock(o.w) - o.x[0] - t;
+            if (Math.abs(off) > 0.35) { note(tr.n + ' off by ' + off.toFixed(2)); o.w.p.seekTo(o.x[0] + t - o.x[2] + 0.15, true); }
+          }
+          if (t < o.x[2] + o.x[1] - o.x[0]) return true;
+          o.w.p.mute();
+          o.w.p.pauseVideo();
+          if (nx) { o.w.want = nx[0]; o.w.clk = null; o.w.p.seekTo(nx[0], true); }
+          return false;
+        });
+      });
+      if (E.tr.every(function(tr) { return !tr.on.length && tr.k >= tr.p.length; })) { note('end ' + E.m.id); stop(0); }
+    }
+
+    function show(yes) { document.documentElement.classList.toggle('mix-on', yes); }
+    function quiet() {
+      all.forEach(function(w) { w.p.stopVideo(); w.vid = ''; w.ok = false; w.loading = false; });
+      if (!timer || timerRemaining() <= 0) releaseWakeLock();
+    }
+    // the music fades out in under a second, or stops at once with 0
+    function stop(ms) {
+      if (!E) { if (fade && ms === 0) fade.ms = 0; return; }
+      var on = [];
+      if (E.run) E.tr.forEach(function(tr) { tr.on.forEach(function(o) { on.push({ w: o.w, v: o.v }); }); });
+      note('stop ' + E.m.id);
+      E = null;
+      show(false);
+      fade = { t0: performance.now(), ms: on.length ? (ms == null ? 700 : ms) : 0, on: on };
+      if (!fade.ms) { fade = null; quiet(); }
+      else if (!loop) loop = setInterval(tick, 15);
+    }
+    // the rest was skipped: straight to the drop, if the mix is ready
+    function dropNow() {
+      if (!E || E.hit) return;
+      if (!E.tr || !all.every(function(w) { return w.ok; })) { stop(0); return; }
+      if (now() > E.m.drop - 0.4) return;
+      note('skip to the drop');
+      E.endAt = Date.now() + 350;
+      build(E.m.drop - 0.1);
+    }
+    return {
+      load: load, check: check, stop: stop, dropNow: dropNow,
+      playing: function() { return !!(E && E.run); },
+      problem: function() { return err; },
+      toggle: function() {
+        prefs.mix = prefs.mix === false;
+        savePrefs();
+        if (prefs.mix) { gaveUp = quietTill = fails = 0; bad = {}; load(); if (timer) paintTimers(); } else stop(300);
+      }
+    };
+  })();
+
   function paintTimers() {
     var btns = document.querySelectorAll('[data-timer]');
     var remaining = timerRemaining();
@@ -4183,10 +4482,11 @@
       // In the app with the screen off, the phone's rest alarm rings instead.
       if (Date.now() - timer.endAt < 15000 && !(APP && document.hidden)) {
         vib([250, 100, 250]);
-        beep();
+        if (!mix.playing()) beep(); // the drop is the signal
       }
       releaseWakeLock();
     }
+    mix.check();
     var CLOCK_ICO = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>';
     btns.forEach(function(btn) {
       var key = btn.getAttribute('data-timer');
@@ -4273,6 +4573,8 @@
     document.documentElement.classList.toggle('is-landing', landing);
     // the open exercise is one screen too: the page never scrolls, only the sets list inside if it must
     document.documentElement.classList.toggle('is-session', view === 'log' && inSession);
+    // speeches only play on the workout screen, where their video is
+    if (view === 'log' && inSession) mix.load(); else mix.stop();
     // a new screen (tab, or today ↔ active workout) fades in; re-renders of the same screen don't
     var screen = view + (view === 'log' ? (inSession ? ':s' : ':t') : '');
     if (screen !== lastScreen) {
@@ -5083,6 +5385,7 @@
       var ex = m.ex;
       return '<div class="xhero">' +
         '<div class="xbtns">' +
+          '<button class="sm' + (prefs.mix === false ? ' off' : '') + '" data-mixtgl="1" aria-label="Speeches during rests: ' + (prefs.mix === false ? 'off' : 'on') + '">' + (prefs.mix === false ? MUTE_ICO : SOUND_ICO) + '</button>' +
           (m.vars.length > 1 && !m.todaySess ? '<button class="sm" data-pick="' + m.mainId + '" aria-label="Substitute">' + SWAP_ICO + '</button>' : '') +
           '<button class="sm" data-more="' + m.key + '" aria-label="Details">' + MORE + '</button></div>' +
         '<div class="pk">' + (m.exComplete ? '<span class="xok">' + CHECK + '</span>' : '') + (m.ssLabel ? '<span class="ss-tag">' + m.ssLabel + '</span>' : '') + esc(ex.muscle || 'Other') + '</div>' +
@@ -5782,7 +6085,8 @@
       });
     });
 
-    on2('[data-rest-skip]', function() { stopTimer(); render(); });
+    on2('[data-mixtgl]', function() { mix.toggle(); render(); });
+    on2('[data-rest-skip]', function() { stopTimer(true); render(); });
     root.querySelectorAll('.sx-nv').forEach(numGesture);
     on2('[data-rest-plus]', function() { extendTimer(30); });
     on2('[data-rest-peek]', function(b) { restPeek[b.getAttribute('data-rest-peek')] = true; render(); });
@@ -6869,6 +7173,7 @@
           return '<button class="rd' + (restDaysOf(plan).indexOf(d) >= 0 ? ' on' : '') + '" data-rd="' + d + '" style="flex:1;">' + DAYN[d].charAt(0) + '</button>';
         }).join('') + '</div></div>' +
         '<div class="srow">' + tile('bell') + '<div class="m">Sound when rest ends<small>Vibration stays on where the phone supports it</small></div><button class="tgl' + (prefs.sound === false ? '' : ' on') + '" id="pref-sound" aria-label="Sound"></button></div>' +
+        '<div class="srow">' + tile('bell') + '<div class="m">Speeches during rests<small>The speech ends and the song drops when the rest is over. Streams from YouTube, so it needs internet' + (mix.problem() ? '. ' + esc(mix.problem()) : '') + '</small></div><button class="tgl' + (prefs.mix === false ? '' : ' on') + '" id="pref-mix" aria-label="Speeches during rests"></button></div>' +
         '<div class="srow">' + tile('cycle') + '<div class="m">Ask reps left after each set<small>Reps in reserve make the weight suggestions sharper</small></div><button class="tgl' + (prefs.rir === false ? '' : ' on') + '" id="pref-rir" aria-label="Reps left"></button></div>' +
         '<div class="srow">' + tile('photo') + '<div class="m">Photo backgrounds<small>Motivational photos behind the day and the exercises</small></div><button class="tgl' + (photosOn() ? ' on' : '') + '" id="pref-photos" aria-label="Photo backgrounds"></button></div>' +
         '<div class="srow">' + tile('drop') + '<div class="m">Colours<small>' + esc((THEMES.find(function(x) { return x[0] === (prefs.theme || ''); }) || THEMES[0])[1]) + '</small></div></div>' +
@@ -6937,6 +7242,7 @@
       });
     });
     document.getElementById('pref-sound').addEventListener('click', function() { prefs.sound = prefs.sound === false; savePrefs(); renderData(); });
+    document.getElementById('pref-mix').addEventListener('click', function() { mix.toggle(); renderData(); });
     document.getElementById('pref-rir').addEventListener('click', function() { prefs.rir = prefs.rir === false; savePrefs(); renderData(); });
     document.getElementById('pref-photos').addEventListener('click', function() { prefs.photos = !photosOn(); savePrefs(); renderData(); });
     root.querySelectorAll('[data-theme-pick]').forEach(function(b) {
@@ -9429,13 +9735,13 @@
   document.getElementById('tfull-close').addEventListener('click', closeTimerFull);
   document.getElementById('tfull-minus').addEventListener('click', function() { extendTimer(-15); });
   document.getElementById('tfull-plus').addEventListener('click', function() { extendTimer(30); });
-  document.getElementById('tfull-stop').addEventListener('click', function() { stopTimer(); closeTimerFull(); });
+  document.getElementById('tfull-stop').addEventListener('click', function() { stopTimer(timerRemaining() > 0); closeTimerFull(); });
 
   // Coming back to the app: refresh the timer and re-take the screen wake lock.
   // Leaving or reopening the app pushes any pending changes.
   document.addEventListener('visibilitychange', function() {
     if (sync.dirty) pushSync();
-    if (document.visibilityState !== 'visible') return;
+    if (document.visibilityState !== 'visible') { mix.stop(0); return; }
     if (timer && timerRemaining() > 0) { acquireWakeLock(); ensureTicker(); }
     paintTimers();
     refreshTodayClock();
