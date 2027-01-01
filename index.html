@@ -4055,9 +4055,24 @@
   // in the app: a phone alarm at the end of the rest, so it rings even with the screen off
   function scheduleRestAlarm() {
     if (!APP || !timer) return;
-    if (timer.key === 'walk') { appCall('restAlarm', String(timer.endAt), 'Walk done', 'Incline walk logged'); return; }
+    if (timer.key === 'walk') { appCall('restAlarm', String(timer.endAt), 'Walk done', 'Logged'); return; }
+    var n = restNote();
+    appCall('restAlarm', String(timer.endAt), n[0], n[1]);
+  }
+  // the notification at the end of a rest: what comes next in the title, the exercise under it (Gianluca, 1 Jan 2027)
+  function restNote() {
     var f = findEx(timer.key);
-    appCall('restAlarm', String(timer.endAt), 'Rest over', (f ? f.ex.name + ' · ' : '') + (nextUpShort() || 'next set'));
+    if (!f) return ['Rest over', ''];
+    if (timer.wu && timer.wu.next) return [timer.wu.next.replace(/^W(\d+) · /, 'Warm-up $1: ').replace(/^Set 1 · /, 'Set 1: '), f.ex.name];
+    var group = ssGroup(f.day, f.ex), t = group.length > 1 ? nextInGroup(group) : (setsDone(f.ex) < f.ex.sets ? f.ex : null);
+    if (!t) {
+      var nx = f.day.exercises.find(function(e) { return !exDone(e); });
+      return nx ? ['Next exercise', nx.name] : ['Workout complete', ''];
+    }
+    var i = setsDone(t), d = drafts[t.id], h = mvHist(t, todayStr()), p = h.length ? h[h.length - 1].sets[i] : null;
+    var w = d && d.w[i] ? parseFloat(d.w[i]) : p && p.weight != null ? toU(t.id, p.weight) : null;
+    var r = d && d.r[i] ? parseInt(d.r[i], 10) : p ? p.reps : null;
+    return ['Set ' + (i + 1) + ': ' + (w ? w + ' ' + uName(t.id) + ' × ' : '') + (r || t.repMin + '–' + t.repMax) + (w ? '' : ' reps'), t.name];
   }
 
   function timerRemaining() {
@@ -8615,13 +8630,13 @@
     if (lg.sick || (dayIdx(t) < 0 && !goal.ready.well)) out.push(dnIt({ id: 'train', at: tAt, until: tAt + 90, ownTitle: true, title: 'No training', sub: lg.sick ? 'Sick day: rest' : 'Not until you\'re well', passive: true, body: tBody }));
     else if (!dt.train || !day) {
       var mk = !trained && makeUpDay(t);
-      if (mk) out.push({ id: 'train', at: tAt, until: tAt + 120, ownTitle: true, title: 'Make-up: ' + mk.label, sub: 'Missed this week: do it today if you can', body: tBody,
+      if (mk) out.push({ id: 'train', at: tAt, until: tAt + 120, ownTitle: true, title: 'Make-up: ' + mk.label, makeUp: mk.label, sub: 'Missed this week: do it today if you can', body: tBody,
         hero2: function() { return trainHeroHtml(t, effDay(mk)); } });
       else out.push(dnIt({ id: 'train', at: tAt, until: tAt + 90, ownTitle: true, title: 'Rest day', sub: 'No gym: walk ' + fmtK(dt.steps) + ' steps instead', passive: true, body: tBody }));
     } else {
       // trDone, not dn: dn holds today's Done ticks, which the evening items (melatonin, lights low) read after this
       var pr = dayProgress(day), spg = setProgress(day), trDone = !!(pr.total && pr.done >= pr.total), mins = estimateMin(day);
-      out.push({ id: 'train', at: tAt, until: tAt + mins + 45, title: day.label, ownTitle: true,
+      out.push({ id: 'train', at: tAt, until: tAt + mins + 45, title: day.label, mins: mins, ownTitle: true,
         sub: day.exercises.length + ' exercises · ≈' + mins + ' min' + (spg.done && !trDone ? ' · ' + spg.done + '/' + spg.total + ' sets' : ''), done: trDone, body: tBody,
         hero2: function() { return trainHeroHtml(t, day, false); } });
       var wp = trDone && walkPlan(t);
@@ -8780,6 +8795,26 @@
   // rings for (07:30 weigh-in, 21:00 melatonin, 22:15 lights low) and rest days. Every drink of the water plan
   // can be logged from its notification (build 12: a +½ L button).
   var NOTIFY_SKIP = { morning: 1, melatonin: 1, winddown: 1 };
+  // What a notification says: the thing to do in the title, at most one detail under it (Gianluca, 1 Jan 2027:
+  // "clearer and shorter"). The cards' subtitles are written to be read inside the app.
+  function noteOf(it, d, tomorrow) {
+    var m = it.id.indexOf('meal-') === 0 && mealsOf(d).filter(function(x) { return 'meal-' + x.k === it.id; })[0], dt;
+    if (m) {
+      var out = m.out || m.meal === (food.lunch || {}).out, text = m.meal.name;
+      // eaten out or your own pick: the calories are what you need; planned dishes only need their name
+      if (m.flex || out) text = (out ? 'Out' : text) + ', about ' + fmtK(m.meal.kcal) + ' kcal';
+      else if (m.k === 's' && (m.meal.items || []).length) text = m.meal.items.join(' + ');
+      else if (m.k === 'b' && hasCreatine()) text += ' + creatine';
+      return [m.label, text];
+    }
+    if (it.id === 'breakfast') return ['Breakfast', 'Your usual' + (hasCreatine() ? ' + creatine' : '')];
+    if (it.id === 'food') { dt = dayTargets(d); return ['Lunch', dt.event && !dt.sick ? dt.event.label : 'Eat normally']; }
+    // tomorrow's workout isn't picked yet
+    if (it.id === 'train') return tomorrow ? ['Gym', 'Tap to see the workout'] : ['Gym: ' + (it.makeUp || it.title), it.makeUp ? 'Missed this week' : it.mins ? 'About ' + it.mins + ' min' : ''];
+    if (it.id === 'measure') return ['Measure waist and neck', /photos/.test(it.sub) ? 'Then the progress photos' : ''];
+    if (it.id === 'close') return ['Close the day', /eating/.test(it.sub) ? 'Eating, energy, hunger' : 'Energy and hunger'];
+    return [it.title, it.sub || ''];
+  }
   var dayAlarmsSent = null, dayAlarmsT = 0;
   function dayAlarmList() {
     var list = [], nowMs = Date.now(), t = todayStr();
@@ -8788,15 +8823,11 @@
       var plan = waterPlan(d), covered = {};
       dayItems(d, gGet(d), dayTargets(d)).forEach(function(it) {
         if (!heroOk(it) || it.done || NOTIFY_SKIP[it.id] || (it.id === 'train' && it.passive)) return;
-        // a drink due with this card goes in its notification, with a button to log it
+        // a drink due with this card: a button to log it in the same notification
         var drink = it.id !== 'measure' && plan.filter(function(x) { return x.at >= it.at && x.at - it.at <= 30; })[0];
         if (drink) covered[drink.at] = 1;
         if (ms(d, it.at) <= nowMs) return;
-        // tomorrow's workout isn't picked yet: just the gym
-        var tomorrowGym = k && it.id === 'train';
-        var text = tomorrowGym ? 'Today\'s workout is in Winter Arc' : (it.sub || '');
-        if (drink) text += ' · ' + (it.id === 'train' ? 'bring ' : '') + fracL(drink.l) + ' L water';
-        var e = { at: ms(d, it.at), end: ms(d, it.until), title: tomorrowGym ? 'Gym time' : it.title, text: text };
+        var n = noteOf(it, d, !!k), e = { at: ms(d, it.at), end: ms(d, it.until), title: n[0], text: n[1] };
         if (drink) e.water = drink.l;
         // a card closed by Done: tapping its notification closes it (Gianluca, 5 Dec 2026)
         var tap = it.id === 'breakfast' || it.id === 'meal-b' ? 'bk' : it.dnBtn ? it.id : null;
@@ -8804,12 +8835,12 @@
         list.push(e);
       });
       // the other drinks (07:45, 10:30, 15:00): their own notification, which the app only shows if you're
-      // behind at that moment (aim: what the plan says by then)
+      // behind at that moment (aim: what the plan says by then); the app adds how much you've drunk so far
       var aim = 0;
       plan.forEach(function(x) {
         aim += x.l;
         if (covered[x.at] || ms(d, x.at) <= nowMs) return;
-        list.push({ at: ms(d, x.at), end: ms(d, x.at + 90), title: 'Water', text: fracL(x.l) + ' L now, ' + x.why, water: x.l, aim: aim, date: d });
+        list.push({ at: ms(d, x.at), end: ms(d, x.at + 90), title: 'Drink ' + fracL(x.l) + ' L', text: 'Water', water: x.l, aim: aim, date: d });
       });
     });
     return list.sort(function(a, b) { return a.at - b.at; });
@@ -8836,7 +8867,8 @@
     var list = off ? [] : dayAlarmList();
     if (!off) dayAlarmsSent = JSON.stringify(list);
     else dayAlarmsSent = null;
-    list.push({ at: real + sec * 1000, end: real + sec * 1000 + 10 * 60000, title: it ? it.title : 'Winter Arc', text: it ? (it.sub || '') : 'Test notification' });
+    var n = it ? noteOf(it, t) : ['Winter Arc', 'Test notification'];
+    list.push({ at: real + sec * 1000, end: real + sec * 1000 + 10 * 60000, title: n[0], text: n[1] });
     appCall('dayAlarms', JSON.stringify(list));
   };
   // ---------- when to drink (Gianluca, 5 Dec 2026) ----------
