@@ -8488,7 +8488,7 @@
     if (i < 0) out.push([gStart(), 'Plan starts', 'Fat loss · block 1 — your meal plan and targets switch on.']);
     var nm = addDays(mondayOf(t), 1);
     if (nm < t) nm = addDays(nm, 7);
-    if (nm >= addDays(gStart(), -7)) out.push([nm, 'Tuesday measurements', 'Waist and neck after the weigh-in' + (parseInt(nm.slice(8), 10) <= 7 ? ', and progress photos (front, side, back)' : '') + '.']);
+    if (nm >= addDays(gStart(), -7)) out.push([nm, 'Tuesday measurements', 'Waist and neck in the evening, before dinner' + (parseInt(nm.slice(8), 10) <= 7 ? '; progress photos in the morning (front, side, back)' : '') + '.']);
     phases().forEach(function(p) {
       var s = phaseStart(p);
       if (s > t && s <= addDays(t, 21) && p.id !== 'base' && p.id !== 'cut1') out.push([s, p.name + ' starts', p.kind === 'maint' ? 'A week at maintenance.' : '']);
@@ -8504,16 +8504,14 @@
       return '<li><div><b style="font-weight:600;">' + esc(x[1]) + '</b> <span style="color:var(--t3);font-size:12px;">· ' + (x[0] === t ? 'today' : fmtDay(x[0])) + '</span>' + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</div></li>';
     }).join('') + '</ul></div>';
   }
-  // Tuesday mornings (Gianluca, 5 Dec 2026): waist and neck, the photos on the first Tuesday of the month
-  function measureTasksHtml(t) {
-    if (new Date(t + 'T00:00:00').getDay() !== 2 || dayIdx(t) < -7) return '';
-    var wa = latestOn('waist', t), ne = latestOn('neck', t), first = parseInt(t.slice(8), 10) <= 7;
-    var mDone = wa && wa.date === t && ne && ne.date === t;
-    return '<div class="gcard glass"><h3>Tuesday checks</h3><ul class="tasks">' +
-      '<li class="' + (mDone ? 'on' : '') + '"><span class="tick' + (mDone ? ' on' : '') + '">' + CHECK + '</span><div>Waist and neck<small>Waist at the navel after breathing out; neck just below the Adam\'s apple. <button class="lnk" data-measure-now="1">Log them</button></small></div></li>' +
-      (first ? '<li><span class="tick">' + CHECK + '</span><div>Progress photos<small>Front, side, back: same spot, same light, same time. <button class="lnk" data-gobody="1">Take them</button></small></div></li>' : '') +
-      '</ul></div>';
+  // Tuesday evenings, before dinner (Gianluca, 1 Jan 2027; mornings until then): waist and neck. The photos of the first
+  // Tuesday of the month stay in the morning, for the same light
+  function measureDay(t) { return new Date(t + 'T00:00:00').getDay() === 2 && dayIdx(t) >= -7; }
+  function measureBodyHtml(done) {
+    return factsHtml([['Waist', 'At the navel, after breathing out'], ['Neck', 'Just below the Adam\'s apple']]) +
+      (done ? '<p>Done · <button class="lnk" data-measure-now="1">Change</button></p>' : '<button class="light now-done" data-measure-now="1">Log</button>');
   }
+  function photoDay(t) { return measureDay(t) && parseInt(t.slice(8), 10) <= 7; }
   function tipHtml(t, dt) {
     var tip = tipFor(t, dt.phase.id === 'base' ? 'base' : dt.kind);
     return '<div class="gcard glass"><h3>Good to know</h3><div style="font-size:15px;font-weight:600;">' + esc(tip[1]) + '</div><p>' + esc(tip[2]) + '</p></div>';
@@ -8589,11 +8587,10 @@
     out.push({ id: 'morning', at: wake, until: 720, title: 'Weigh-in', sub: (wSkip ? 'Skipped' : wTxt) + (lg.sl ? ' · slept ' + round1(lg.sl) + ' h' : ''), done: lg.w > 0 || wSkip,
       hero: autoM && !(lg.w > 0) ? false : undefined,
       body: function() { return cardInner(morningCardHtml(t, lg, dt)); } });
-    var monH = measureTasksHtml(t);
-    if (monH) {
+    if (measureDay(t)) {
       var wa = latestOn('waist', t), ne = latestOn('neck', t);
       var mDone = wa && wa.date === t && ne && ne.date === t;
-      out.push({ id: 'measure', at: wake + 5, until: 720, title: 'Tuesday checks', sub: 'Waist and neck' + (parseInt(t.slice(8), 10) <= 7 ? ', photos' : ''), done: !!mDone, hero: lg.w > 0 || lg.skw || autoM ? undefined : false, body: function() { return cardInner(monH); } });
+      out.push({ id: 'measure', at: mAt('d', 1200) - 60, until: 1440, title: 'Waist and neck', sub: 'Before dinner', done: !!mDone, body: function() { return measureBodyHtml(mDone); } });
     }
     if (ph.id === 'pre' || ph.id === 'base') {
       var rc = readyCardHtml();
@@ -8603,6 +8600,9 @@
     var creat = hasCreatine(), bAt = mAt('b', wake + 60), bTick = 'data-bk="' + (lg.bk ? 0 : 1) + '"';
     // cards that are only information get a Done too, so every Now card can be closed (Gianluca, 5 Dec 2026)
     var dn = lg.dn || {}, dnIt = function(o) { o.done = !!dn[o.id]; o.tick = 'data-dn="' + o.id + '"'; o.dnBtn = true; return o; };
+    // after the weigh-in, like every other card of the morning
+    if (photoDay(t)) out.push(dnIt({ id: 'photos', at: wake + 5, until: 720, title: 'Progress photos', sub: 'Front, side, back', hero: lg.w > 0 || lg.skw || autoM ? undefined : false,
+      body: function() { return '<p class="nlead">Front, side, back: same spot, same light, same time. <button class="lnk" data-gobody="1">Take them</button></p>'; } }));
     if (ph.id === 'pre' || dt.sick || dt.event || dt.trip) {
       var fl = mAt('l', 780);
       out.push({ id: 'breakfast', at: bAt, until: fl, title: 'Breakfast', sub: (ph.id === 'pre' ? 'Eat normally' : 'Your usual') + (creat ? ' · 5 g creatine' : ''), done: !!lg.bk, tick: bTick,
@@ -8811,7 +8811,7 @@
     if (it.id === 'food') { dt = dayTargets(d); return ['Lunch', dt.event && !dt.sick ? dt.event.label : 'Eat normally']; }
     // tomorrow's workout isn't picked yet
     if (it.id === 'train') return tomorrow ? ['Gym', 'Tap to see the workout'] : ['Gym: ' + (it.makeUp || it.title), it.makeUp ? 'Missed this week' : it.mins ? 'About ' + it.mins + ' min' : ''];
-    if (it.id === 'measure') return ['Measure waist and neck', /photos/.test(it.sub) ? 'Then the progress photos' : ''];
+    if (it.id === 'measure') return ['Measure waist and neck', ''];
     if (it.id === 'close') return ['Close the day', /eating/.test(it.sub) ? 'Eating, energy, hunger' : 'Energy and hunger'];
     return [it.title, it.sub || ''];
   }
@@ -8824,13 +8824,13 @@
       dayItems(d, gGet(d), dayTargets(d)).forEach(function(it) {
         if (!heroOk(it) || it.done || NOTIFY_SKIP[it.id] || (it.id === 'train' && it.passive)) return;
         // a drink due with this card: a button to log it in the same notification
-        var drink = it.id !== 'measure' && plan.filter(function(x) { return x.at >= it.at && x.at - it.at <= 30; })[0];
+        var drink = it.id !== 'measure' && it.id !== 'photos' && plan.filter(function(x) { return x.at >= it.at && x.at - it.at <= 30; })[0];
         if (drink) covered[drink.at] = 1;
         if (ms(d, it.at) <= nowMs) return;
         var n = noteOf(it, d, !!k), e = { at: ms(d, it.at), end: ms(d, it.until), title: n[0], text: n[1] };
         if (drink) e.water = drink.l;
-        // a card closed by Done: tapping its notification closes it (Gianluca, 5 Dec 2026)
-        var tap = it.id === 'breakfast' || it.id === 'meal-b' ? 'bk' : it.dnBtn ? it.id : null;
+        // a card closed by Done: tapping its notification closes it (Gianluca, 5 Dec 2026); the photos' one opens the app to take them
+        var tap = it.id === 'breakfast' || it.id === 'meal-b' ? 'bk' : it.dnBtn && it.id !== 'photos' ? it.id : null;
         if (tap) { e.done = tap; e.day = d; }
         list.push(e);
       });
@@ -9203,8 +9203,8 @@
       ['Every morning', 'Weigh-in (and the scale\'s body fat), sleep.'],
       ['Every evening', 'Steps, water, how eating went, energy and hunger.'],
       ['Every Monday', 'The weekly check-in: last week in numbers.'],
-      ['Every Tuesday', 'Waist and neck after the weigh-in; then Scout\'s weekly review: what went well, what to fix, any change to the plan.'],
-      ['First Tuesday of the month', 'Progress photos (front, side, back) and all measurements.'],
+      ['Every Tuesday', 'Scout\'s weekly review: what went well, what to fix, any change to the plan. In the evening, before dinner, waist and neck.'],
+      ['First Tuesday of the month', 'Progress photos in the morning (front, side, back), all measurements in the evening.'],
       [fmtDay(routeDecideDate()), 'Checkpoint: which route for the last 8 weeks.'],
       [fmtDay(gEnd()), 'Final check' + (gp().dexa === 'plan' ? ' and the second DEXA' : '') + '.']
     ].map(function(x) { return '<li><div><b style="font-weight:600;">' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></div></li>'; }).join('') + '</ul></div>';
