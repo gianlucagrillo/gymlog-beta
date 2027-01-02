@@ -4830,6 +4830,16 @@
     });
     return best;
   }
+  // the variant (main exercise or alternative) done most recently instead of ex, after ex's own last session and in the
+  // last three weeks; null if there is none
+  function swapDone(ex, since, today) {
+    var best = null, d = since;
+    variants(ex).forEach(function(v) {
+      if (v.id === ex.id) return;
+      (entries[v.id] || []).forEach(function(x) { if (x.date > d && x.date < today && x.sets && x.sets.some(function(z) { return z.reps > 0; })) { d = x.date; best = v; } });
+    });
+    return best && dayDiff(d, today) < 21 ? best : null;
+  }
   function inCut(d) { var p = goal && goal.start ? phaseOn(d) : null; return !!(p && p.kind === 'cut'); }
   function coachCore(ex, pool, bar, Bfmt) {
     var today = todayStr();
@@ -4909,7 +4919,10 @@
     // not done for six weeks or more, though the muscle was trained: the old numbers are only a starting point
     var exGap = dayDiff(L.date, today);
     if (exGap >= 42 && topW > 0) {
-      return { act: 'hold', weight: topW, reps: fill(clampR(reps[0])), msg: 'Last done ' + exGap + ' days ago: start at ' + B(topW) + ', about <b>' + clampR(reps[0]) + '</b> reps, and see how it feels.' };
+      // swapped for another variant of the same exercise: that is training too, so say so instead of counting the days
+      // (Gianluca, 2 Jan 2027: "like I didn't train at all")
+      var sw = swapDone(ex, L.date, today), startAt = B(topW) + ', about <b>' + clampR(reps[0]) + '</b> reps';
+      return { act: 'hold', weight: topW, reps: fill(clampR(reps[0])), msg: sw ? 'You did ' + esc(sw.name) + ' instead: start at ' + startAt + '.' : 'Last done ' + exGap + ' days ago: start at ' + startAt + ', and see how it feels.' };
     }
     var allTop = (ramp || work.length >= n) && cap.every(function(c) { return c >= hi + aimL; });
     if (allTop && topW === 0 && !bar) {
